@@ -1,0 +1,36 @@
+# Implementation roadmap
+
+**Current position · Phase 1G local acceptance passed. Native interactive SSH deployment verification remains blocked.** All 116 automated checks pass. Local PTY, package build/install, reset/replay and saved restoration passed. Isolated SSH authentication and access restrictions passed. Interactive SSH could not run because the cloud daemon lacks PTY/login-record privileges and sudo is unavailable. Resume the outstanding SSH gate from STATE.md. Phase 2 remains unauthorized.
+
+| Section | Model and reasoning | Deliverable and exit check |
+| --- | --- | --- |
+| 1A · Architecture | Astra / Extra High | Review the five documents, resolve scope decisions and record owner approval. |
+| 1B · Grammar and binding | Astra / High | Local prompt, context, history, multiline input, parser, registry, help/completion and structured results. Bind nested sample inputs against test descriptors and reject unsupported forms. |
+| 1C · Configuration engine | Astra / High | Implement identities, scopes, schema-versioned persistence, atomic edits, saved revisions and deterministic world checkpoints. Demonstrate rollback, reopen and isolation with engine tests. |
+| 1D · Dependencies | Astra / High | Implement indexed typed edges, candidate-state validation, implicit-object hooks and deterministic invalidation. Test multi-object rollback, deletion constraints and propagation with synthetic test types. |
+| 1E · Rendering foundation | Sol / Medium | Separate list/show/diagnostic projections and renderers. Demonstrate a configuration change and a runtime event through different views before expanding object coverage. |
+| 1F · Initial LTM | Sol / High | Integrate the approved node, monitor, pool/member, virtual and virtual-address slice through the shell. Add evidenced types and properties to the registry, fixtures and matrix. |
+| 1G · MVP acceptance | Sol / High | Run the vertical workflows in TESTING.md, including minimal seeded reset and remote SSH login directly into the same persistent simulator. Provide a native Linux deployment recipe for a dedicated trainee account. Supply runnable files, local startup instructions and supported limits. Record failures and uncovered criteria. |
+| 2 · LTM fidelity | Sol / High | Extend profiles, persistence, SNAT, iRules metadata, data groups, certificate metadata, partition behavior, defaults, save/load fidelity and stats. Review each object family with positive and negative fixtures. |
+| 3 · Training | Sol / Medium | Scenario schema, timed faults, workloads, snapshots, grading, review and virtual diagnostics. Reproduce runs by seed and accept equivalent solutions. |
+| 4A · Network, system and administration | Proposed Sol / High | Model topology, platform resources, backup/restore, users, roles and visibility. Exercise cross-module references and restricted reads/writes. |
+| 4B · HA/config-sync | Astra / High | Model peer divergence, sync eligibility, ownership and failover. Validate peer-local effects across a restart. |
+| 4C · GTM/DNS | Sol / High | Model data centers, servers, virtual servers, monitors, pools, Wide IPs and synthetic answers. Show an availability change propagating to the answer. |
+| 5A · Output fidelity and deployment | Sol / Medium for templates | Expand verified release profiles, help, coverage and operator docs. Validate native CPU-only Linux packaging, persistent storage recovery and restricted SSH deployment documentation. |
+| 5B · Regression | Sol / High | Run cross-module regression, isolation, safety and release-specific golden suites. Tests also accompany each earlier section. |
+| 5C · Architectural review | Astra / Extra High | Audit extension contracts, evidence gaps, reproducibility, deployment limits and coverage claims. |
+| 6 · Optional instructor | Separate approval and model selection | Consider local Ollama for hints and feedback only after deterministic grading and CLI behavior are established. |
+
+The owner approved including small parts of later phases in the MVP. Include a minimal scenario baseline/reset harness and explicit save/restart coverage in Phase 1. Reserve full instructor workflows, detailed statistics and wider save/load fidelity for Phases 2–3.
+
+**Handoff rule.** End each section with artifacts, checks actually run, pending fidelity questions, and the next eligible section/model. Update this position marker only after reporting that section's gate. Wait for the owner to authorize the next section so they can adjust session settings. Split later sections at model changes.
+
+## Phase 1F work sequence
+
+1. Gather the owner-selected basic monitor and version-tagged reference sessions. Record the initial configuration and health conditions for each session.
+2. Register bounded object descriptors for node, monitor, pool/member, virtual and virtual-address behavior. Supply property codecs, identity resolution and evidence IDs. Add them through the existing operation registry.
+3. Connect those descriptors to SQLite and a versioned LTM dependency profile. Wire the local shell to an explicitly selected persistent database. Implement evidenced implicit nodes and virtual-address lifecycle changes atomically.
+4. Project configuration separately from administrative state, monitor health, effective availability and counters. Add release-specific formatters for the captured forms and deterministic instructor-side facts for state-transition tests.
+5. Drive the supported commands through replay and interactive entry points. Verify references, duplicate/invalid edits, dependent status changes and reopen. Update coverage per form and list every remaining validation gap.
+
+Use small verified slices as references arrive. The first slice can be explicit node creation and list/show, followed by its pool member. Command spelling and response wording need evidence before compatibility claims.

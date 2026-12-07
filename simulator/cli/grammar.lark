@@ -1,0 +1,8 @@
+start: item*
+?item: atom | group
+atom: BARE | DOUBLE | SINGLE
+group: "{" item* "}"
+BARE: /[^\s{}"'\x00-\x1f\x7f]+/
+DOUBLE: /"(?:[^"\\]|\\[\s\S])*"/
+SINGLE: /'(?:[^'\\]|\\[\s\S])*'/
+%ignore /[ \t\r\n]+/

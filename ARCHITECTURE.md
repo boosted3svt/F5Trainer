@@ -1,0 +1,104 @@
+# F5Trainer architecture proposal
+
+**Architecture baseline · Phase 1G local acceptance validated**
+
+The uploaded BIG-IP TMSH Training Simulator project specification governs scope. The examples in it are illustrative. The target is an on-rails TMOS 17.x physical-appliance persona. Run the simulator as a native Python application on Linux. Hypervisors and virtualization layers are outside scope. Tag evidence with its point release/build when known. Component names and storage contracts below are simulator design proposals.
+
+## Execution path
+
+1. A local shell owns input buffering, history, completion and the prompt. Session context carries appliance, actor, module path, partition and folder. A simulation banner sits outside the appliance-style transcript. For the MVP, use a dedicated trainee account on the simulation machine. The proposed OpenSSH configuration authenticates the trainee and forces the interactive simulator entry point with a PTY. Disable forwarding, subsystems and remote command execution for this account. Exit or disconnect closes the session. Reconnecting opens the same persisted appliance. Local invocation uses the identical shell.
+2. A Lark grammar recognizes structure. It preserves ordered atoms, quoting, source spans, nested groups and incomplete input. An unfinished group requests another line in the interactive shell. The parser must preserve distinctions needed by later binding, including repeated fields and opaque text. It cannot assume every brace group is a property dictionary.
+3. A binder resolves the operation and registered multi-token resource path in session context. It interprets arguments against the selected operation schema, including identity, selectors, typed properties, collection edits and display options. Ambiguous matches yield an explicit diagnostic. Short forms, relative resolution and precedence require release evidence. Completion and help use the same versioned registry and visibility filter.
+4. A dispatcher invokes the registered operation contract. Object CRUD uses shared read and mutation services. Navigation, configuration save/load, statistics reset and later CM actions can supply dedicated handlers. Registering another object using existing grammar constructs requires zero parser or dispatcher edits.
+5. Handlers return typed results such as configuration projections, operational projections, acknowledgments or diagnostics. A renderer receives the result and release profile. It cannot mutate appliance state. Interactive, replay and test entry points use the same pipeline.
+
+## Extension contract
+
+Use explicit registration at startup, from trusted Python packages under simulator/modules. Group descriptors by ltm, net, sys, auth, cm and gtm. A release profile selects the available descriptors and fixture set. Validate the registry before opening a session. Reject duplicate routes, unresolved type declarations, invalid operation/property combinations and missing rendering contracts.
+
+| Descriptor section | Responsibility |
+| --- | --- |
+| Resource identity | Module path, object kind, key codec, scope and optional parent key. An endpoint-shaped member key can differ from a named object's key. |
+| Operation schema | Allowed verbs, selectors, value types, nested blocks, ordering constraints, cardinality, edit operations and permitted display switches. |
+| Property semantics | Track explicit, inherited, defaulted and unknown values separately. Each supported default and inheritance rule needs release evidence. |
+| Relations and rules | Declare typed targets and edge roles, reference resolution, restrictions and applicable implicit creation. Trusted hooks express cross-field checks, computed state or lifecycle rules. |
+| Views and evidence | Map operations to projections, formatting profiles and evidence IDs. Associate evidence with properties and effects, including negative cases. |
+
+For example, adding a pool type would register its path, member collection shape and key codec, its supported links, validation and availability rules, and its list/show views. A new type with a similar collection would reuse that machinery. An exceptional action gets a narrow handler through the same registry. A genuinely new language construct warrants grammar review and compatibility tests.
+
+## State, persistence and atomicity
+
+Phase 1C uses the standard-library SQLite driver through a repository interface on CPU-only Linux. The single trainee uses one persistent database containing the simulated appliance. Keep an appliance ID so future HA peers can have independent configurations in the same exercise. Do not create per-login databases or a multi-user session service. Each object key includes appliance, scope, kind, parent where applicable and canonical local identity. Keep the original spelling where needed for display. The resolver owns path normalization and visibility. Never use a simulated object path as a host pathname.
+
+Store schema-versioned configuration records, typed reference edges with forward/reverse indexes, saved configuration revisions and runtime checkpoints. Scope records and reads by appliance. Model configured values, administrative intent, observed monitor health, effective availability with reasons, and counters independently. Keep read projections reconstructible from authoritative data. Persist a world revision, clock, seed/generator position and ordered event cursor for deterministic resume. Keep transient CLI navigation and local command history outside appliance configuration.
+
+A command binds against a consistent revision. A write transaction stages all changes, resolves prospective references, validates the full change set, updates affected edges, marks affected views for recalculation and commits the revision and associated events together. Any error rolls back implicit objects, collection edits, edges and event effects. Use one simulator writer and read each result at a consistent revision. Check schema version on open and migrate transactionally. An incompatible version must surface as a simulator diagnostic.
+
+Keep running configuration, explicitly saved configuration, runtime checkpoints and instructor snapshots distinct. Saving copies a complete valid running revision. Loading stages a validated replacement and rebuilds its reference index atomically. A training reset restores the scenario baseline including clock and pending events. Process resume and simulated appliance restart are separate entry points. Which configuration and counters survive a simulated load or restart requires owner evidence.
+
+### Implemented storage contract
+
+The SQLite database uses a SQLite application ID and schema version. Creation runs in one transaction. Opening a foreign or unsupported version raises a simulator storage error. Running records use an appliance ID and a serialized structural key. Typed parent identities and scope components are data, so delimiters inside names cannot collide. Property records retain their origin alongside the JSON value.
+
+One edit transaction covers all of a command's object and runtime changes and the world revision increment. Saved revisions contain only the selected appliance's configuration rows. A repeated save of the same revision is idempotent. Explicit load restores a selected revision or the most recent save for that appliance, validates each record and commits the replacement atomically. Engine load preserves the exercise runtime. Appliance-specific restart rules belong to later command handlers.
+
+A full-world checkpoint uses the SQLite online backup API. The repository publishes the completed file at a new destination and preserves existing checkpoints. Reopening it resumes the exact generator state, clock, event cursor and ordered pending data. Event scheduling and appliance-specific relationship rules have later roadmap gates.
+
+## Dependencies and synthetic operation
+
+Edges carry meaning. A member can reference a node, and a virtual can reference a pool where configured. Separate containment, deletion constraints and operational influence. Traverse incoming influence edges after a state change and recalculate in deterministic order. Validate cycles per relation type. Unsupported cyclic influence rules fail explicitly during validation. Implicit node creation, deletion restrictions, member thresholds, virtuals without pools and rule precedence each need release-specific examples.
+
+In format 2, each relation declares its source kind, role, target kind, reference extractor, existence requirement and direction of influence. A role may also supply a pure factory for an implicit target. Hooks consume canonical identities and configuration. Module code owns name resolution and release semantics. Reference-only cycles are permitted. The combined graph of active operational influences must be acyclic. Creation factories for the same target kind must agree, and chains of implicit creation must terminate by type.
+
+At the end of a write, the engine indexes references for changed sources, expands eligible implicit objects, checks all affected mandatory targets and orders invalidated objects before committing. Forward and reverse SQLite indexes include appliance identity. A source-to-target relation also invalidates the former target on detach. Independent nodes in the recalculation order use their serialized identities as a stable tie-break. The dependency layer returns the order for consumers to evaluate registered status rules. A fresh consumer can rebuild from committed records.
+
+Opening a format-1 database builds and validates the index in a single transaction. Saved configurations retain their object records, from which load regenerates edges. Migration and load require a complete object set. Explicit delete commands suppress implicit recreation of the deleted target. The database records the host-selected dependency profile and its relation declarations. A checkpoint requires matching declarations on reopen. Hook implementations are trusted module code and behavioral changes require a new profile version.
+
+A per-world clock and seeded event scheduler drive workload, monitor outcomes, resource statistics, synthetic logs and derived availability. Use stable event ordering for equal timestamps. Reading a view at the same simulation time must yield consistent results. Scenario facts can represent failed probes or disabled members independently. Status projection and counters consume the same committed facts. No component sends a probe. Synthetic diagnostic handlers query virtual logs, routes or status through restricted read interfaces.
+
+## Rendering and fidelity
+
+Project configuration for list and operational health, reasons and counters for show. A display policy selects supported fields, default suppression, ordering and multiline or single-line layout before a registered trusted formatter produces text. Use structured diagnostic categories internally and bind appliance error wording, codes and contextual prompt segments only when evidenced. An unsupported form yields a clearly identified simulator diagnostic. Maintain fixture metadata outside terminal output. Avoid scripted command-to-text responses.
+
+### Phase 1E rendering contract
+
+Handlers may return a detached configuration projection, operational projection or diagnostic in Result.view. Existing text results remain accepted for shell controls. Both interactive and replay paths invoke the same renderer. Profiles register formatters by result type. An unavailable profile/type pair yields a simulator diagnostic. Diagnostic results go to stderr and cause replay failure.
+
+Configuration projection accepts an ordered field selection and explicit origin policy. The generic simulator policy includes explicit fields by default, adds inherited fields in non-default mode, and includes all supplied origins in all mode. It preserves an explicit value even when that value equals a default. These policies are internal choices pending object-specific TMOS validation. A provider must supply resolved defaults and provenance. Nested JSON values are serialized at projection time, preserving quoting and detaching mutable state. Operational projections carry separately computed ordered fields.
+
+Trusted Python formatters are sufficient for this foundation. The provisional formatter exposes synthetic identities and values. Release-specific templates can register through the same profile interface in 1F. Rendering receives detached values without repository access.
+
+## Growth boundaries
+
+- Network and system providers expose logical topology, route domains, virtual tables, services and resource counters. Administration contributes partition/folder visibility and role checks before reads, completion and writes.
+- HA models peer devices, explicit synchronization of eligible configuration, divergence, and traffic-group ownership as separate state. Failover changes ownership via events. Sync scope and conflict handling need validation. GTM providers can reference scoped objects and evaluate synthetic answers from availability.
+- Instructor controls load versioned declarative scenarios, inject events, snapshot/reset worlds and grade state plus recorded observations. An observation records what a trainee viewed. Hidden faults and grading data stay outside trainee projections. Optional AI may consume instructor-facing summaries in a later phase.
+- Use trusted packaged templates and schemas, safe YAML/JSON parsing and bounded input. Diagnostic names select allowlisted simulator handlers. Host command execution, real network clients, host path traversal, simulated address binding, Tcl execution, REST and real data-plane operations are outside the design. Local storage access is limited to simulator-owned data. SSH terminates at the Linux management service. Simulated addresses remain data.
+
+## Recorded scope and outstanding evidence
+
+The owner selected TMOS 17.x, one trainee, and accurate command syntax and operational wording. Node, pool member, pool and virtual server status must follow the underlying administrative and health state. Cosmetic tab width and column alignment are flexible. Preserve meaningful token boundaries, quoted values and field associations.
+
+Minimal save/load, restart and deterministic scenario reset are approved for MVP acceptance. Direct SSH login is the preferred trainee entry point and is planned for MVP acceptance on the deployment machine. No SSH daemon changes are part of architecture review.
+
+The owner assigned monitor selection and reference-output collection to the LTM section (1F). Phase 1B uses synthetic descriptors and provisional simulator diagnostics. Record the point build for release-specific evidence when it becomes available.
+
+
+## Implemented LTM integration
+
+LTM descriptors register create/modify/delete/list/show forms through the existing command registry. Configuration, health inputs, administrative state and counters retain distinct representations. Read-only runtime projections combine those inputs and evaluate pool/virtual dependencies. Instructor functions observe/probe/advance mutate the world within a repository edit transaction. Queries never advance time.
+
+The ltm-create-v3 profile adds typed virtual-address references. Creation shares addresses by IPv4 destination and deletion removes an auto-delete address after its last user. The repository upgrades prior core/LTM profiles atomically and rejects stale handles. Legacy v1/v2 records without virtual-address metadata remain readable and retain their prior lifecycle behavior. Newly created virtuals use the indexed lifecycle.
+
+The bounded HTTPS evaluator handles receive-string matching and elapsed failure timeout. Interval scheduling remains a training-engine concern. The workload represents completed pool requests and records deterministic integer counters. Full probe scheduling, monitor inheritance and release-specific status nuances can extend module rules. No parser or dispatcher change is needed for those object rules.
+
+Current execution checkpoint is maintained in [STATE.md](STATE.md). Phase 1G local acceptance passed. Native interactive SSH validation is outstanding.
+
+
+## Phase 1G startup and reset
+
+The instructor module prepares a fresh seeded exercise, creates independent checkpoint images and restores the full world. Restore reads a separate checkpoint in one source transaction, verifies format/profile and serialized data, replaces all active/saved records in one target transaction, rebuilds dependencies and restores runtime. The target world revision advances monotonically. Invalid input rolls back the target. Reset belongs to an offline instructor operation.
+
+The minimal exercise contains one scheduled health event. Instructor clock advancement applies due events for the selected appliance and consumes obsolete targets safely. The full scenario scheduler remains in Phase 3.
+
+Local and SSH shell entry use the same registry and database. The --ssh-login guard rejects remote commands and non-TTY sessions. Native deployment uses the supplied OpenSSH Match User fragment. The managed cloud system SSH service is independent of the simulator. Remote interactive deployment needs a native host with root-managed OpenSSH; the selected cloud container could authenticate but could not allocate a complete SSH login session.

@@ -1,0 +1,356 @@
+"""Bounded create forms supplied by owner reference LTM-COMMAND-002."""
+from dataclasses import dataclass
+from ipaddress import IPv4Address
+
+from simulator.cli.parser import Atom, CommandError, Group
+from simulator.cli.registry import Arguments, Operation, Result, fields, keyword, word
+from simulator.engine.dependencies import DependencySchema, Influence, Relation
+from simulator.engine.repository import Repository
+from simulator.engine.state import ObjectKey, Property, StateError
+
+
+def name(node):
+    value = word(node)
+    if not value or any(c.isspace() or c in '/{}"\\' for c in value):
+        raise CommandError("this slice supports unqualified object names")
+    return value
+
+
+def address(node):
+    try:
+        return str(IPv4Address(word(node)))
+    except ValueError as error:
+        raise CommandError("this slice requires an IPv4 address") from error
+
+
+def choice(*values):
+    def convert(node):
+        value = keyword(node)
+        if value not in values:
+            raise CommandError(f"supported values: {', '.join(values)}")
+        return value
+    return convert
+
+
+def atom_group(node):
+    if not isinstance(node, Group):
+        raise CommandError("expected a collection block", node.span)
+    values = [name(item) for item in node.items]
+    if not values or len(set(values)) != len(values):
+        raise CommandError("collection must contain distinct entries")
+    return values
+
+
+def endpoint(value):
+    host, separator, port = value.rpartition(":")
+    if not separator or not port.isascii() or not port.isdigit() or not 1 <= int(port) <= 65535:
+        raise CommandError("this slice requires an IPv4 or node endpoint with a numeric port")
+    return host, int(port)
+
+
+def destination(node):
+    value = word(node)
+    host, port = endpoint(value)
+    try:
+        return f"{IPv4Address(host)}:{port}"
+    except ValueError as error:
+        raise CommandError("this slice requires an IPv4 destination") from error
+
+
+def node_targets(source, properties):
+    for member in properties.get("members", Property({})).value:
+        host, _ = endpoint(member)
+        yield ObjectKey(source.scope, "ltm.node", host)
+
+
+def pool_targets(source, properties):
+    if "pool" in properties:
+        yield ObjectKey(source.scope, "ltm.pool", properties["pool"].value)
+
+
+def monitor_targets(source, properties):
+    value = properties.get("monitor", Property("http")).value
+    if value != "http":
+        yield ObjectKey(source.scope, "ltm.monitor.https", value)
+
+
+def virtual_address_targets(source, properties):
+    if "virtual-address" in properties:
+        yield ObjectKey(source.scope, "ltm.virtual-address", properties["virtual-address"].value)
+
+
+SCHEMA = DependencySchema("ltm-create-v3", (
+    Relation("ltm.pool", "member-node", "ltm.node", node_targets, Influence.TARGET_TO_SOURCE),
+    Relation("ltm.pool", "monitor", "ltm.monitor.https", monitor_targets, Influence.TARGET_TO_SOURCE),
+    Relation("ltm.virtual", "destination-address", "ltm.virtual-address", virtual_address_targets),
+    Relation("ltm.virtual", "default-pool", "ltm.pool", pool_targets, Influence.TARGET_TO_SOURCE),
+))
+
+
+@dataclass(frozen=True)
+class CreateSpec:
+    kind: str
+    arguments: Arguments
+    required: tuple[str, ...]
+
+
+SPECS = (
+    CreateSpec("node", Arguments((name,), {"address": (address,)}), ("address",)),
+    CreateSpec("pool", Arguments((name,), {
+        "load-balancing-mode": (choice("round-robin", "least-connections-member"),),
+        "monitor": (name,),
+        "members": (choice("add"), atom_group),
+    }), ("load-balancing-mode", "monitor", "members")),
+    CreateSpec("virtual", Arguments((name,), {
+        "destination": (destination,),
+        "profiles": (choice("add"), atom_group),
+        "pool": (name,),
+        "source-address-translation": (fields(Arguments(options={"type": (choice("automap"),)})),),
+    }), ("destination", "profiles", "pool", "source-address-translation")),
+)
+
+
+def open_repository(path, *, seed=0):
+    return Repository(path, seed=seed, dependencies=SCHEMA, upgrade_from=("ltm-create-v1", "ltm-create-v2"))
+
+
+def positive_integer(node):
+    value = keyword(node)
+    if not value.isascii() or not value.isdigit() or int(value) < 1:
+        raise CommandError("expected a positive integer")
+    return str(int(value))
+
+
+MEMBER_PROPERTIES = Arguments(options={
+    "session": (choice("user-disabled", "user-enabled"),),
+    "state": (choice("user-down", "user-up"),),
+})
+
+
+def member_payload(node):
+    if isinstance(node, Group) and all(isinstance(item, Atom) for item in node.items):
+        return atom_group(node)
+    return member_changes(node)
+
+
+def member_changes(node):
+    if not isinstance(node, Group) or not node.items or len(node.items) % 2:
+        raise CommandError("expected member { properties } pairs")
+    changes = {}
+    for index in range(0, len(node.items), 2):
+        member = name(node.items[index])
+        host, port = endpoint(member)
+        member = f"{host}:{port}"
+        block = node.items[index + 1]
+        if not isinstance(block, Group):
+            raise CommandError("expected member property block")
+        bound = MEMBER_PROPERTIES.bind(block.items)
+        if not bound.options or member in changes:
+            raise CommandError("empty or repeated member edit")
+        changes[member] = {key: value[0] for key, value in bound.options.items()}
+    return changes
+
+
+MONITOR_ARGS = Arguments((name,), {
+    "defaults-from": (choice("https"),),
+    "interval": (positive_integer,),
+    "timeout": (positive_integer,),
+    "send": (word,),
+    "recv": (word,),
+})
+
+
+def resolve_members(edit, entries, scope):
+    members = {}
+    for entry in entries:
+        host, port = endpoint(entry)
+        node_key = ObjectKey(scope, "ltm.node", host)
+        try:
+            ip = str(IPv4Address(host))
+        except ValueError:
+            ip = edit.get(node_key)["address"].value
+        else:
+            if node_key not in edit.records():
+                edit.create(node_key, {"address": Property(ip)})
+            elif edit.get(node_key)["address"].value != ip:
+                raise StateError("node identity has a different address")
+        canonical = f"{host}:{port}"
+        if canonical in members:
+            raise StateError("duplicate member endpoint")
+        members[canonical] = {"address": ip}
+    return members
+
+
+def invalidate_health(edit, pool):
+    state = edit.runtime()
+    for bucket in ("ltm-health", "ltm-probe-failures", "ltm-observations"):
+        state.facts.get(bucket, {}).get(edit.appliance, {}).pop(pool.pack(), None)
+    edit.set_runtime(state, changed=[pool])
+
+
+def register(registry, repository, *, appliance="appliance", scope=("Common",)):
+    def create(spec):
+        def run(_context, args):
+            missing = set(spec.required) - args.options.keys()
+            if missing:
+                raise CommandError("this slice requires " + ", ".join(sorted(missing)))
+            props = {key: Property(values[0]) for key, values in args.options.items()}
+            if spec.kind == "virtual":
+                profiles = args.options["profiles"][1]
+                if profiles not in (["tcp", "http"], ["tcp", "http", "clientssl"]):
+                    raise CommandError("supported profile sets: tcp http [clientssl]")
+                props["profiles"] = Property(profiles)
+                translation = args.options["source-address-translation"][0]
+                if translation.options != {"type": ("automap",)}:
+                    raise CommandError("this slice requires source-address-translation type automap")
+                props["source-address-translation"] = Property({"type": "automap"})
+            try:
+                with repository.edit(appliance) as edit:
+                    if spec.kind == "pool":
+                        members = resolve_members(edit, args.options["members"][1], scope)
+                        props["members"] = Property(members)
+                    if spec.kind == "virtual":
+                        ip = props["destination"].value.rsplit(":", 1)[0]
+                        address_key = ObjectKey(scope, "ltm.virtual-address", ip)
+                        if address_key not in set(edit.keys()):
+                            edit.create(address_key, {"address": Property(ip), "auto-delete": Property("true")})
+                        props["virtual-address"] = Property(ip)
+                    edit.create(ObjectKey(scope, "ltm." + spec.kind, args.positional[0]), props)
+            except (StateError, KeyError) as error:
+                raise CommandError(str(error)) from error
+            return Result()
+        return run
+
+    for spec in SPECS:
+        registry.register(Operation("create", ("ltm", spec.kind), spec.arguments, create(spec)))
+
+    def create_monitor(_context, args):
+        if args.options.keys() != MONITOR_ARGS.options.keys():
+            raise CommandError("this slice requires defaults-from, interval, timeout, send and recv")
+        try:
+            with repository.edit(appliance) as edit:
+                props = {name: Property(values[0]) for name, values in args.options.items()}
+                edit.create(ObjectKey(scope, "ltm.monitor.https", args.positional[0]), props)
+        except StateError as error:
+            raise CommandError(str(error)) from error
+        return Result()
+
+    def modify_pool(_context, args):
+        if not args.options:
+            raise CommandError("this slice requires monitor or members")
+        try:
+            with repository.edit(appliance) as edit:
+                key = ObjectKey(scope, "ltm.pool", args.positional[0])
+                props = edit.get(key)
+                if "monitor" in args.options:
+                    props["monitor"] = Property(args.options["monitor"][0])
+                if "members" in args.options:
+                    members = props["members"].value
+                    action, payload = args.options["members"]
+                    if action == "modify":
+                        if not isinstance(payload, dict):
+                            raise StateError("modify requires member property blocks")
+                        for member, changes in payload.items():
+                            if member not in members:
+                                raise StateError(f"pool member {member!r} does not exist")
+                            members[member].update(changes)
+                    else:
+                        if not isinstance(payload, list):
+                            raise StateError("collection action requires endpoint atoms")
+                        if action == "delete":
+                            for entry in payload:
+                                host, port = endpoint(entry)
+                                del members[f"{host}:{port}"]
+                        else:
+                            additions = resolve_members(edit, payload, scope)
+                            if action == "replace-all-with":
+                                members.clear()
+                            elif set(additions) & members.keys():
+                                raise StateError("pool member already exists")
+                            members.update(additions)
+                edit.replace(key, props)
+                if "monitor" in args.options:
+                    invalidate_health(edit, key)
+                elif "members" in args.options and args.options["members"][0] != "modify":
+                    state = edit.runtime()
+                    for bucket in ("ltm-health", "ltm-probe-failures", "ltm-counters"):
+                        entries = state.facts.get(bucket, {}).get(appliance, {}).get(key.pack(), {})
+                        for member in set(entries) - members.keys():
+                            del entries[member]
+                    edit.set_runtime(state, changed=[key])
+        except (StateError, KeyError) as error:
+            raise CommandError(str(error)) from error
+        return Result()
+
+    registry.register(Operation("create", ("ltm", "monitor", "https"), MONITOR_ARGS, create_monitor))
+    registry.register(Operation("modify", ("ltm", "pool"),
+                                Arguments((name,), {"monitor": (name,),
+                                                    "members": (choice("modify", "add", "delete", "replace-all-with"), member_payload)}), modify_pool))
+
+    def delete(kind):
+        def run(_context, args):
+            try:
+                with repository.edit(appliance) as edit:
+                    key = ObjectKey(scope, "ltm." + kind, args.positional[0])
+                    props = edit.get(key)
+                    edit.delete(key)
+                    if kind == "virtual" and "virtual-address" in props:
+                        ip = props["virtual-address"].value
+                        others = [record for record, values in edit.records().items()
+                                  if record.kind == "ltm.virtual" and
+                                  values.get("virtual-address", Property(None)).value == ip]
+                        address_key = ObjectKey(scope, "ltm.virtual-address", ip)
+                        if not others and edit.get(address_key).get("auto-delete", Property("true")).value == "true":
+                            edit.delete(address_key)
+                    state = edit.runtime()
+                    for bucket in ("ltm-observations", "ltm-health", "ltm-counters", "ltm-probe-failures"):
+                        state.facts.get(bucket, {}).get(appliance, {}).pop(key.pack(), None)
+                    edit.set_runtime(state)
+            except StateError as error:
+                raise CommandError(str(error)) from error
+            return Result()
+        return run
+
+    for kind in ("node", "pool", "virtual", "virtual-address", "monitor.https"):
+        route = ("ltm", *kind.split("."))
+        registry.register(Operation("delete", route, Arguments((name,)), delete(kind)))
+
+    def modify_fields(kind, schema):
+        def run(_context, args):
+            if not args.options:
+                raise CommandError("at least one property required")
+            try:
+                with repository.edit(appliance) as edit:
+                    key = ObjectKey(scope, "ltm." + kind, args.positional[0])
+                    props = edit.get(key)
+                    props.update({field: Property(value[0]) for field, value in args.options.items()})
+                    edit.replace(key, props)
+                    if kind == "monitor.https":
+                        for edge in edit.dependencies.incoming(key):
+                            invalidate_health(edit, edge.source)
+            except StateError as error:
+                raise CommandError(str(error)) from error
+            return Result()
+        return run
+
+    for kind, schema in (
+        ("node", Arguments((name,), {"description": (word,), **MEMBER_PROPERTIES.options})),
+        ("virtual", Arguments((name,), {"pool": (name,)})),
+        ("monitor.https", MONITOR_ARGS),
+    ):
+        registry.register(Operation("modify", ("ltm", *kind.split(".")), schema,
+                                    modify_fields(kind, schema)))
+
+    def save(_context, _args):
+        repository.save(appliance)
+        return Result()
+
+    def load(_context, _args):
+        try:
+            repository.load(appliance)
+        except StateError as error:
+            raise CommandError(str(error)) from error
+        return Result()
+
+    registry.register(Operation("load", ("sys", "config"), Arguments(), load))
+    registry.register(Operation("save", ("sys", "config"), Arguments(), save))

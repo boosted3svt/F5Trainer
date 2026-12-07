@@ -1,0 +1,35 @@
+{
+  "source": "Owner-supplied illustrative TMOS 17.x output",
+  "build": null,
+  "fidelity": "formatting reference only; defaults, syntax and transitions require validation",
+  "member_counter_section": "Traffic",
+  "node": {
+    "name": "web_node_01",
+    "configuration": {"address":"10.10.20.11","description":"Primary Web Server 01","monitor":"icmp","session":"monitor-enabled","state":"up"},
+    "Status": {"Availability":"available","State":"enabled","Reason":"Node address is available","Monitor":"icmp (up)","Monitor Status":"up","Session Status":"enabled"},
+    "Traffic": {"Bits In":"1.2G","Bits Out":"14.8G","Packets In":"2.1M","Packets Out":"3.4M","Current Connections":"12","Maximum Connections":"84","Total Connections":"45.2K","Total Requests":"112.5K"}
+  },
+  "pool": {
+    "name":"web_app_pool",
+    "configuration": {
+      "load-balancing-mode":"least-connections-member",
+      "members":{
+        "web_node_01:443":{"address":"10.10.20.11","session":"monitor-enabled","state":"up"},
+        "web_node_02:443":{"address":"10.10.20.12","session":"monitor-enabled","state":"up"}
+      },
+      "monitor":"https_443_mon"
+    },
+    "Status":{"Availability":"available","State":"enabled","Reason":"The pool is available","Minimum Active Members":"0","Current Active Members":"2","Available Members":"2","Total Members":"2","Total Requests":"225.1K","Current Sessions":"18"},
+    "Traffic":{"Bits In":"2.4G","Bits Out":"29.6G","Packets In":"4.2M","Packets Out":"6.8M","Current Connections":"24","Maximum Connections":"168","Total Connections":"90.4K"},
+    "members":{
+      "web_node_01:443":{
+        "Status":{"Availability":"available","State":"enabled","Reason":"Pool member is available","Monitor":"https_443_mon (up)","Monitor Status":"up","Session Status":"enabled","Pool Name":"web_app_pool","IP Address":"10.10.20.11","Port":"443"},
+        "Traffic":{"Bits In":"1.2G","Bits Out":"14.8G","Packets In":"2.1M","Packets Out":"3.4M","Current Connections":"12","Maximum Connections":"84","Total Connections":"45.2K","Total Requests":"112.5K","Current Sessions":"9"}
+      },
+      "web_node_02:443":{
+        "Status":{"Availability":"available","State":"enabled","Reason":"Pool member is available","Monitor":"https_443_mon (up)","Monitor Status":"up","Session Status":"enabled","Pool Name":"web_app_pool","IP Address":"10.10.20.12","Port":"443"},
+        "Traffic":{"Bits In":"1.2G","Bits Out":"14.8G","Packets In":"2.1M","Packets Out":"3.4M","Current Connections":"12","Maximum Connections":"84","Total Connections":"45.2K","Total Requests":"112.6K","Current Sessions":"9"}
+      }
+    }
+  }
+}

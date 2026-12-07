@@ -1,0 +1,50 @@
+# Validation and acceptance
+
+Phase 1G has 116 passing automated tests. The full test command is python -m pytest -q. Current resume state and the remaining SSH deployment gate are in [STATE.md](STATE.md).
+
+## Automated coverage
+
+| Suite | Verified behavior |
+| --- | --- |
+| Phase 1B | Structural grammar, quoted/nested/multiline input, descriptor binding, module context, help/completion, unsupported forms and replay recovery |
+| Phase 1C | Scoped identities, property origins, transaction rollback, interrupted writes, saved revisions, process resume, checkpoints and appliance isolation |
+| Phase 1D | Typed graph indices, candidate-state validation, implicit hooks, reference constraints, influence ordering, migration and rollback |
+| Phase 1E | Detached projections, field order/origins, formats, profile registration and diagnostic routing |
+| Initial 1F views | Owner illustrative node/pool layouts, optional member details, persisted observations and errors |
+| 1F creation/admin/runtime | Commands, HTTPS monitor attachment, nested edits, reference failures, derived pool/virtual health, workloads, timeout/recovery, shared virtual-address lifecycle and no network/host-command execution |
+| Phase 1G | Saved load through a new CLI process, seeded scheduled-fault reset/replay, invalid reset atomicity, instructor CLI, existing-file protection, independent worlds and SSH entry guard |
+
+## MVP acceptance outcome
+
+| Criterion | Outcome |
+| --- | --- |
+| Local interactive appliance-style shell | Passed with prompt, object creation/save, Tab, history, multiline recovery and exit |
+| Node/pool/monitor/virtual creation and configuration views | Passed through the normal CLI |
+| Operational state and synthetic statistics | Passed for the bounded model |
+| Member administration and synthetic fault propagation | Passed through member/pool/virtual state |
+| Reject duplicates, invalid properties and referenced deletions | Passed with atomic rollback and explicit simulator diagnostics |
+| Save, restart and restore selected configuration | Passed with load sys config in a fresh process |
+| Repeatable seeded scenario reset | Passed, including a scheduled health fault and workload replay |
+| Independent appliance/database state | Passed |
+| No simulated data-plane network or shell activity | Passed under network/process guards |
+| Build and installed package outside the checkout | Passed, including grammar resources and instructor entry point |
+| SSH authentication and prohibited access checks | Passed using an isolated loopback daemon |
+| Interactive SSH auto-launch/reconnect from another desktop | Blocked by cloud daemon privileges. Native deployment verification remains pending. |
+
+## SSH evidence
+
+The test daemon ran on loopback port 22220 with a task-specific key and StrictModes enabled. Rootless authentication initially rejected key paths because the cloud filesystem maps root-directory ownership. A temporary public-key file under the task user's home allowed authentication.
+
+Remote-command invocation returned the simulator's interactive-login rejection. SFTP returned subsystem request failed. TCP forwarding returned administratively prohibited. PTY login then failed at chown/login-record handling in the unprivileged daemon. sudo is absent. The host-managed system SSH service and configuration were preserved. The test daemon and temporary public-key file were cleaned up after validation.
+
+The native deployment fragment resolved correctly with sshd -T. Its syntax/configuration validation is distinct from an actual root-managed interactive login. Follow [deployment/SSH.md](deployment/SSH.md) for that final check.
+
+## Reference and fidelity rules
+
+Record release/build, initial state, module context, exact command and resulting output for captured references. Retain wording, token boundaries and field associations while allowing cosmetic spacing differences. Owner node/pool examples are illustrative and carry no exact point-build claim. F5-maintained source commits are linked in COMMAND_COVERAGE.md.
+
+Simulated aggregation, probe timing and workload rules remain approximations pending appliance validation. Unverified administrative Reason strings are omitted. Source-independent invariants such as atomicity, determinism and isolation are tested separately from release fidelity.
+
+## Resume and rerun
+
+The tests create temporary databases and leave project exercise files untouched. Instructor prepare requires a new path. Checkpoint refuses to replace an existing file. Reset is an explicit full-world operation, restores running/saved state and runtime atomically, and advances the world revision monotonically. Use it while the trainee is disconnected. Further training authoring, diagnostics, grading and broader release fixtures retain their later roadmap gates.

@@ -1,0 +1,133 @@
+"""Route resolution and declarative argument binding shared by all modules."""
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field
+
+from simulator.rendering.renderer import Renderer
+
+from .parser import Atom, CommandError, Group, Node
+
+Path = tuple[str, ...]
+Codec = Callable[[Node], object]
+
+
+def word(node: Node) -> str:
+    if isinstance(node, Atom):
+        return node.value
+    raise CommandError("expected a value", node.span)
+
+
+def keyword(node: Node) -> str:
+    if isinstance(node, Atom) and not node.quoted:
+        return node.value
+    raise CommandError("expected an unquoted keyword", node.span)
+
+
+@dataclass(frozen=True)
+class Arguments:
+    positional: tuple[Codec, ...] = ()
+    # An empty tuple declares a flag. Other entries consume typed arguments.
+    options: Mapping[str, tuple[Codec, ...]] = field(default_factory=dict)
+
+    def bind(self, nodes: tuple[Node, ...]) -> "Bound":
+        if len(nodes) < len(self.positional):
+            raise CommandError("missing command argument")
+        values = tuple(codec(node) for codec, node in zip(self.positional, nodes))
+        options = {}
+        index = len(values)
+        while index < len(nodes):
+            key = nodes[index]
+            name = keyword(key)
+            if name not in self.options:
+                raise CommandError(f"unsupported option {name!r}", key.span)
+            if name in options:
+                raise CommandError(f"repeated option {name!r}", key.span)
+            codecs = self.options[name]
+            index += 1
+            if index + len(codecs) > len(nodes):
+                raise CommandError(f"missing argument for {name!r}", key.span)
+            options[name] = tuple(codec(node) for codec, node in zip(codecs, nodes[index:]))
+            index += len(codecs)
+        return Bound(values, options)
+
+
+def fields(schema: Arguments) -> Codec:
+    """Bind a property block using the same rules as top-level arguments."""
+    def bind_group(node: Node) -> Bound:
+        if not isinstance(node, Group):
+            raise CommandError("expected a property block", node.span)
+        return schema.bind(node.items)
+    return bind_group
+
+
+@dataclass(frozen=True)
+class Bound:
+    positional: tuple[object, ...]
+    options: Mapping[str, tuple[object, ...]]
+
+
+@dataclass
+class Context:
+    module: Path = ()
+
+
+@dataclass(frozen=True)
+class Result:
+    text: str = ""
+    exit_requested: bool = False
+    view: object | None = None
+    profile: str = "simulator"
+
+    def __post_init__(self):
+        if self.text and self.view is not None:
+            raise ValueError("result must have one output source")
+
+
+@dataclass(frozen=True)
+class Operation:
+    verb: str
+    route: Path
+    arguments: Arguments
+    handler: Callable[[Context, Bound], Result]
+
+
+class Registry:
+    def __init__(self) -> None:
+        self.renderer = Renderer()
+        self.operations: dict[Path, Operation] = {}
+        self.modules: set[Path] = {()}
+
+    def register_module(self, path: Path) -> None:
+        self.modules.update(path[:i] for i in range(1, len(path) + 1))
+
+    def register(self, operation: Operation) -> None:
+        key = (operation.verb, *operation.route)
+        if key in self.operations:
+            raise ValueError(f"duplicate operation {key}")
+        self.operations[key] = operation
+        self.register_module(operation.route[:-1])
+
+    def routes(self, context: Context) -> Iterator[tuple[Path, Operation]]:
+        for key, operation in self.operations.items():
+            yield key, operation
+            depth = len(context.module)
+            if depth and operation.route[:depth] == context.module:
+                yield (operation.verb, *operation.route[depth:]), operation
+
+    def execute(self, nodes: tuple[Node, ...], context: Context) -> Result:
+        if not nodes:
+            return Result()
+        words = []
+        for node in nodes:
+            if not isinstance(node, Atom) or node.quoted:
+                break
+            words.append(node.value)
+        matches = [(len(path), op) for path, op in self.routes(context)
+                   if tuple(words[:len(path)]) == path]
+        if not matches:
+            raise CommandError("unsupported command", nodes[0].span)
+        length = max(size for size, _ in matches)
+        candidates = [op for size, op in matches if size == length]
+        if len(candidates) != 1:
+            raise CommandError("ambiguous command", nodes[0].span)
+        op = candidates[0]
+        return op.handler(context, op.arguments.bind(nodes[length:]))
