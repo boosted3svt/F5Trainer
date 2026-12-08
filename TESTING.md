@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-The full suite has 167 passing automated tests after Phase 3. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
+The full suite has 174 passing automated tests after the member-list corrections. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -82,3 +82,5 @@ All 167 tests passed on Python 3.10.12. All 167 tests also passed on Python 3.12
 The reported v2 member-edit follow-up passes 170 tests on Python 3.10.12. Added checks cover modify-pool names, live member prefixes, brace openers, nested properties, subsequent members, rejection/rollback of the reported flat form and execution of the correct forced-offline form. Actual PTY validation used the v2 graded scenario and completed web02:80 and user-disabled before executing and observing offline status.
 
 The member-list visibility follow-up passes 172 tests on Python 3.10.12. Two regressions verify always-present session/state on fresh and reopened records, unknown/healthy/failed states, inventory and members-only forms, no configuration/runtime mutation during untracked reads, all reported administrative transitions and save/load preservation.
+
+The clarified administration follow-up verifies uniform user-enabled/user-up defaults for untouched and restored members, preservation of manual overrides, read-only legacy normalization and re-enabling while monitor health stays down. The owner’s latest clarification supersedes the earlier monitor-derived list projection. All 174 tests pass on Python 3.10.12.

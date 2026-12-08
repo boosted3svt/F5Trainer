@@ -96,4 +96,4 @@ Version 2 grading accepts explicit alternative final states and successful list/
 
 Member collection completion now queries the selected pool for live identities and prefix matches, suggests required block openers and omits already-edited members. Modify/delete object routes also carry object-kind metadata for name completion. Flat member/property lists are rejected with the nested-block form in the diagnostic.
 
-Pool list views now always project session/state for every member. Administrative user-* values are preserved; non-administrative state follows recorded/synthetic health. Unknown monitored state projects checking and unknown unmonitored state projects unchecked. This projection is read-only, applies to legacy records and does not expand other unknown defaults.
+Pool list views always project administrative session/state. The owner clarified the enabled defaults as user-enabled/user-up and disabled/forced-offline values as user-disabled/user-down. Health is reported by show. The listing normalizes absent or legacy monitor-derived fields without modifying stored data. This latest owner clarification supersedes the earlier illustrative mixed list output.

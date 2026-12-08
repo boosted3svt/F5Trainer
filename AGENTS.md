@@ -17,3 +17,5 @@ Read ARCHITECTURE.md, ROADMAP.md, COMMAND_COVERAGE.md and TESTING.md before chan
 
 - The owner accepted Phase 1G with live SSH verification deferred to deployment and authorized Phase 2, which is now complete for the coverage matrix subsets. Phase 3 is complete for the documented bounded training engine. Phase 4A requires the owner’s handoff and Sol / High. Retain ForceCommand auto-launch for the designated username. Keep STATE.md, ROADMAP.md and TESTING.md synchronized after any meaningful progress or blocker.
 - The project has a local checkpoint commit. Preserve subsequent working-tree changes. Do not clean/reset them. Do not assume temporary virtual environments, keys or processes persist. Recreate dependencies from pyproject.toml if needed.
+
+- Pool-member list output must show administrative session/state consistently: user-enabled/user-up defaults, user-disabled for graceful disable, user-down for forced offline. The owner clarified that live monitor health belongs in show. Preserve monitor health independently when changing administration.

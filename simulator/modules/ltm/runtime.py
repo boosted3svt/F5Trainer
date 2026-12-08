@@ -51,17 +51,14 @@ def _member_health(view, key, member, recorded):
     return healthy
 
 
-def member_configuration(view, key, properties):
-    """Project always-visible member status without storing derived health."""
+def member_configuration(properties):
+    """Project administrative fields consistently, including legacy records."""
     result = deepcopy(properties)
-    recorded = view.runtime().facts.get("ltm-observations", {}).get(view.appliance, {}).get(key.pack(), {})
-    monitored = properties.get("monitor", Property("none")).value != "none"
-    for member, values in result.get("members", Property({})).value.items():
-        baseline = recorded.get("members", {}).get(member, {})
-        healthy = _member_health(view, key, member, baseline)
-        values.setdefault("session", "monitor-enabled")
+    for values in result.get("members", Property({})).value.values():
+        if values.get("session") not in ("user-enabled", "user-disabled"):
+            values["session"] = "user-enabled"
         if values.get("state") not in ("user-up", "user-down"):
-            values["state"] = {True: "up", False: "down", None: "checking" if monitored else "unchecked"}[healthy]
+            values["state"] = "user-up"
     return result
 
 
