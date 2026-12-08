@@ -5,7 +5,7 @@ import json
 from simulator.cli.parser import CommandError
 from simulator.cli.registry import Arguments, Bound, Operation, Result, word
 from simulator.engine.state import ObjectKey, StateError
-from .runtime import observations
+from .runtime import observations, member_configuration
 from .objects import key_for
 
 PROFILE = "ltm-owner-example-001"
@@ -142,6 +142,8 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                         data = observations(view, key)
                         result = operational_view(resource, key, props, data, "members" in args.options)
                     else:
+                        if resource == POOL:
+                            props = member_configuration(view, key, props)
                         if resource == POOL and "members" in args.options:
                             props = {name: value for name, value in props.items() if name == "members"}
                         result = config_view(resource, key, props)

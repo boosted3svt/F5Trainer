@@ -138,3 +138,5 @@ modify ltm pool training_pool members modify { web02:80 { session user-disabled 
 ```
 
 Tab now completes the pool name, member identity, required block opener, property keywords and supported values along this path. To disable without forced offline, use only session user-disabled inside the member block.
+
+Pool configuration listings always include each member’s session and state. Without an explicit override, session displays monitor-enabled and state follows the synthetic health result (up/down). A monitored member without a result displays checking; an unmonitored member without a result displays unchecked. Explicit user-enabled/user-disabled and user-up/user-down values are preserved. The same projection applies to bare list inventory and members-only listings. Existing databases require no recreation.

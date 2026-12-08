@@ -95,3 +95,5 @@ Diagnostics are intentionally labeled simulator output. Their exact TMOS syntax/
 Version 2 grading accepts explicit alternative final states and successful list/show output evidence. It does not infer understanding or require an exact command sequence. Command tracing includes syntax/handler failures and committed configuration differences.
 
 Member collection completion now queries the selected pool for live identities and prefix matches, suggests required block openers and omits already-edited members. Modify/delete object routes also carry object-kind metadata for name completion. Flat member/property lists are rejected with the nested-block form in the diagnostic.
+
+Pool list views now always project session/state for every member. Administrative user-* values are preserved; non-administrative state follows recorded/synthetic health. Unknown monitored state projects checking and unknown unmonitored state projects unchecked. This projection is read-only, applies to legacy records and does not expand other unknown defaults.

@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 from simulator.engine.events import record
-from simulator.engine.state import ObjectKey, StateError
+from simulator.engine.state import ObjectKey, Property, StateError
 from .availability import member_status
 from .objects import key_for
 
@@ -42,6 +42,29 @@ def _health(view, key, member, recorded):
     return {"up": True, "down": False}.get(status)
 
 
+def _member_health(view, key, member, recorded):
+    healthy = _health(view, key, member, recorded)
+    node = key_for("ltm.node", member.rsplit(":", 1)[0], key.scope)
+    node_health = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(node.pack(), {})
+    if node_health.get("") is False:
+        return False
+    return healthy
+
+
+def member_configuration(view, key, properties):
+    """Project always-visible member status without storing derived health."""
+    result = deepcopy(properties)
+    recorded = view.runtime().facts.get("ltm-observations", {}).get(view.appliance, {}).get(key.pack(), {})
+    monitored = properties.get("monitor", Property("none")).value != "none"
+    for member, values in result.get("members", Property({})).value.items():
+        baseline = recorded.get("members", {}).get(member, {})
+        healthy = _member_health(view, key, member, baseline)
+        values.setdefault("session", "monitor-enabled")
+        if values.get("state") not in ("user-up", "user-down"):
+            values["state"] = {True: "up", False: "down", None: "checking" if monitored else "unchecked"}[healthy]
+    return result
+
+
 def _traffic(view, key, member, recorded):
     stored = view.runtime().facts.get("ltm-counters", {}).get(view.appliance, {}).get(key.pack(), {})
     if member in stored:
@@ -78,11 +101,8 @@ def _observations(view, key):
         members = {}
         for name, config in props["members"].value.items():
             baseline = recorded.get("members", {}).get(name, {})
-            healthy = _health(view, key, name, baseline)
+            healthy = _member_health(view, key, name, baseline)
             node = key_for("ltm.node", name.rsplit(":", 1)[0], key.scope)
-            node_overrides = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(node.pack(), {})
-            if node_overrides.get("") is False:
-                healthy = False
             status = {**baseline.get("Status", {}), **_status(healthy)}
             status.update({"Pool Name": key.name, "IP Address": config["address"],
                            "Port": name.rsplit(":", 1)[1]})
