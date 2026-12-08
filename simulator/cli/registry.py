@@ -57,6 +57,7 @@ def fields(schema: Arguments) -> Codec:
         if not isinstance(node, Group):
             raise CommandError("expected a property block", node.span)
         return schema.bind(node.items)
+    bind_group.arguments = schema
     return bind_group
 
 

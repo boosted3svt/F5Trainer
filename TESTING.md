@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-The full suite has 131 passing automated tests after Phase 2. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
+The full suite has 147 passing automated tests after the completion follow-ups. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -67,3 +67,5 @@ All 131 tests passed on CPython 3.10.12 and 3.12.14. This includes subprocess CL
 tests/test_completion_scenarios.py adds 14 tests covering alphabetized components, all pool names, single/multiple/no prefix matches, singleton VIP names, nodes, relative modules, qualified scopes, live deletion, bare list inventory, JSON determinism, bad inputs and existing-database preservation. Invalid JSON keys/versions/events are explicit errors. Staging prevents partially committed exercise files.
 
 Actual PTY validation on Python 3.10.12 verified a visible single-VIP menu, two pool-prefix choices and unique-prefix insertion followed by successful command execution. Full suite total is 145.
+
+Post-object completion follow-up passes 147 tests on Python 3.10.12. Tests cover pool members selection/prefixes, relative module routes, consumed options, monitor property/enum values, collection actions, nested member properties and an executable members-only configuration view. One prior rejection test was replaced because list pool members is now supported.

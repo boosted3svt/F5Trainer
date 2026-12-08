@@ -112,3 +112,5 @@ Use a fresh database filename. A failed import publishes no database. Existing d
 In the terminal, type list ltm followed by a space and Tab to see alphabetized supported components. list ltm virtual, pool or node followed by a space and Tab lists existing names, including a single match. A partial name filters choices. With the example, list ltm pool tr followed by Tab offers training_pool and training_second_pool. A unique prefix fills in its matching name. Objects outside the current partition/folder appear with qualified paths.
 
 Bare list forms now enumerate existing objects. list ltm monitor lists the implemented monitor types' configured objects. Default system objects that have not been modeled are outside this inventory.
+
+Post-object Tab completion also uses supported argument schemas. Try list ltm pool training_pool followed by a space and Tab, or type m then Tab to complete members. The same mechanism suggests property keywords, collection actions and declared enum values, including nested property blocks. list ltm pool training_pool members displays only its member configuration.

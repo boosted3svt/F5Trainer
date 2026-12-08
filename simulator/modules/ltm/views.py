@@ -142,6 +142,8 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                         data = observations(view, key)
                         result = operational_view(resource, key, props, data, "members" in args.options)
                     else:
+                        if resource == POOL and "members" in args.options:
+                            props = {name: value for name, value in props.items() if name == "members"}
                         result = config_view(resource, key, props)
                 return Result(view=result, profile=PROFILE)
             except (StateError, KeyError, TypeError, AttributeError, ValueError) as error:
@@ -150,7 +152,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
 
     for resource in (NODE, POOL, VIRTUAL, MONITOR, VIRTUAL_ADDRESS):
         for verb in (("list",) if resource == VIRTUAL_ADDRESS else ("list", "show")):
-            options = {"members": ()} if resource == POOL and verb == "show" else {}
+            options = {"members": ()} if resource == POOL else {}
             registry.register(Operation(verb, ("ltm", *resource.kind.split()), Arguments((word,), options),
                                         handler(resource, verb == "show"), object_kind="ltm." + ("monitor.https" if resource == MONITOR else resource.kind)))
 

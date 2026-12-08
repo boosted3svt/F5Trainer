@@ -113,3 +113,30 @@ def test_preserve_existing_database_and_reject_duplicate_keys(tmp_path):
     source.write_text('{"version":1,"version":2}')
     with pytest.raises(StateError, match="duplicate"):
         load_scenario(tmp_path / "new", source)
+
+
+def test_post_object_options_and_prefixes(exercise):
+    _, registry = exercise
+    assert [item.text for item in completions(registry, "list ltm pool training_pool ")] == ["members"]
+    assert [item.text for item in completions(registry, "list ltm pool training_pool m")] == ["members"]
+    assert completions(registry, "list ltm pool training_pool members ") == []
+    assert [item.text for item in completions(registry, "list pool training_pool m", Context(("ltm",)))] == ["members"]
+
+
+def test_schema_options_values_and_nested_blocks(exercise):
+    _, registry = exercise
+    assert "interval" in [item.text for item in completions(registry, "create ltm monitor https custom ")]
+    assert [item.text for item in completions(registry, "create ltm monitor https custom defaults-from ")] == ["https"]
+    assert [item.text for item in completions(registry, "modify ltm pool training_pool members ")] == ["add", "delete", "modify", "replace-all-with"]
+    assert [item.text for item in completions(registry, "modify ltm pool training_pool members modify { web01:80 { s")] == ["session", "state"]
+    assert [item.text for item in completions(registry, "modify ltm pool training_pool members modify { web01:80 { session user-d")] == ["user-disabled"]
+    assert [item.text for item in completions(registry, "create ltm virtual v source-address-translation { type ")] == ["automap", "snat"]
+
+
+def test_pool_list_member_projection_is_executable(exercise):
+    _, registry = exercise
+    from simulator.cli.parser import parse
+    result = registry.execute(parse("list ltm pool training_pool members"), Context())
+    rendered = registry.renderer.render(result.view, result.profile).text
+    assert "web01:80" in rendered and "web02:80" in rendered
+    assert "load-balancing-mode" not in rendered

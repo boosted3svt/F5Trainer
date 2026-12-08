@@ -7,13 +7,12 @@ from collections.abc import Iterable, Iterator
 from typing import TextIO
 
 from prompt_toolkit import PromptSession
-from prompt_toolkit.completion import Completer, Completion
-from prompt_toolkit.document import Document
 from prompt_toolkit.key_binding import KeyBindings
 
 from simulator.rendering.results import Diagnostic, Text
 from simulator.rendering.renderer import Rendered, RenderError
 
+from .completion import ShellCompleter
 from .parser import Atom, CommandError, Incomplete, parse
 from .registry import Arguments, Bound, Context, Operation, Registry, Result, word
 
@@ -67,46 +66,6 @@ def build_registry() -> Registry:
         registry.register(Operation(name, (), Arguments(), handler))
     return registry
 
-
-class ShellCompleter(Completer):
-    def __init__(self, registry: Registry, context: Context):
-        self.registry = registry
-        self.context = context
-
-    def get_completions(self, document: Document, complete_event) -> Iterator[Completion]:
-        prefix = document.text_before_cursor
-        try:
-            nodes = list(parse(prefix))
-        except CommandError:
-            return
-        partial = ""
-        if nodes and nodes[-1].span.end == len(prefix):
-            last = nodes.pop()
-            if not isinstance(last, Atom) or last.quoted:
-                return
-            partial = last.value
-        if any(not isinstance(node, Atom) or node.quoted for node in nodes):
-            return
-        words = tuple(node.value for node in nodes)
-        if words == ("cd",):
-            if partial.startswith("/"):
-                choices = {location(path) for path in self.registry.modules}
-            else:
-                base = self.context.module
-                choices = {"/".join(path[len(base):]) for path in self.registry.modules
-                           if path[:len(base)] == base and len(path) > len(base)}
-                choices.update(("/", ".."))
-        else:
-            choices = {path[len(words)] for path, _ in self.registry.routes(self.context)
-                       if len(path) > len(words) and path[:len(words)] == words}
-            if self.registry.object_names is not None:
-                for route, operation in self.registry.routes(self.context):
-                    if route == words and operation.object_kind:
-                        choices.update(self.registry.object_names(operation.object_kind, self.context))
-        for choice in sorted(choices):
-            if choice.startswith(partial):
-                yield Completion(choice, start_position=-len(partial),
-                                 display_meta="available components" if words == ("list", "ltm") else "")
 
 
 def output(result: Result, registry: Registry) -> Rendered:

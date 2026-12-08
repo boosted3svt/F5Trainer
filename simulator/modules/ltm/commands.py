@@ -27,6 +27,7 @@ def choice(*values):
         if value not in values:
             raise CommandError(f"supported values: {', '.join(values)}")
         return value
+    convert.choices = values
     return convert
 
 
@@ -190,6 +191,10 @@ def member_changes(node):
             raise CommandError("empty or repeated member edit")
         changes[member] = {key: value[0] for key, value in bound.options.items()}
     return changes
+
+
+member_changes.arguments = MEMBER_PROPERTIES
+member_payload.arguments = MEMBER_PROPERTIES
 
 
 MONITOR_ARGS = Arguments((name,), {

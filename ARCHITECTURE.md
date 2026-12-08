@@ -117,3 +117,5 @@ Generic structural Group nodes retain original source text. Stored iRules consum
 Operations may declare object_kind. Completion queries a provider for live matching names without coupling the parser to individual modules. The same metadata enables optional-name list inventory. Provider queries return all objects on the appliance, qualifying names outside the current scope.
 
 JSON exercise creation runs simulator commands and typed health/event validation in a disposable database. Only a complete validated world is published at a new destination. Existing databases are not overwritten. JSON data never becomes a host shell command. Full grading and scenario policy remain future training-engine work.
+
+Argument completion now resides in simulator/cli/completion.py. It traverses existing Arguments schemas, fields block schemas and declared codec choices. Incomplete brace blocks are parsed with synthetic closers solely for completion. No command is executed or state mutated by completion. The dispatcher remains independent of resource-specific syntax.

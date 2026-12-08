@@ -74,3 +74,5 @@ Supported list resources enumerate all objects when the name is omitted. list lt
 The implemented LTM component set includes data-group, monitor, node, persistence, pool, profile, rule, snat, snatpool, virtual and virtual-address. F5's SDK module hierarchy confirms those resource families. Additional F5 families remain outside current coverage and are not advertised as supported. [F5 SDK hierarchy source](https://github.com/F5Networks/f5-common-python/blob/3050df0079c2426af99b9a1b8f93d0b512468ff4/f5/bigip/tm/ltm/__init__.py)
 
 The online TMSH index request returned HTTP 503, so the SDK is hierarchy evidence only. Exact appliance completion layout is unverified. The simulator uses the available components menu label.
+
+Post-object completion now follows supported argument schemas, including nested property blocks and declared enum values. The pool members selector is implemented for both list and show. Completion remains limited to supported forms.

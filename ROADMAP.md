@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 2 bounded LTM expansion complete. Next eligible section is Phase 3, training engine (Sol / Medium), pending the owner's handoff.** All 131 tests pass. Profiles/inheritance, cookie persistence, SNAT configuration, stored iRules/data groups, synthetic SSL metadata, partition/folder scope, display modes and scoped statistics reset are implemented for the coverage matrix's explicit subsets. Broader TMOS property/default/error fidelity remains validation-limited. Phase 1G is accepted with live SSH verification deferred to deployment.
+**Current position · Phase 2 bounded LTM expansion complete. Next eligible section is Phase 3, training engine (Sol / Medium), pending the owner's handoff.** All 147 current regression tests pass. Profiles/inheritance, cookie persistence, SNAT configuration, stored iRules/data groups, synthetic SSL metadata, partition/folder scope, display modes and scoped statistics reset are implemented for the coverage matrix's explicit subsets. Broader TMOS property/default/error fidelity remains validation-limited. Phase 1G is accepted with live SSH verification deferred to deployment.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |
@@ -38,3 +38,5 @@ Use small verified slices as references arrive. The first slice can be explicit 
 Deployment compatibility follow-up supports Python 3.10+, verified with all 131 tests on Python 3.10.12 and Python 3.12.14. The Phase 3 authorization boundary is unchanged.
 
 User validation follow-up adds live object completion, bare list inventory and JSON v1 scenario intake. The suite now has 145 checks. Full Phase 3 remains at its handoff boundary.
+
+Latest user validation follow-up provides schema-driven post-object/nested completion and list pool NAME members. Suite total is 147. Next is Phase 3 / Sol / Medium, including instructor event controls and the eventual walkthrough.

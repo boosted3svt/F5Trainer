@@ -45,6 +45,7 @@ def one_of(*values):
         if value not in values:
             raise CommandError(f"supported values: {', '.join(values)}")
         return value
+    convert.choices = values
     return convert
 
 
