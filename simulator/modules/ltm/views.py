@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import json
 
 from simulator.cli.parser import CommandError
-from simulator.cli.registry import Arguments, Operation, Result, word
+from simulator.cli.registry import Arguments, Bound, Operation, Result, word
 from simulator.engine.state import ObjectKey, StateError
 from .runtime import observations
 from .objects import key_for
@@ -120,6 +120,7 @@ def operational_view(resource, key, properties, data, include_members):
 
 def register(registry, repository, *, appliance="appliance", scope=("Common",)):
     """Install read forms. Scope is supplied by the host until path rules are verified."""
+    register_monitor_inventory(registry)
     registry.renderer.register(PROFILE, ConfigView, render_config)
     registry.renderer.register(PROFILE, Block, render_block)
 
@@ -151,4 +152,15 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
         for verb in (("list",) if resource == VIRTUAL_ADDRESS else ("list", "show")):
             options = {"members": ()} if resource == POOL and verb == "show" else {}
             registry.register(Operation(verb, ("ltm", *resource.kind.split()), Arguments((word,), options),
-                                        handler(resource, verb == "show")))
+                                        handler(resource, verb == "show"), object_kind="ltm." + ("monitor.https" if resource == MONITOR else resource.kind)))
+
+
+def register_monitor_inventory(registry):
+    def run(context, args):
+        blocks = []
+        for operation in registry.operations.values():
+            if operation.verb == "list" and operation.object_kind and operation.object_kind.startswith("ltm.monitor."):
+                result = operation.handler(context, Bound((), {}))
+                blocks.append(result.text)
+        return Result("\n".join(block for block in blocks if block))
+    registry.register(Operation("list", ("ltm", "monitor"), Arguments(), run))

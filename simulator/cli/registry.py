@@ -1,6 +1,6 @@
 """Route resolution and declarative argument binding shared by all modules."""
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from simulator.rendering.renderer import Renderer
 
@@ -27,9 +27,10 @@ class Arguments:
     positional: tuple[Codec, ...] = ()
     # An empty tuple declares a flag. Other entries consume typed arguments.
     options: Mapping[str, tuple[Codec, ...]] = field(default_factory=dict)
+    optional_positional: int = 0
 
     def bind(self, nodes: tuple[Node, ...]) -> "Bound":
-        if len(nodes) < len(self.positional):
+        if len(nodes) < len(self.positional) - self.optional_positional:
             raise CommandError("missing command argument")
         values = tuple(codec(node) for codec, node in zip(self.positional, nodes))
         options = {}
@@ -89,10 +90,12 @@ class Operation:
     route: Path
     arguments: Arguments
     handler: Callable[[Context, Bound], Result]
+    object_kind: str | None = None
 
 
 class Registry:
     def __init__(self) -> None:
+        self.object_names = None
         self.scope_exists = None
         self.renderer = Renderer()
         self.operations: dict[Path, Operation] = {}
@@ -102,6 +105,23 @@ class Registry:
         self.modules.update(path[:i] for i in range(1, len(path) + 1))
 
     def register(self, operation: Operation) -> None:
+        if operation.verb == "list" and operation.object_kind and operation.arguments.positional:
+            original = operation.handler
+            kind = operation.object_kind
+            def list_handler(context, bound):
+                if bound.positional:
+                    return original(context, bound)
+                names = sorted(self.object_names(kind, context)) if self.object_names else []
+                results = [original(context, Bound((name,), bound.options)) for name in names]
+                text = []
+                for result in results:
+                    if result.view is None:
+                        text.append(result.text)
+                    else:
+                        text.append(self.renderer.render(result.view, result.profile).text)
+                return Result("\n".join(text))
+            operation = replace(operation, handler=list_handler,
+                                arguments=replace(operation.arguments, optional_positional=1))
         key = (operation.verb, *operation.route)
         if key in self.operations:
             raise ValueError(f"duplicate operation {key}")

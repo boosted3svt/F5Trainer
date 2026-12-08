@@ -66,3 +66,11 @@ Custom-parent cycles and deletion of referenced objects are rejected atomically.
 Phase 2 implementation forms use F5-maintained module semantics and known TMSH structural conventions. Exact TMOS 17.x grammar for every combination and negative-message wording remains unverified. Errors retain simulator labels. These sources establish field/reference behavior without establishing a complete appliance-output fixture.
 
 Evidence includes F5Networks/f5-ansible at e3fa4ed40ba0f5b902913ae36b51440e36965cc6, modules bigip_profile_tcp, bigip_profile_udp, bigip_profile_http, bigip_profile_client_ssl, bigip_profile_persistence_cookie, bigip_snat_pool, bigip_snat_translation, bigip_data_group, bigip_irule and bigip_partition. [Pinned F5 source directory](https://github.com/F5Networks/f5-ansible/tree/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules)
+
+## Completion and inventory follow-up
+
+Supported list resources enumerate all objects when the name is omitted. list ltm monitor enumerates the supported configured monitor types. Completion uses Operation.object_kind and a live repository provider. LTM components and matching object names are alphabetized. Empty-name completion displays a menu even with one object. A unique partial name inserts its match, and multiple prefix matches produce choices. Other scopes use qualified names.
+
+The implemented LTM component set includes data-group, monitor, node, persistence, pool, profile, rule, snat, snatpool, virtual and virtual-address. F5's SDK module hierarchy confirms those resource families. Additional F5 families remain outside current coverage and are not advertised as supported. [F5 SDK hierarchy source](https://github.com/F5Networks/f5-common-python/blob/3050df0079c2426af99b9a1b8f93d0b512468ff4/f5/bigip/tm/ltm/__init__.py)
+
+The online TMSH index request returned HTTP 503, so the SDK is hierarchy evidence only. Exact appliance completion layout is unverified. The simulator uses the available components menu label.

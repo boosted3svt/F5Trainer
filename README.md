@@ -97,3 +97,18 @@ list ltm node /Tenant/app/web
 Custom profiles, persistence and SNAT pools may be attached during virtual creation. iRules are stored and associated as text and never execute. Synthetic SSL metadata is installed only by instructor code using store_metadata from simulator.modules.ltm.objects, then referenced by a client-SSL cert-key-chain. It accepts sanitized subject/issuer/expiry/algorithm/bit-length metadata and has no file-import path.
 
 reset-stats ltm pool NAME resets that pool's counters without resetting node totals. Full reset nuances and exact output defaults remain validation-limited. Phase 2's descriptor-backed list forms accept one-line/all-properties/non-default-properties. See the coverage matrix for property-specific limits.
+
+## Configure exercises with JSON
+
+Edit [scenarios/basic-web.json](scenarios/basic-web.json) to configure nodes, pools, virtuals and other supported objects. Its commands use the same simulator validation as interactive input. The example includes three pools for trying name completion.
+
+```sh
+python -m simulator.training --database custom.sqlite prepare --scenario scenarios/basic-web.json
+python -m simulator --database custom.sqlite
+```
+
+Use a fresh database filename. A failed import publishes no database. Existing databases are preserved. The JSON fields are version (currently 1), seed, commands, health and events. Commands may create, modify or navigate simulator configuration. Health inputs identify pool/member and healthy (true, false or null). Events add an at value in simulation seconds. The instructor's advance function applies them. Checkpoint/reset work with imported exercises.
+
+In the terminal, type list ltm followed by a space and Tab to see alphabetized supported components. list ltm virtual, pool or node followed by a space and Tab lists existing names, including a single match. A partial name filters choices. With the example, list ltm pool tr followed by Tab offers training_pool and training_second_pool. A unique prefix fills in its matching name. Objects outside the current partition/folder appear with qualified paths.
+
+Bare list forms now enumerate existing objects. list ltm monitor lists the implemented monitor types' configured objects. Default system objects that have not been modeled are outside this inventory.

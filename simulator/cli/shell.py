@@ -99,9 +99,14 @@ class ShellCompleter(Completer):
         else:
             choices = {path[len(words)] for path, _ in self.registry.routes(self.context)
                        if len(path) > len(words) and path[:len(words)] == words}
+            if self.registry.object_names is not None:
+                for route, operation in self.registry.routes(self.context):
+                    if route == words and operation.object_kind:
+                        choices.update(self.registry.object_names(operation.object_kind, self.context))
         for choice in sorted(choices):
             if choice.startswith(partial):
-                yield Completion(choice, start_position=-len(partial))
+                yield Completion(choice, start_position=-len(partial),
+                                 display_meta="available components" if words == ("list", "ltm") else "")
 
 
 def output(result: Result, registry: Registry) -> Rendered:
@@ -165,8 +170,23 @@ def interactive(registry: Registry) -> int:
             pass  # Submit to the common execution path for the diagnostic.
         buffer.validate_and_handle()
 
+    completer = ShellCompleter(registry, context)
+
+    @keys.add("tab")
+    def tab(event):
+        buffer = event.current_buffer
+        if buffer.complete_state:
+            buffer.complete_next()
+            return
+        candidates = list(completer.get_completions(buffer.document, None))
+        prefix = buffer.document.text_before_cursor
+        if len(candidates) == 1 and prefix and not prefix[-1].isspace():
+            buffer.apply_completion(candidates[0])
+        elif candidates:
+            buffer.start_completion(select_first=False)
+
     session = PromptSession(multiline=True, key_bindings=keys,
-                            completer=ShellCompleter(registry, context),
+                            completer=completer,
                             complete_while_typing=False, prompt_continuation="... ")
     print("F5Trainer simulation · TMOS 17.x training")
     while True:

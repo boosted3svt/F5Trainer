@@ -1,0 +1,87 @@
+"""Versioned JSON exercise input, validated in a disposable staging database."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from simulator.cli.parser import parse, Atom
+from simulator.cli.shell import build_registry
+from simulator.cli.registry import Context
+from simulator.engine.state import StateError
+from simulator.modules.ltm.commands import open_repository, register
+from simulator.modules.ltm.objects import key_for
+from simulator.modules.ltm.runtime import observe
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise StateError(f"duplicate JSON key {key}")
+        result[key] = value
+    return result
+
+
+def health_input(value, *, timed):
+    allowed = {"pool", "member", "healthy"} | ({"at"} if timed else set())
+    if not isinstance(value, dict) or set(value) != allowed:
+        raise StateError("health inputs require pool, member, healthy and at for events")
+    if not isinstance(value["pool"], str) or not isinstance(value["member"], str):
+        raise StateError("pool and member must be strings")
+    if value["healthy"] is not None and type(value["healthy"]) is not bool:
+        raise StateError("healthy must be true, false or null")
+    if timed and (type(value["at"]) is not int or value["at"] < 0):
+        raise StateError("event time must be a nonnegative integer")
+    return key_for("ltm.pool", value["pool"], ("Common",))
+
+
+def prepare_scenario(destination, document):
+    destination = Path(destination)
+    if destination.exists():
+        raise FileExistsError(destination)
+    if not isinstance(document, dict) or set(document) - {"version", "seed", "commands", "health", "events"}:
+        raise StateError("unknown scenario fields")
+    if type(document.get("version")) is not int or document["version"] != 1:
+        raise StateError("expected scenario version 1")
+    seed = document.get("seed", 42)
+    if type(seed) is not int:
+        raise StateError("seed must be an integer")
+    commands = document.get("commands")
+    if not isinstance(commands, list) or not all(isinstance(command, str) for command in commands):
+        raise StateError("commands must be a list of simulator commands")
+    health, events = document.get("health", []), document.get("events", [])
+    if not isinstance(health, list) or not isinstance(events, list):
+        raise StateError("health and events must be lists")
+    with TemporaryDirectory(dir=destination.parent, prefix=".f5-scenario-") as staging:
+        repo = open_repository(Path(staging) / "world", seed=seed)
+        registry, context = build_registry(), Context()
+        register(registry, repo)
+        for command in commands:
+            nodes = parse(command)
+            if not nodes or not isinstance(nodes[0], Atom) or nodes[0].value not in ("create", "modify", "cd"):
+                raise StateError("scenario commands may only create, modify or navigate")
+            registry.execute(nodes, context)
+        with repo.edit("appliance") as edit:
+            for value in health:
+                pool = health_input(value, timed=False)
+                observe(edit, pool, member=value["member"], healthy=value["healthy"])
+            state = edit.runtime()
+            for value in events:
+                pool = health_input(value, timed=True)
+                if value["member"] not in edit.get(pool)["members"].value:
+                    raise StateError("event references a missing pool member")
+                state.pending.append({"type": "health", "appliance": "appliance",
+                                      "at": value["at"], "pool": pool.pack(),
+                                      "member": value["member"], "healthy": value["healthy"]})
+            state.pending.sort(key=lambda event: event["at"])
+            edit.set_runtime(state)
+        repo.save("appliance")
+        repo.checkpoint(destination)
+    return open_repository(destination)
+
+
+def load_scenario(destination, source):
+    source = Path(source)
+    if source.stat().st_size > 1024 * 1024:
+        raise StateError("scenario file exceeds 1 MiB")
+    document = json.loads(source.read_text(), object_pairs_hook=unique_keys)
+    return prepare_scenario(destination, document)

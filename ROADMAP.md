@@ -36,3 +36,5 @@ The owner approved including small parts of later phases in the MVP. Include a m
 Use small verified slices as references arrive. The first slice can be explicit node creation and list/show, followed by its pool member. Command spelling and response wording need evidence before compatibility claims.
 
 Deployment compatibility follow-up supports Python 3.10+, verified with all 131 tests on Python 3.10.12 and Python 3.12.14. The Phase 3 authorization boundary is unchanged.
+
+User validation follow-up adds live object completion, bare list inventory and JSON v1 scenario intake. The suite now has 145 checks. Full Phase 3 remains at its handoff boundary.

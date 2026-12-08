@@ -111,3 +111,9 @@ The objects provider declares per-family routes and codecs. One shared CRUD/list
 Module context and object scope are separate. A shared resolver maps explicit partition/folder paths to structural keys. Namespace lifetimes are protected by references. Adding a profile family using existing value shapes requires descriptor and relation entries, without grammar or dispatcher edits.
 
 Generic structural Group nodes retain original source text. Stored iRules consume this raw block so formatting is preserved without a Tcl interpreter. Synthetic SSL metadata is instructor-owned and cannot load host files. Statistics baselines are separate per-object runtime facts, preserving source counters and health while rendering reset-relative values.
+
+## Inventory completion and scenario intake
+
+Operations may declare object_kind. Completion queries a provider for live matching names without coupling the parser to individual modules. The same metadata enables optional-name list inventory. Provider queries return all objects on the appliance, qualifying names outside the current scope.
+
+JSON exercise creation runs simulator commands and typed health/event validation in a disposable database. Only a complete validated world is published at a new destination. Existing databases are not overwritten. JSON data never becomes a host shell command. Full grading and scenario policy remain future training-engine work.

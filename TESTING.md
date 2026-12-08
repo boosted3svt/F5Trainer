@@ -61,3 +61,9 @@ Known built-in defaults and exact F5 errors remain evidence gaps. Successful tes
 ## Python 3.10 compatibility
 
 All 131 tests passed on CPython 3.10.12 and 3.12.14. This includes subprocess CLI entry points, persistence, enum values and instructor reset. Dependencies resolved and installed in an isolated 3.10.12 virtual environment.
+
+## User completion and JSON validation
+
+tests/test_completion_scenarios.py adds 14 tests covering alphabetized components, all pool names, single/multiple/no prefix matches, singleton VIP names, nodes, relative modules, qualified scopes, live deletion, bare list inventory, JSON determinism, bad inputs and existing-database preservation. Invalid JSON keys/versions/events are explicit errors. Staging prevents partially committed exercise files.
+
+Actual PTY validation on Python 3.10.12 verified a visible single-VIP menu, two pool-prefix choices and unique-prefix insertion followed by successful command execution. Full suite total is 145.

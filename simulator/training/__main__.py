@@ -44,16 +44,23 @@ def main():
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("action", choices=("prepare", "checkpoint", "reset"))
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--scenario", type=Path, help="version-1 JSON exercise for prepare")
     args = parser.parse_args()
+    if args.scenario and args.action != "prepare":
+        parser.error("--scenario is only valid with prepare")
     if args.action != "prepare" and not args.checkpoint:
         parser.error("--checkpoint is required")
     try:
-        repo = prepare(args.database) if args.action == "prepare" else open_repository(args.database)
+        if args.scenario:
+            from .scenario import load_scenario
+            repo = load_scenario(args.database, args.scenario)
+        else:
+            repo = prepare(args.database) if args.action == "prepare" else open_repository(args.database)
         if args.action == "checkpoint":
             repo.checkpoint(args.checkpoint)
         elif args.action == "reset":
             repo.restore_checkpoint(args.checkpoint)
-    except (OSError, StateError) as error:
+    except (OSError, ValueError) as error:
         parser.exit(1, f"Instructor error: {error}\n")
 
 

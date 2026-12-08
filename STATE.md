@@ -2,7 +2,7 @@
 
 ## Current position
 
-Phase 2 is complete for the explicit subsets recorded in COMMAND_COVERAGE.md. All 131 tests pass. The owner accepted Phase 1G with live SSH verification deferred to deployment. Automatic simulator launch on SSH login for the designated username remains required.
+Phase 2 is complete for the explicit subsets recorded in COMMAND_COVERAGE.md. All 145 tests pass after the requested completion/JSON follow-up. The owner accepted Phase 1G with live SSH verification deferred to deployment. Automatic simulator launch on SSH login for the designated username remains required.
 
 Next eligible section is Phase 3, training engine, using Sol / Medium. Wait for the owner's section handoff. The full scenario authoring/grading/diagnostic engine is outside completed work.
 
@@ -64,3 +64,12 @@ all-properties resolves known custom-parent fields. Unknown built-in defaults re
 4. SSH live deployment verification remains deferred and must retain automatic launch on login.
 
 Python compatibility follow-up replaced Python 3.11 StrEnum with a shared string-valued Enum, preserving serialization and string formatting. Package minimum is Python 3.10.
+
+
+## User validation follow-up
+
+The owner is running the app on Python 3.10.12 and requested live object-name completion plus editable scenario files. Implemented Operation.object_kind metadata, provider-driven names, sorted prefix filtering, visible singleton menus and bare list inventory. Source names outside current scope are qualified. list ltm monitor now lists configured supported monitors.
+
+JSON v1 import is available through python -m simulator.training --database NEW_DB prepare --scenario scenarios/basic-web.json. Imports stage and validate configuration/health/events before publishing a new database. This is the requested configuration intake follow-up. Full Phase 3 grading/diagnostics remains unauthorized.
+
+145 automated tests pass on Python 3.10.12. Actual terminal checks passed for singleton VIP menus, the tr prefix's two pools, and training_p insertion. The hierarchy was checked against F5's SDK source at 3050df0079c2426af99b9a1b8f93d0b512468ff4. Current main includes the follow-up after publication.

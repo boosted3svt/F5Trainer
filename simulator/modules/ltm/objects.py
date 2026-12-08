@@ -233,6 +233,13 @@ def register(registry, repo, appliance="appliance"):
             return False
         return all(ObjectKey(scope[:index], "sys.folder", scope[index]) in keys for index in range(1, len(scope)))
     registry.scope_exists = scope_exists
+
+    def object_names(kind, context):
+        with repo.read(appliance) as view:
+            keys = [key for key in view.keys() if key.kind == kind]
+        return [key.name if key.scope == context.scope or kind == "auth.partition" else "/" + "/".join((*key.scope, key.name))
+                for key in keys]
+    registry.object_names = object_names
     registry.renderer.register("ltm-objects", ObjectView, render)
     register_metadata(registry, repo, appliance)
     def handler(spec, verb):
@@ -308,7 +315,7 @@ def register(registry, repo, appliance="appliance"):
     for spec in SPECS:
         for verb in ("create", "modify", "delete", "list"):
             fields = {"one-line": (), "all-properties": (), "non-default-properties": ()} if verb == "list" else {n: c if isinstance(c, tuple) else (c,) for n, c in spec.fields.items()} if verb != "delete" else {}
-            registry.register(Operation(verb, spec.route, Arguments((identity,), fields), handler(spec, verb)))
+            registry.register(Operation(verb, spec.route, Arguments((identity,), fields), handler(spec, verb), object_kind=spec.kind))
 
 
 @dataclass(frozen=True)
@@ -350,7 +357,7 @@ def register_metadata(registry, repo, appliance):
         return run
     for verb in ("create", "modify", "list", "delete"):
         positional = (identity, rule_body) if verb in ("create", "modify") else (identity,)
-        registry.register(Operation(verb, ("ltm", "rule"), Arguments(positional), rule(verb)))
+        registry.register(Operation(verb, ("ltm", "rule"), Arguments(positional), rule(verb), object_kind="ltm.rule"))
 
     def metadata(kind):
         def run(context, args):
@@ -364,4 +371,4 @@ def register_metadata(registry, repo, appliance):
                 raise CommandError(str(error)) from error
         return run
     for kind in ("sys.file.ssl-cert", "sys.file.ssl-key"):
-        registry.register(Operation("list", tuple(kind.split(".")), Arguments((identity,)), metadata(kind)))
+        registry.register(Operation("list", tuple(kind.split(".")), Arguments((identity,)), metadata(kind), object_kind=kind))

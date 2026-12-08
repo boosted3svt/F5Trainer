@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "seed": 42,
+  "commands": [
+    "create ltm node web01 address 192.0.2.10",
+    "create ltm node web02 address 192.0.2.11",
+    "create ltm pool training_pool load-balancing-mode round-robin monitor http members add { web01:80 web02:80 }",
+    "create ltm pool training_second_pool load-balancing-mode round-robin monitor http members add { web01:80 }",
+    "create ltm pool third_pool load-balancing-mode round-robin monitor http members add { web02:80 }",
+    "create ltm virtual training_vip destination 198.51.100.10:80 profiles add { tcp http } pool training_pool source-address-translation { type automap }"
+  ],
+  "health": [
+    {"pool": "training_pool", "member": "web01:80", "healthy": true},
+    {"pool": "training_pool", "member": "web02:80", "healthy": true}
+  ],
+  "events": [
+    {"at": 10, "pool": "training_pool", "member": "web02:80", "healthy": false}
+  ]
+}
