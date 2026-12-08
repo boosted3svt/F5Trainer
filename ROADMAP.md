@@ -34,3 +34,5 @@ The owner approved including small parts of later phases in the MVP. Include a m
 5. Drive the supported commands through replay and interactive entry points. Verify references, duplicate/invalid edits, dependent status changes and reopen. Update coverage per form and list every remaining validation gap.
 
 Use small verified slices as references arrive. The first slice can be explicit node creation and list/show, followed by its pool member. Command spelling and response wording need evidence before compatibility claims.
+
+Deployment compatibility follow-up supports Python 3.10+, verified with all 131 tests on Python 3.10.12 and Python 3.12.14. The Phase 3 authorization boundary is unchanged.

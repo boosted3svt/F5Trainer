@@ -57,3 +57,7 @@ tests/test_phase2.py adds 16 checks. They cover parent inheritance and cycles, c
 One obsolete rejection case for fully qualified names was replaced by positive qualified-name and invalid-path coverage. The total grew from 116 to 131. Namespace tests also verify that node counters and virtual-address cleanup remain isolated when partitions reuse identical names and addresses.
 
 Known built-in defaults and exact F5 errors remain evidence gaps. Successful tests establish simulator contracts and persistence invariants, rather than full release fidelity.
+
+## Python 3.10 compatibility
+
+All 131 tests passed on CPython 3.10.12 and 3.12.14. This includes subprocess CLI entry points, persistence, enum values and instructor reset. Dependencies resolved and installed in an isolated 3.10.12 virtual environment.

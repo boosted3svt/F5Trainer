@@ -4,7 +4,7 @@ import sqlite3
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from enum import StrEnum
+from simulator.compat import StringEnum
 from graphlib import CycleError, TopologicalSorter
 from typing import TYPE_CHECKING
 
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 Properties = dict[str, Property]
 
 
-class Influence(StrEnum):
+class Influence(StringEnum):
     NONE = "none"
     TARGET_TO_SOURCE = "target-to-source"
     SOURCE_TO_TARGET = "source-to-target"

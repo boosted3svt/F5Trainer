@@ -6,7 +6,7 @@ This recipe targets a Linux host with a root-managed OpenSSH service. The suppli
 
 An administrator should create the dedicated account with a valid shell, install the project under /opt/f5trainer, and create /var/lib/f5trainer owned by f5trainee with mode 0700. Keep application files owned by the administrator and writable only by the administrator.
 
-Create /opt/f5trainer/.venv with Python 3.11 or newer and install the built F5Trainer wheel there. Verify the package can be imported from outside the repository.
+Create /opt/f5trainer/.venv with Python 3.10 or newer and install the built F5Trainer wheel there. Verify the package can be imported from outside the repository.
 
 Install the trainee's public key in the account's ~/.ssh/authorized_keys. Keep ~/.ssh mode 0700 and authorized_keys mode 0600, owned by f5trainee. Generate the private key on the trainee's computer. Set the account password policy according to the host's OpenSSH requirements.
 

@@ -1,11 +1,11 @@
 """Detached view data passed from handlers to output formatters."""
 from dataclasses import dataclass
-from enum import StrEnum
+from simulator.compat import StringEnum
 
 from simulator.engine.state import ObjectKey, Origin, Property, encode
 
 
-class Display(StrEnum):
+class Display(StringEnum):
     CONFIGURED = "configured"
     ALL = "all"
     NON_DEFAULT = "non-default"

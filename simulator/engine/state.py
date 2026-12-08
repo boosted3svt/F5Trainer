@@ -2,7 +2,7 @@
 import json
 import random
 from dataclasses import dataclass, field
-from enum import StrEnum
+from simulator.compat import StringEnum
 
 
 class StateError(ValueError):
@@ -58,7 +58,7 @@ class ObjectKey:
         return cls(tuple(scope), kind, name, tuple(tuple(pair) for pair in parents))
 
 
-class Origin(StrEnum):
+class Origin(StringEnum):
     EXPLICIT = "explicit"
     DEFAULT = "default"
     INHERITED = "inherited"

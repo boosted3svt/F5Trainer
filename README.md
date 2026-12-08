@@ -4,7 +4,7 @@ Native Python management-plane training simulator for a single trainee using bou
 
 ## Install and launch
 
-Use Python 3.11 or newer. Run from the repository root.
+Use Python 3.10 or newer. Run from the repository root.
 
 ```sh
 python3 -m venv .venv

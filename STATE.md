@@ -12,9 +12,9 @@ The cloud environment previously authenticated a test SSH key and verified comma
 
 ## Workspace
 
-Use /workspace/F5Trainer. The work branch contains a local checkpoint commit of the project and current documentation. Use git log -1 to identify it. Preserve any subsequent working-tree changes. No push has been made.
+Use /workspace/F5Trainer. The work branch contains a local checkpoint commit of the project and current documentation. Use git log -1 to identify it. Preserve any subsequent working-tree changes. The Phase 2 checkpoint was pushed to main with owner approval. The Python 3.10 compatibility fix is also being published to main.
 
-Python 3.12.14 was used. /tmp/f5-phase1b-env is the working virtual environment. Recreate it from README.md if absent. Run python -m pytest -q from the repository root. pyproject.toml supports Python 3.11+.
+Python 3.10.12 and 3.12.14 both passed all 131 tests. /tmp/f5-py310 is the additional exact-version test environment. /tmp/f5-phase1b-env is the working virtual environment. Recreate it from README.md if absent. Run python -m pytest -q from the repository root. pyproject.toml supports Python 3.10+.
 
 ## Entry points
 
@@ -62,3 +62,5 @@ all-properties resolves known custom-parent fields. Unknown built-in defaults re
 2. Phase 3 should build scenario definitions, timed events, faults, snapshots, grading, review and synthetic diagnostics on the existing instructor/runtime contracts.
 3. Preserve current data and re-run python -m pytest -q when extending those contracts.
 4. SSH live deployment verification remains deferred and must retain automatic launch on login.
+
+Python compatibility follow-up replaced Python 3.11 StrEnum with a shared string-valued Enum, preserving serialization and string formatting. Package minimum is Python 3.10.
