@@ -89,13 +89,17 @@ def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO) -
     incomplete = None
     for line in lines:
         pending += line.rstrip("\r\n")
+        nodes = None
         try:
-            result = registry.execute(parse(pending), context)
+            nodes = parse(pending)
+            result = registry.execute(nodes, context)
         except Incomplete as error:
             incomplete = error
             pending += "\n"
             continue
         except CommandError as error:
+            if nodes is None and registry.input_error:
+                registry.input_error(pending, context, error)
             print(diagnostic(error, registry), file=err)
             failed = True
         else:
@@ -108,6 +112,8 @@ def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO) -
         pending = ""
         incomplete = None
     if incomplete:
+        if registry.input_error:
+            registry.input_error(pending, context, incomplete)
         print(diagnostic(incomplete, registry), file=err)
         failed = True
     return int(failed)
@@ -149,15 +155,20 @@ def interactive(registry: Registry) -> int:
                             complete_while_typing=False, prompt_continuation="... ")
     print("F5Trainer simulation · TMOS 17.x training")
     while True:
+        nodes = None
+        source = ""
         try:
             source = session.prompt(f"trainee@(bigip-sim)({location(context.module)})(tmos)# ")
-            result = registry.execute(parse(source), context)
+            nodes = parse(source)
+            result = registry.execute(nodes, context)
             rendered = output(result, registry)
             if rendered.text:
                 print(rendered.text, file=sys.stderr if rendered.error else sys.stdout)
             if result.exit_requested:
                 return 0
         except CommandError as error:
+            if nodes is None and registry.input_error:
+                registry.input_error(source, context, error)
             print(diagnostic(error, registry), file=sys.stderr)
         except KeyboardInterrupt:
             continue
@@ -183,6 +194,10 @@ def main() -> int:
             repository = open_repository(args.database)
             register(registry, repository)
             register_commands(registry, repository)
+            from simulator.training.tracking import install
+            install(registry, repository)
+            from simulator.diagnostics.commands import register as register_diagnostics
+            register_diagnostics(registry, repository)
         except StateError as error:
             print(f"Simulator error: {error}", file=sys.stderr)
             return 1

@@ -1,0 +1,91 @@
+# Scenario files and instructor controls
+
+Version 1 remains supported for configuration commands, seed, initial health and timed health events. Version 2 adds an id, description, initial hidden faults and objectives. Use failed-web-member.json for a complete version 2 exercise.
+
+All object commands use the simulator's normal validators. Imports build a temporary world and publish only a validated new database. Unknown fields, duplicate JSON keys, invalid rubric targets and unsupported commands fail explicitly. Existing exercise files are preserved.
+
+## Prepare and checkpoint
+
+From the project directory with the virtual environment active:
+
+```sh
+python -m simulator.training --database exercise.sqlite prepare --scenario scenarios/failed-web-member.json
+python -m simulator.training --database exercise.sqlite checkpoint --checkpoint baseline.sqlite
+python -m simulator --database exercise.sqlite
+```
+
+Inside the trainee shell:
+
+```text
+show ltm pool training_pool members
+show sys log ltm
+run util curl http://198.51.100.10/health
+modify ltm pool training_pool members modify { web02:80 { session user-disabled } }
+quit
+```
+
+In the instructor's Linux shell:
+
+```sh
+python -m simulator.training --database exercise.sqlite grade
+python -m simulator.training --database exercise.sqlite review
+```
+
+The example accepts member disablement, forced offline, administrative node disablement or member removal as mitigation. It separately requires a successful operational view that includes the member. A pool summary alone does not expose member status. Observation evidence records generated output, with no claim about trainee understanding.
+
+## Clock and workload
+
+Simulation time changes only when the instructor advances it. Waiting at the trainee prompt does not advance time.
+
+```sh
+python -m simulator.training --database exercise.sqlite status
+python -m simulator.training --database exercise.sqlite advance --seconds 5 --requests 20 --pool training_pool
+```
+
+Requests represent a completed synthetic workload distributed over the interval. The engine splits at event/timeout boundaries, so later work uses the resulting eligibility. Equal-time events follow their input order. Counters, logs and availability come from the same state changes.
+
+## Faults, recovery and probe responses
+
+```sh
+python -m simulator.training --database exercise.sqlite fault --pool training_pool --member web01:80
+python -m simulator.training --database exercise.sqlite recover --pool training_pool --member web01:80
+python -m simulator.training --database exercise.sqlite fault --pool training_pool --member web01:80 --at 30
+```
+
+--at is an absolute simulation time, not a delay. status shows the current time and pending events. Scheduling in the past is rejected. Immediate recovery does not cancel separately scheduled future events.
+
+For a pool associated with a custom HTTPS monitor:
+
+```sh
+python -m simulator.training --database exercise.sqlite probe --pool training_pool --member web01:80 --response "200 OK"
+python -m simulator.training --database exercise.sqlite probe --pool training_pool --member web01:80
+```
+
+The omitted response models a failed synthetic probe. The configured receive string and elapsed failure timeout determine health. No connection or TLS handshake occurs. A recovery clears a pending failure deadline for that member.
+
+## Reset and snapshots
+
+Disconnect the trainee before resetting:
+
+```sh
+python -m simulator.training --database exercise.sqlite reset --checkpoint baseline.sqlite
+```
+
+The reset restores configuration, saved revisions, clock, seed/generator state, pending events, logs, objectives and command history. Repeating the same commands and instructor inputs reproduces the exercise. Checkpoint filenames must be new. Each separate database is an independent exercise.
+
+## Version 2 objectives
+
+The scenario's objectives array supports:
+
+- observation with target and optional operation (show by default, or list).
+- state_assertion with target and any_of, a list of acceptable condition objects.
+
+A target has kind, name and optionally member for a pool member. Names may be fully qualified. A condition object is a conjunction of field comparisons. any_of accepts the first satisfied alternative. Supported comparisons include configured fields, exists, availability and administratively_disabled. Expected values can be structured JSON such as a profiles array. Unknown fields are rejected. No expression language or code evaluation is provided.
+
+All objectives must pass for a graded exercise to pass. An empty objective list remains ungraded/unsatisfied. Review includes actual state evidence, acceptable alternatives, command success/failure, configuration differences, simulation times and synthetic events. Initial hidden faults and the rubric are available only through instructor controls. Anyone with direct database access has instructor-level access to that data.
+
+## Diagnostic limits
+
+The trainee can inspect show sys log ltm and use the allowlisted run util ping ADDRESS and run util curl URL forms. Output is explicitly marked synthetic. Diagnostics search only simulated nodes/virtuals and project their current status. Unknown targets return unknown. Arbitrary flags, shell commands, pipelines, host files and other diagnostic tools are unsupported.
+
+Logs are simulator event records, not a claim of byte-for-byte TMOS syslog fidelity. These diagnostics do not evaluate real routing, DNS, TLS or packet flow. Networking, HA and GTM scenarios can be added in their appliance-expansion phases.

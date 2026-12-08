@@ -1,0 +1,117 @@
+"""Declarative objectives. No evaluation of code supplied by a scenario."""
+from simulator.engine.state import StateError, encode
+from simulator.modules.ltm.objects import key_for, SPECS, effective
+from simulator.modules.ltm.runtime import observations
+
+KINDS = {"ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule"} | {spec.kind for spec in SPECS}
+
+
+def target_key(target):
+    if not isinstance(target, dict) or set(target) - {"kind", "name", "member"}:
+        raise StateError("invalid objective target")
+    if target.get("kind") not in KINDS or not isinstance(target.get("name"), str):
+        raise StateError("objective target requires a supported kind and name")
+    if "member" in target and (target["kind"] != "ltm.pool" or not isinstance(target["member"], str)):
+        raise StateError("member target requires a pool")
+    return key_for(target["kind"], target["name"], ("Common",))
+
+
+def fields_for(target):
+    if "member" in target:
+        return {"exists", "address", "session", "state", "availability", "administratively_disabled"}
+    kind = target["kind"]
+    fields = {"exists"}
+    for spec in SPECS:
+        if spec.kind == kind:
+            fields.update(spec.fields)
+    legacy = {
+        "ltm.node": {"address", "description", "monitor", "session", "state"},
+        "ltm.pool": {"monitor", "members", "load-balancing-mode"},
+        "ltm.virtual": {"destination", "pool", "profiles", "persist", "rules", "source-address-translation"},
+        "ltm.monitor.https": {"defaults-from", "interval", "timeout", "send", "recv"},
+        "ltm.rule": {"body"},
+    }
+    fields.update(legacy.get(kind, set()))
+    if kind in ("ltm.node", "ltm.pool", "ltm.virtual"):
+        fields.update(("availability", "administratively_disabled"))
+    return fields
+
+
+def validate(objectives, view):
+    if not isinstance(objectives, list):
+        raise StateError("objectives must be a list")
+    ids = set()
+    for objective in objectives:
+        if not isinstance(objective, dict) or set(objective) - {"id", "type", "target", "any_of", "operation", "description"}:
+            raise StateError("invalid objective fields")
+        if not isinstance(objective.get("id"), str) or not objective["id"] or objective["id"] in ids:
+            raise StateError("objective IDs must be nonempty and unique")
+        ids.add(objective["id"])
+        key = target_key(objective.get("target"))
+        props = view.get(key)
+        if "member" in objective["target"] and objective["target"]["member"] not in props["members"].value:
+            raise StateError("objective references a missing member")
+        if objective.get("type") == "observation":
+            if objective.get("operation", "show") not in ("list", "show"):
+                raise StateError("observation operation must be list or show")
+            if "any_of" in objective:
+                raise StateError("observation objective cannot have state conditions")
+        elif objective.get("type") == "state_assertion":
+            if "operation" in objective:
+                raise StateError("state objective cannot specify an operation")
+            alternatives = objective.get("any_of")
+            if not isinstance(alternatives, list) or not alternatives:
+                raise StateError("state objective requires any_of alternatives")
+            for alternative in alternatives:
+                if not isinstance(alternative, dict) or not alternative or alternative.keys() - fields_for(objective["target"]):
+                    raise StateError("unknown state assertion")
+                for field, value in alternative.items():
+                    if field in ("exists", "administratively_disabled") and type(value) is not bool:
+                        raise StateError("invalid assertion value type")
+                    encode(value)
+        else:
+            raise StateError("unsupported objective type")
+
+
+def grade(view):
+    training = view.runtime().facts.get("training", {}).get(view.appliance)
+    if training is None:
+        raise StateError("this exercise has no training rubric")
+    trace = training.get("history", [])
+    results = []
+    keys = set(view.keys())
+    for objective in training["objectives"]:
+        target = objective["target"]
+        key = target_key(target)
+        member = target.get("member")
+        identifier = key.pack() + ("#" + member if member else "")
+        if objective["type"] == "observation":
+            passed = any(entry["success"] and entry["operation"] == objective.get("operation", "show")
+                         and identifier in entry.get("observed", []) for entry in trace)
+        else:
+            actual = {"exists": key in keys}
+            if actual["exists"]:
+                props = effective(view, key)
+                if member:
+                    values = props["members"].value.get(member)
+                    actual["exists"] = values is not None
+                    if values:
+                        actual.update(values)
+                else:
+                    actual.update({field: prop.value for field, prop in props.items()})
+                if actual["exists"] and key.kind in ("ltm.node", "ltm.pool", "ltm.virtual"):
+                    data = observations(view, key)
+                    if member:
+                        data = data["members"][member]
+                    actual["availability"] = data["Status"]["Availability"]
+                    actual["administratively_disabled"] = data["Status"].get("State") == "disabled"
+            passed = any(all(field in actual and actual[field] == value for field, value in alternative.items())
+                         for alternative in objective["any_of"])
+        results.append({"id": objective["id"], "passed": passed, "type": objective["type"],
+                        "target": target,
+                        "evidence": {"viewed": passed} if objective["type"] == "observation" else actual,
+                        "accepted_conditions": objective.get("any_of", [])})
+    return {"scenario": training["id"], "simulation_time": view.runtime().clock,
+            "passed": bool(results) and all(result["passed"] for result in results),
+            "objectives": results,
+            "observation_note": "Recorded output exposure does not establish trainee understanding."}

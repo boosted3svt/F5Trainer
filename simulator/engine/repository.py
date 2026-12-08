@@ -2,6 +2,8 @@
 import os
 import random
 import sqlite3
+from contextvars import ContextVar
+from itertools import count
 from collections.abc import Iterable, Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -111,6 +113,8 @@ class Repository:
     def __init__(self, path: Path, *, seed: int = 0,
                  dependencies: DependencySchema | None = None,
                  upgrade_from: tuple[str, ...] = ()):
+        self._command_db = ContextVar("f5-command-db", default=None)
+        self._savepoints = count()
         self.path = Path(path).resolve()
         self.schema = dependencies or DependencySchema("core-v1", ())
         with self._transaction(write=True) as db:
@@ -158,12 +162,35 @@ class Repository:
     @contextmanager
     def _transaction(self, *, write: bool) -> Iterator[sqlite3.Connection]:
         try:
+            active = self._command_db.get()
+            if active is not None:
+                name = "command_" + str(next(self._savepoints))
+                active.execute(f"SAVEPOINT {name}")
+                try:
+                    yield active
+                except BaseException:
+                    active.execute(f"ROLLBACK TO {name}")
+                    active.execute(f"RELEASE {name}")
+                    raise
+                else:
+                    active.execute(f"RELEASE {name}")
+                return
             with closing(sqlite3.connect(self.path, isolation_level=None)) as db, db:
                 db.execute("PRAGMA foreign_keys=ON")
                 db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 yield db
         except sqlite3.DatabaseError as exc:
             raise StateError(f"storage error: {exc}") from exc
+
+    @contextmanager
+    def command(self):
+        """Commit command state and its training audit together."""
+        with self._transaction(write=True) as db:
+            token = self._command_db.set(db)
+            try:
+                yield
+            finally:
+                self._command_db.reset(token)
 
     def _check_profile(self, db: sqlite3.Connection) -> None:
         actual = db.execute("SELECT name, signature FROM dependency_profile WHERE id=1").fetchone()

@@ -96,6 +96,10 @@ class Operation:
 
 class Registry:
     def __init__(self) -> None:
+        self.input_error = None
+        self.command_context = None
+        self.command_start = None
+        self.command_finish = None
         self.object_names = None
         self.scope_exists = None
         self.renderer = Renderer()
@@ -136,9 +140,7 @@ class Registry:
             if depth and operation.route[:depth] == context.module:
                 yield (operation.verb, *operation.route[depth:]), operation
 
-    def execute(self, nodes: tuple[Node, ...], context: Context) -> Result:
-        if not nodes:
-            return Result()
+    def resolve(self, nodes: tuple[Node, ...], context: Context) -> Result:
         words = []
         for node in nodes:
             if not isinstance(node, Atom) or node.quoted:
@@ -153,4 +155,35 @@ class Registry:
         if len(candidates) != 1:
             raise CommandError("ambiguous command", nodes[0].span)
         op = candidates[0]
-        return op.handler(context, op.arguments.bind(nodes[length:]))
+        return op, op.arguments.bind(nodes[length:])
+
+
+    def _execute_recorded(self, nodes: tuple[Node, ...], context: Context) -> Result:
+        if not nodes:
+            return Result()
+        token = self.command_start(nodes, context) if self.command_start else None
+        operation, bound = None, None
+        try:
+            operation, bound = self.resolve(nodes, context)
+            result = operation.handler(context, bound)
+        except CommandError as error:
+            if self.command_finish:
+                self.command_finish(token, nodes, context, operation, bound, False, str(error), None)
+            raise
+        if self.command_finish:
+            self.command_finish(token, nodes, context, operation, bound, True, None, result)
+        return result
+
+
+    def execute(self, nodes: tuple[Node, ...], context: Context) -> Result:
+        if not self.command_context:
+            return self._execute_recorded(nodes, context)
+        failure = None
+        with self.command_context():
+            try:
+                result = self._execute_recorded(nodes, context)
+            except CommandError as error:
+                failure = error
+        if failure is not None:
+            raise failure
+        return result

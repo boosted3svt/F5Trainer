@@ -76,3 +76,20 @@ The implemented LTM component set includes data-group, monitor, node, persistenc
 The online TMSH index request returned HTTP 503, so the SDK is hierarchy evidence only. Exact appliance completion layout is unverified. The simulator uses the available components menu label.
 
 Post-object completion now follows supported argument schemas, including nested property blocks and declared enum values. The pool members selector is implemented for both list and show. Completion remains limited to supported forms.
+
+## Phase 3 trainee diagnostics and instructor controls
+
+| Surface | Implemented forms | Limits |
+| --- | --- | --- |
+| Trainee synthetic logs | show sys log ltm | Simulator event JSON, not exact F5 syslog text |
+| Trainee diagnostics | run util ping ADDRESS, run util curl URL | State lookup only. No host processes, probes, DNS, TLS or packet simulation |
+| Instructor setup | prepare --scenario FILE | JSON versions 1 and 2, new database only |
+| Instructor time/workload | advance --seconds N [--requests N --pool NAME] | Explicit time; completed synthetic pool requests |
+| Instructor health | fault/recover --pool NAME --member ENDPOINT [--at TIME] | Immediate or absolute-time health events |
+| Instructor monitor input | probe --pool NAME --member ENDPOINT [--response TEXT] | Synthetic receive-string/timeout model |
+| Instructor status/review | status, grade, review | Separate Linux CLI; hidden rubric and event queue stay outside trainee commands |
+| Instructor snapshots | checkpoint/reset --checkpoint PATH | Full-world reproducible state and trace |
+
+Diagnostics are intentionally labeled simulator output. Their exact TMOS syntax/options and output text remain validation-limited. Other tools such as tcpdump, dig, openssl, bigstart and tmctl remain unsupported. No unsupported diagnostic silently executes a host equivalent.
+
+Version 2 grading accepts explicit alternative final states and successful list/show output evidence. It does not infer understanding or require an exact command sequence. Command tracing includes syntax/handler failures and committed configuration differences.

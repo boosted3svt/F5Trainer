@@ -1,6 +1,7 @@
 """Deterministic instructor inputs and derived LTM views. No external I/O."""
 from copy import deepcopy
 
+from simulator.engine.events import record
 from simulator.engine.state import ObjectKey, StateError
 from .availability import member_status
 from .objects import key_for
@@ -11,7 +12,7 @@ COUNTERS = ("Bits In", "Bits Out", "Packets In", "Packets Out", "Current Connect
 
 def observe(edit, key, *, member=None, healthy):
     """Record a synthetic probe result. Callers advance the clock explicitly."""
-    if healthy not in (True, False, None):
+    if healthy is not None and type(healthy) is not bool:
         raise StateError("health must be true, false or unknown")
     props = edit.get(key)
     if member is not None and member not in props["members"].value:
@@ -19,7 +20,10 @@ def observe(edit, key, *, member=None, healthy):
     state = edit.runtime()
     health = state.facts.setdefault("ltm-health", {}).setdefault(edit.appliance, {})
     health.setdefault(key.pack(), {})[member or ""] = healthy
+    if healthy is not False:
+        state.facts.get("ltm-probe-failures", {}).get(edit.appliance, {}).get(key.pack(), {}).pop(member or "", None)
     state.event_cursor += 1
+    record(state, edit.appliance, "health", object=key.pack(), member=member, healthy=healthy)
     edit.set_runtime(state, changed=[key])
 
 
@@ -160,7 +164,7 @@ def reset_statistics(edit, key):
     edit.set_runtime(state, changed=[key])
 
 
-def advance(edit, *, seconds, requests=0, pool=None):
+def _advance_step(edit, *, seconds, requests=0, pool=None):
     """Instructor workload: completed synthetic requests, no network activity."""
     if type(seconds) is not int or seconds < 0 or type(requests) is not int or requests < 0:
         raise StateError("nonnegative integer seconds and request count required")
@@ -200,6 +204,9 @@ def advance(edit, *, seconds, requests=0, pool=None):
             node = key_for("ltm.node", member.rsplit(":", 1)[0], pool.scope)
             if node.pack() in resets:
                 resets[node.pack()]["peak"] = 1
+    if requests:
+        record(state, edit.appliance, "workload", object=pool.pack(), requested=requests,
+               completed=requests if eligible else 0)
     state.clock += seconds
     pending = []
     for event in state.pending:
@@ -208,9 +215,11 @@ def advance(edit, *, seconds, requests=0, pool=None):
             key = ObjectKey.unpack(event["pool"])
             if key not in set(edit.keys()) or event["member"] not in edit.get(key)["members"].value:
                 state.event_cursor += 1
+                record(state, edit.appliance, "obsolete-event", object=event["pool"], member=event["member"])
                 continue
             state.facts.setdefault("ltm-health", {}).setdefault(edit.appliance, {}).setdefault(key.pack(), {})[event["member"]] = event["healthy"]
             state.event_cursor += 1
+            record(state, edit.appliance, "health", object=event["pool"], member=event["member"], healthy=event["healthy"])
         else:
             pending.append(event)
     state.pending = pending
@@ -219,9 +228,37 @@ def advance(edit, *, seconds, requests=0, pool=None):
     for packed, members in failures.items():
         for member, failure in members.items():
             if state.clock - failure["since"] >= failure["timeout"]:
+                if health.get(packed, {}).get(member) is not False:
+                    record(state, edit.appliance, "monitor-timeout", object=packed, member=member)
                 health.setdefault(packed, {})[member] = False
     state.event_cursor += 1
     edit.set_runtime(state)
+
+
+def advance(edit, *, seconds, requests=0, pool=None):
+    """Advance in event/deadline order, distributing completed workload over time."""
+    if type(seconds) is not int or seconds < 0 or type(requests) is not int or requests < 0:
+        raise StateError("nonnegative integer seconds and request count required")
+    if requests and (not seconds or pool is None):
+        raise StateError("workload requires positive time and a pool")
+    start = edit.runtime().clock
+    end = start + seconds
+    state = edit.runtime()
+    boundaries = {end}
+    for event in state.pending:
+        if event.get("type") == "health" and event.get("appliance", edit.appliance) == edit.appliance:
+            if start <= event["at"] <= end:
+                boundaries.add(event["at"])
+    for members in state.facts.get("ltm-probe-failures", {}).get(edit.appliance, {}).values():
+        for failure in members.values():
+            deadline = failure["since"] + failure["timeout"]
+            if start <= deadline <= end:
+                boundaries.add(deadline)
+    allocated = 0
+    for boundary in sorted(boundaries):
+        count = (requests * (boundary - start) // seconds) if seconds else 0
+        _advance_step(edit, seconds=boundary-edit.runtime().clock, requests=count-allocated, pool=pool)
+        allocated = count
 
 
 def probe(edit, pool, member, response):

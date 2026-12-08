@@ -74,7 +74,7 @@ Replay returns nonzero if any command fails. Detailed acceptance outcomes and li
 
 Register an Operation with a verb, resource route, Arguments schema and handler returning Result. Add typed Relation descriptors for object references and influence. Configuration, operational and diagnostic projections use registered formatter profiles. Both interactive and replay entry points share the same pipeline. Engine writes, dependency updates and runtime changes commit atomically.
 
-The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Full release fidelity, wider LTM features, networking, HA, GTM and full scenario authoring retain later roadmap sections.
+The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Full release fidelity, wider LTM features, networking, HA, GTM retain later roadmap sections. Versioned scenario authoring and grading are now available in the training engine.
 
 
 ## Phase 2 configuration examples
@@ -107,10 +107,25 @@ python -m simulator.training --database custom.sqlite prepare --scenario scenari
 python -m simulator --database custom.sqlite
 ```
 
-Use a fresh database filename. A failed import publishes no database. Existing databases are preserved. The JSON fields are version (currently 1), seed, commands, health and events. Commands may create, modify or navigate simulator configuration. Health inputs identify pool/member and healthy (true, false or null). Events add an at value in simulation seconds. The instructor's advance function applies them. Checkpoint/reset work with imported exercises.
+Use a fresh database filename. A failed import publishes no database. Existing databases are preserved. The JSON fields are version (1 or 2), seed, commands, health and events. Commands may create, modify or navigate simulator configuration. Health inputs identify pool/member and healthy (true, false or null). Events add an at value in simulation seconds. The instructor's advance function applies them. Checkpoint/reset work with imported exercises.
 
 In the terminal, type list ltm followed by a space and Tab to see alphabetized supported components. list ltm virtual, pool or node followed by a space and Tab lists existing names, including a single match. A partial name filters choices. With the example, list ltm pool tr followed by Tab offers training_pool and training_second_pool. A unique prefix fills in its matching name. Objects outside the current partition/folder appear with qualified paths.
 
 Bare list forms now enumerate existing objects. list ltm monitor lists the implemented monitor types' configured objects. Default system objects that have not been modeled are outside this inventory.
 
 Post-object Tab completion also uses supported argument schemas. Try list ltm pool training_pool followed by a space and Tab, or type m then Tab to complete members. The same mechanism suggests property keywords, collection actions and declared enum values, including nested property blocks. list ltm pool training_pool members displays only its member configuration.
+
+
+## Training engine
+
+Use the [scenario and instructor guide](scenarios/README.md) for a complete exercise, time advancement, fault scheduling, grading, review and repeatable reset. Version 2 scenarios add hidden initial faults and declarative objectives. The trainee interface exposes state and synthetic diagnostics, while instructor controls manage the exercise and rubric.
+
+```sh
+python -m simulator.training --database exercise.sqlite prepare --scenario scenarios/failed-web-member.json
+python -m simulator.training --database exercise.sqlite checkpoint --checkpoint exercise-baseline.sqlite
+python -m simulator --database exercise.sqlite
+python -m simulator.training --database exercise.sqlite grade
+python -m simulator.training --database exercise.sqlite review
+```
+
+Use fresh database/checkpoint names. Grade and review are instructor commands outside the simulated TMSH shell. The package remains compatible with Python 3.10+.

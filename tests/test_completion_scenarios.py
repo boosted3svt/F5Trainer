@@ -88,7 +88,7 @@ def test_json_scenario_deterministic_and_replay(exercise, tmp_path):
 
 
 @pytest.mark.parametrize("change", [
-    {"version": 2}, {"seed": True}, {"health": [{"pool": "training_pool", "member": "missing", "healthy": True}]},
+    {"version": 3}, {"seed": True}, {"health": [{"pool": "training_pool", "member": "missing", "healthy": True}]},
     {"events": [{"pool": "missing", "member": "web01:80", "at": 2, "healthy": False}]},
     {"events": [{"pool": "training_pool", "member": "web01:80", "at": -1, "healthy": False}]},
     {"commands": ["create ltm node good address 192.0.2.1", "invalid"]},

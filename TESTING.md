@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-The full suite has 147 passing automated tests after the completion follow-ups. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
+The full suite has 167 passing automated tests after Phase 3. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -69,3 +69,12 @@ tests/test_completion_scenarios.py adds 14 tests covering alphabetized component
 Actual PTY validation on Python 3.10.12 verified a visible single-VIP menu, two pool-prefix choices and unique-prefix insertion followed by successful command execution. Full suite total is 145.
 
 Post-object completion follow-up passes 147 tests on Python 3.10.12. Tests cover pool members selection/prefixes, relative module routes, consumed options, monitor property/enum values, collection actions, nested member properties and an executable members-only configuration view. One prior rejection test was replaced because list pool members is now supported.
+
+
+## Phase 3 training validation
+
+tests/test_phase3.py adds 20 checks. The suite verifies equivalent mitigation paths, member-specific output evidence, failed-command/syntax traces, final-state comparisons, hidden-rubric isolation, timed fault/recovery, equal-time event order, workload integration, snapshot replay of state/RNG/history/logs/grade, synthetic diagnostics under host/network guards, strict invalid-rubric rejection, independent databases and normal instructor/trainee CLI entry.
+
+An injected audit failure verifies that configuration and review records share one atomic transaction. Structured conditions compare actual supported fields, so a missing field cannot pass a null comparison. Generated output exposure is distinguished explicitly from trainee understanding.
+
+All 167 tests passed on Python 3.10.12. All 167 tests also passed on Python 3.12.14. A freshly built wheel installed outside the checkout successfully prepared the graded exercise, ran trainee commands, persisted the trace and produced a passing grade. Native SSH interactive validation remains deferred and is outside these test claims.

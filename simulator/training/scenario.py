@@ -38,10 +38,20 @@ def prepare_scenario(destination, document):
     destination = Path(destination)
     if destination.exists():
         raise FileExistsError(destination)
-    if not isinstance(document, dict) or set(document) - {"version", "seed", "commands", "health", "events"}:
+    if not isinstance(document, dict):
+        raise StateError("scenario must be an object")
+    version = document.get("version")
+    if type(version) is not int or version not in (1, 2):
+        raise StateError("expected scenario version 1 or 2")
+    allowed = {"version", "seed", "commands", "health", "events"}
+    if version == 2:
+        allowed |= {"id", "description", "objectives", "faults"}
+        if not isinstance(document.get("id"), str) or not document["id"]:
+            raise StateError("version 2 requires a scenario id")
+    if set(document) - allowed:
         raise StateError("unknown scenario fields")
-    if type(document.get("version")) is not int or document["version"] != 1:
-        raise StateError("expected scenario version 1")
+    if "description" in document and not isinstance(document["description"], str):
+        raise StateError("description must be a string")
     seed = document.get("seed", 42)
     if type(seed) is not int:
         raise StateError("seed must be an integer")
@@ -64,7 +74,20 @@ def prepare_scenario(destination, document):
             for value in health:
                 pool = health_input(value, timed=False)
                 observe(edit, pool, member=value["member"], healthy=value["healthy"])
+            faults = document.get("faults", [])
+            if not isinstance(faults, list):
+                raise StateError("faults must be a list")
+            for value in faults:
+                pool = health_input(value, timed=False)
+                observe(edit, pool, member=value["member"], healthy=value["healthy"])
             state = edit.runtime()
+            if version == 2:
+                from .grading import validate
+                objectives = document.get("objectives", [])
+                validate(objectives, edit)
+                state.facts.setdefault("training", {})["appliance"] = {
+                    "id": document["id"], "description": document.get("description", ""),
+                    "objectives": objectives, "faults": faults, "history": []}
             for value in events:
                 pool = health_input(value, timed=True)
                 if value["member"] not in edit.get(pool)["members"].value:

@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 2 bounded LTM expansion complete. Next eligible section is Phase 3, training engine (Sol / Medium), pending the owner's handoff.** All 147 current regression tests pass. Profiles/inheritance, cookie persistence, SNAT configuration, stored iRules/data groups, synthetic SSL metadata, partition/folder scope, display modes and scoped statistics reset are implemented for the coverage matrix's explicit subsets. Broader TMOS property/default/error fidelity remains validation-limited. Phase 1G is accepted with live SSH verification deferred to deployment.
+**Current position · Phase 3 bounded training engine complete. Next eligible section is Phase 4A, networking/system/administration (Sol / High), pending owner handoff.** Version 2 JSON objectives, instructor event/workload controls, atomic command audit, deterministic grading/review, snapshots/reset and allowlisted synthetic diagnostics are implemented. Baseline for the phase was 147 tests. Final validation is recorded in TESTING.md. Full networking/HA/GTM behavior remains in Phase 4. SSH deployment verification remains deferred.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |

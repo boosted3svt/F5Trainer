@@ -99,7 +99,7 @@ Current execution checkpoint is maintained in [STATE.md](STATE.md). Phase 1G loc
 
 The instructor module prepares a fresh seeded exercise, creates independent checkpoint images and restores the full world. Restore reads a separate checkpoint in one source transaction, verifies format/profile and serialized data, replaces all active/saved records in one target transaction, rebuilds dependencies and restores runtime. The target world revision advances monotonically. Invalid input rolls back the target. Reset belongs to an offline instructor operation.
 
-The minimal exercise contains one scheduled health event. Instructor clock advancement applies due events for the selected appliance and consumes obsolete targets safely. The full scenario scheduler remains in Phase 3.
+The minimal exercise contains one scheduled health event. Instructor clock advancement applies due events for the selected appliance and consumes obsolete targets safely. Phase 3 now provides event-ordered advancement and instructor scheduling for the supported health-event type.
 
 Local and SSH shell entry use the same registry and database. The --ssh-login guard rejects remote commands and non-TTY sessions. Native deployment uses the supplied OpenSSH Match User fragment. The managed cloud system SSH service is independent of the simulator. Remote interactive deployment needs a native host with root-managed OpenSSH; the selected cloud container could authenticate but could not allocate a complete SSH login session.
 
@@ -116,6 +116,17 @@ Generic structural Group nodes retain original source text. Stored iRules consum
 
 Operations may declare object_kind. Completion queries a provider for live matching names without coupling the parser to individual modules. The same metadata enables optional-name list inventory. Provider queries return all objects on the appliance, qualifying names outside the current scope.
 
-JSON exercise creation runs simulator commands and typed health/event validation in a disposable database. Only a complete validated world is published at a new destination. Existing databases are not overwritten. JSON data never becomes a host shell command. Full grading and scenario policy remain future training-engine work.
+JSON exercise creation runs simulator commands and typed health/event validation in a disposable database. Only a complete validated world is published at a new destination. Existing databases are not overwritten. JSON data never becomes a host shell command. Version 2 now stores declarative objectives, hidden initial faults and review metadata through the training engine.
 
 Argument completion now resides in simulator/cli/completion.py. It traverses existing Arguments schemas, fields block schemas and declared codec choices. Incomplete brace blocks are parsed with synthetic closers solely for completion. No command is executed or state mutated by completion. The dispatcher remains independent of resource-specific syntax.
+
+
+## Phase 3 training contracts
+
+Version 1 inputs remain compatible. Version 2 adds an instructor-only training envelope in per-appliance runtime facts. A strict, non-executable rubric compares supported configuration/status fields and records actual output exposure. State objectives may list equivalent acceptable solutions. Grade and review read a consistent world revision.
+
+Command tracking wraps normal registry execution in a repository command transaction. Handler transactions use savepoints. Rejected handlers roll back their state before a failure audit is committed. Successful mutations and their audit commit together. An unexpected audit/storage failure rolls back the whole command. Syntax failures are recorded separately because they never enter binding or handlers.
+
+Instructor advancement splits intervals at due event and timeout boundaries. Workload is deterministically apportioned across intervals and uses saved RNG state. Synthetic logs are appended by the same health/workload/timeout paths. Snapshots include the rubric, traces and pending events, so reset reproduces both state and grading evidence.
+
+Diagnostics accept only registered forms and query the repository directly. They have no host shell, file or network adapter. The rubric and hidden event queue have no trainee command route. Logical instructor separation relies on the restricted shell and deployment permissions. Direct SQLite access remains privileged instructor access.

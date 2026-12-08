@@ -1,5 +1,6 @@
 """Instructor-only preparation and reset of the minimal MVP exercise."""
 import argparse
+import json
 from io import StringIO
 from pathlib import Path
 
@@ -42,15 +43,23 @@ def prepare(path):
 def main():
     parser = argparse.ArgumentParser(description="F5Trainer instructor controls")
     parser.add_argument("--database", required=True, type=Path)
-    parser.add_argument("action", choices=("prepare", "checkpoint", "reset"))
+    parser.add_argument("action", choices=("prepare", "checkpoint", "reset", "advance", "fault", "recover", "probe", "status", "grade", "review"))
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--scenario", type=Path, help="version-1 JSON exercise for prepare")
+    parser.add_argument("--seconds", type=int, default=0)
+    parser.add_argument("--requests", type=int, default=0)
+    parser.add_argument("--pool")
+    parser.add_argument("--member")
+    parser.add_argument("--at", type=int)
+    parser.add_argument("--response", help="synthetic probe response; omission represents failure")
     args = parser.parse_args()
     if args.scenario and args.action != "prepare":
         parser.error("--scenario is only valid with prepare")
-    if args.action != "prepare" and not args.checkpoint:
+    if args.action in ("checkpoint", "reset") and not args.checkpoint:
         parser.error("--checkpoint is required")
     try:
+        if args.action != "prepare" and not args.database.exists():
+            raise StateError("exercise database does not exist")
         if args.scenario:
             from .scenario import load_scenario
             repo = load_scenario(args.database, args.scenario)
@@ -60,6 +69,22 @@ def main():
             repo.checkpoint(args.checkpoint)
         elif args.action == "reset":
             repo.restore_checkpoint(args.checkpoint)
+        elif args.action == "advance":
+            from .control import step
+            step(repo, seconds=args.seconds, requests=args.requests, pool=args.pool)
+        elif args.action in ("fault", "recover"):
+            if not args.pool or not args.member:
+                raise StateError("fault/recover require --pool and --member")
+            from .control import inject
+            inject(repo, pool=args.pool, member=args.member, healthy=args.action == "recover", at=args.at)
+        elif args.action == "probe":
+            if not args.pool or not args.member:
+                raise StateError("probe requires --pool and --member")
+            from .control import probe_response
+            probe_response(repo, pool=args.pool, member=args.member, response=args.response)
+        elif args.action in ("status", "grade", "review"):
+            from .control import report
+            print(json.dumps(report(repo, args.action), indent=2, sort_keys=True))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Instructor error: {error}\n")
 
