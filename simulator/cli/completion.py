@@ -55,10 +55,26 @@ class ShellCompleter(Completer):
                 index += 1
                 for codec in codecs:
                     if index == len(items):
-                        return set(getattr(codec, "choices", ())), partial
+                        choices = set(getattr(codec, "choices", ()))
+                        if hasattr(codec, "arguments"):
+                            choices.add("{")
+                        return choices, partial
                     value = items[index]
                     if isinstance(value, Group) and value.span.end > position:
                         nested = getattr(codec, "arguments", None)
+                        collection = getattr(codec, "collection_field", None)
+                        if collection and self.registry.collection_names and operation.object_kind:
+                            target = nodes[length] if len(nodes) > length else None
+                            if not isinstance(target, Atom):
+                                return set(), ""
+                            members = set(self.registry.collection_names(operation.object_kind, target.value, collection, self.context))
+                            group_items, group_partial = split(value.items)
+                            if value.items and isinstance(value.items[-1], Group) and value.items[-1].span.end > position:
+                                return argument_choices(nested, value.items[-1].items)
+                            if group_items and isinstance(group_items[-1], Atom):
+                                return {"{"}, group_partial or ""
+                            used_members = {item.value for item in group_items if isinstance(item, Atom)}
+                            return members - used_members, group_partial or ""
                         if nested:
                             # Member collection blocks add identity { property } wrappers.
                             if value.items and isinstance(value.items[-1], Group):

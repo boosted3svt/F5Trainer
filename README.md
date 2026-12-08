@@ -129,3 +129,12 @@ python -m simulator.training --database exercise.sqlite review
 ```
 
 Use fresh database/checkpoint names. Grade and review are instructor commands outside the simulated TMSH shell. The package remains compatible with Python 3.10+.
+
+
+Member edits use two brace levels: the outer collection and each member's property block.
+
+```text
+modify ltm pool training_pool members modify { web02:80 { session user-disabled state user-down } }
+```
+
+Tab now completes the pool name, member identity, required block opener, property keywords and supported values along this path. To disable without forced offline, use only session user-disabled inside the member block.

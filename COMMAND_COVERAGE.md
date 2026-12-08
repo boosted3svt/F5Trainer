@@ -93,3 +93,5 @@ Post-object completion now follows supported argument schemas, including nested 
 Diagnostics are intentionally labeled simulator output. Their exact TMOS syntax/options and output text remain validation-limited. Other tools such as tcpdump, dig, openssl, bigstart and tmctl remain unsupported. No unsupported diagnostic silently executes a host equivalent.
 
 Version 2 grading accepts explicit alternative final states and successful list/show output evidence. It does not infer understanding or require an exact command sequence. Command tracing includes syntax/handler failures and committed configuration differences.
+
+Member collection completion now queries the selected pool for live identities and prefix matches, suggests required block openers and omits already-edited members. Modify/delete object routes also carry object-kind metadata for name completion. Flat member/property lists are rejected with the nested-block form in the diagnostic.

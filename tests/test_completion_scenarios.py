@@ -140,3 +140,20 @@ def test_pool_list_member_projection_is_executable(exercise):
     rendered = registry.renderer.render(result.view, result.profile).text
     assert "web01:80" in rendered and "web02:80" in rendered
     assert "load-balancing-mode" not in rendered
+
+
+def test_modify_pool_and_member_identity_completion(exercise):
+    _, registry = exercise
+    assert [c.text for c in completions(registry, "modify ltm pool tr")] == ["training_pool", "training_second_pool"]
+    assert [c.text for c in completions(registry, "modify ltm pool training_pool members modify ")] == ["{"]
+    assert [c.text for c in completions(registry, "modify ltm pool training_pool members modify { ")] == ["web01:80", "web02:80"]
+    assert [c.text for c in completions(registry, "modify ltm pool training_pool members modify { web02")] == ["web02:80"]
+    assert [c.text for c in completions(registry, "modify ltm pool training_pool members modify { web02:80 ")] == ["{"]
+    assert [c.text for c in completions(registry, "modify ltm pool training_pool members modify { web02:80 { ")] == ["session", "state"]
+    assert [c.text for c in completions(registry, "modify ltm pool training_pool members modify { web02:80 { state ")] == ["user-down", "user-up"]
+
+
+def test_member_completion_after_completed_member_block(exercise):
+    _, registry = exercise
+    prefix = "modify ltm pool training_pool members modify { web01:80 { session user-disabled } "
+    assert [c.text for c in completions(registry, prefix)] == ["web02:80"]

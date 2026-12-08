@@ -195,6 +195,7 @@ def member_changes(node):
 
 member_changes.arguments = MEMBER_PROPERTIES
 member_payload.arguments = MEMBER_PROPERTIES
+member_payload.collection_field = "members"
 
 
 MONITOR_ARGS = Arguments((name,), {
@@ -285,7 +286,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
         return run
 
     for spec in SPECS:
-        registry.register(Operation("create", ("ltm", spec.kind), spec.arguments, create(spec)))
+        registry.register(Operation("create", ("ltm", spec.kind), spec.arguments, create(spec), object_kind="ltm." + spec.kind))
 
     def create_monitor(_context, args):
         key = objects.key_for("ltm.monitor.https", args.positional[0], _context.scope)
@@ -314,7 +315,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                     action, payload = args.options["members"]
                     if action == "modify":
                         if not isinstance(payload, dict):
-                            raise StateError("modify requires member property blocks")
+                            raise StateError("member edits require nested blocks: members modify { MEMBER:PORT { session user-disabled state user-down } }")
                         for member, changes in payload.items():
                             if member not in members:
                                 raise StateError(f"pool member {member!r} does not exist")
@@ -350,7 +351,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
     registry.register(Operation("create", ("ltm", "monitor", "https"), MONITOR_ARGS, create_monitor))
     registry.register(Operation("modify", ("ltm", "pool"),
                                 Arguments((name,), {"monitor": (name,),
-                                                    "members": (choice("modify", "add", "delete", "replace-all-with"), member_payload)}), modify_pool))
+                                                    "members": (choice("modify", "add", "delete", "replace-all-with"), member_payload)}), modify_pool, object_kind="ltm.pool"))
 
     def delete(kind):
         def run(_context, args):
@@ -378,7 +379,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
 
     for kind in ("node", "pool", "virtual", "virtual-address", "monitor.https"):
         route = ("ltm", *kind.split("."))
-        registry.register(Operation("delete", route, Arguments((name,)), delete(kind)))
+        registry.register(Operation("delete", route, Arguments((name,)), delete(kind), object_kind="ltm." + kind))
 
     def modify_fields(kind, schema):
         def run(_context, args):
@@ -404,7 +405,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
         ("monitor.https", MONITOR_ARGS),
     ):
         registry.register(Operation("modify", ("ltm", *kind.split(".")), schema,
-                                    modify_fields(kind, schema)))
+                                    modify_fields(kind, schema), object_kind="ltm." + kind))
 
     def reset_stats(kind):
         def run(context, args):

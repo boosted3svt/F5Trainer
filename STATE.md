@@ -2,7 +2,7 @@
 
 ## Current position
 
-Phase 3 is complete for the bounded training engine described in COMMAND_COVERAGE.md. The phase began with 147 tests. All 167 tests pass on Python 3.10.12 and 3.12.14. The installed wheel passed prepare/trainee/grade checks outside the checkout. Final evidence is recorded in TESTING.md. Next eligible section is Phase 4A, networking/system/administration, using Sol / High. Wait for the owner's section handoff.
+Phase 3 is complete for the bounded training engine described in COMMAND_COVERAGE.md. The phase began with 147 tests. Current suite has 170 tests after the v2 member-edit follow-up. Python 3.10.12 validation passed; the prior 167-test baseline also passed on Python 3.12.14. The installed wheel passed prepare/trainee/grade checks outside the checkout. Final evidence is recorded in TESTING.md. Next eligible section is Phase 4A, networking/system/administration, using Sol / High. Wait for the owner's section handoff.
 
 The owner accepted Phase 1G with live SSH verification deferred to deployment. Automatic simulator launch on SSH login for the designated username remains required. This does not block further development.
 
@@ -54,3 +54,5 @@ The isolated SSH daemon used during Phase 1G was stopped and temporary private k
 2. Expand networking/system/administration through the existing descriptor, state and event contracts.
 3. Preserve JSON v1/v2 and Python 3.10 compatibility.
 4. Update this checkpoint, roadmap, coverage and tests after meaningful work. Do not enter HA/GTM or later phases without their section handoffs.
+
+Latest user validation follow-up fixes member identity and brace completion in nested edits. Correct form is members modify { web02:80 { session user-disabled state user-down } }. The reported flat form remains rejected with actionable guidance. Phase 4A handoff remains pending.

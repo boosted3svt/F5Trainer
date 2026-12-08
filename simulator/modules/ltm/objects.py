@@ -241,6 +241,15 @@ def register(registry, repo, appliance="appliance"):
         return [key.name if key.scope == context.scope or kind == "auth.partition" else "/" + "/".join((*key.scope, key.name))
                 for key in keys]
     registry.object_names = object_names
+
+    def collection_names(kind, target, field, context):
+        try:
+            with repo.read(appliance) as view:
+                value = view.get(key_for(kind, target, context.scope))[field].value
+            return list(value)
+        except (StateError, KeyError):
+            return []
+    registry.collection_names = collection_names
     registry.renderer.register("ltm-objects", ObjectView, render)
     register_metadata(registry, repo, appliance)
     def handler(spec, verb):

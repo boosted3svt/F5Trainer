@@ -226,3 +226,18 @@ def test_missing_state_field_does_not_pass_null_assertion(tmp_path):
     }]
     repo = prepare_scenario(tmp_path / "null", data)
     assert not report(repo, "grade")["passed"]
+
+
+def test_reported_flat_member_form_has_actionable_error_and_nested_form_works(repo):
+    with repo.read("appliance") as view:
+        before = view.records()
+    code, out, err = cli(repo, "modify ltm pool training_pool members modify { web02:80 session user-disabled state user-down }")
+    assert code == 1 and "nested blocks" in err
+    assert "MEMBER:PORT {" in err
+    with repo.read("appliance") as view:
+        assert view.records() == before
+    code, out, err = cli(repo, "modify ltm pool training_pool members modify { web02:80 { session user-disabled state user-down } }",
+                        "show ltm pool training_pool members")
+    assert code == 0, err
+    member = out.split("Ltm::Pool Member: web02:80")[1]
+    assert "Availability : offline" in member and "State : disabled" in member

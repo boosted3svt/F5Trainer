@@ -78,3 +78,5 @@ tests/test_phase3.py adds 20 checks. The suite verifies equivalent mitigation pa
 An injected audit failure verifies that configuration and review records share one atomic transaction. Structured conditions compare actual supported fields, so a missing field cannot pass a null comparison. Generated output exposure is distinguished explicitly from trainee understanding.
 
 All 167 tests passed on Python 3.10.12. All 167 tests also passed on Python 3.12.14. A freshly built wheel installed outside the checkout successfully prepared the graded exercise, ran trainee commands, persisted the trace and produced a passing grade. Native SSH interactive validation remains deferred and is outside these test claims.
+
+The reported v2 member-edit follow-up passes 170 tests on Python 3.10.12. Added checks cover modify-pool names, live member prefixes, brace openers, nested properties, subsequent members, rejection/rollback of the reported flat form and execution of the correct forced-offline form. Actual PTY validation used the v2 graded scenario and completed web02:80 and user-disabled before executing and observing offline status.

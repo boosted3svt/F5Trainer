@@ -100,6 +100,7 @@ class Registry:
         self.command_context = None
         self.command_start = None
         self.command_finish = None
+        self.collection_names = None
         self.object_names = None
         self.scope_exists = None
         self.renderer = Renderer()
