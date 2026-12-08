@@ -140,3 +140,7 @@ modify ltm pool training_pool members modify { web02:80 { session user-disabled 
 Tab now completes the pool name, member identity, required block opener, property keywords and supported values along this path. To disable without forced offline, use only session user-disabled inside the member block.
 
 Pool configuration listings always include administrative session and state for every member. The enabled defaults are session user-enabled and state user-up. Manual disable/forced-offline settings display user-disabled/user-down. Live monitor health (up, down, checking) belongs in show ltm pool NAME members. Re-enabling a member does not change a failed monitor result. Existing databases require no recreation.
+
+Pool/VIP availability now follows effective member eligibility through the node → member → pool → virtual hierarchy. Empty pools and pools with every member disabled, forced offline or down make a standard default-pool VIP unavailable while its own state stays enabled. An eligible member with unresolved health can keep the aggregate unknown.
+
+When a node is down by health or administration, its members display session user-disabled(parent) in list and disabled(parent) in show Session Status. The marker is derived and cannot be set as a command value. Recovery removes the marker and restores each member's own configured setting. Graceful disable retains existing counters/health while blocking new synthetic work.

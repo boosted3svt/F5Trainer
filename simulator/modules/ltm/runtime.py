@@ -45,20 +45,33 @@ def _health(view, key, member, recorded):
 def _member_health(view, key, member, recorded):
     healthy = _health(view, key, member, recorded)
     node = key_for("ltm.node", member.rsplit(":", 1)[0], key.scope)
-    node_health = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(node.pack(), {})
-    if node_health.get("") is False:
+    node_recorded = view.runtime().facts.get("ltm-observations", {}).get(view.appliance, {}).get(node.pack(), {})
+    if _health(view, node, "", node_recorded) is False:
         return False
     return healthy
 
 
-def member_configuration(properties):
+def node_disables_member(view, pool, member):
+    node = key_for("ltm.node", member.rsplit(":", 1)[0], pool.scope)
+    if node not in set(view.keys()):
+        return False
+    properties = view.get(node)
+    recorded = view.runtime().facts.get("ltm-observations", {}).get(view.appliance, {}).get(node.pack(), {})
+    return (_health(view, node, "", recorded) is False
+            or properties.get("session", Property(None)).value == "user-disabled"
+            or properties.get("state", Property(None)).value == "user-down")
+
+
+def member_configuration(view, key, properties):
     """Project administrative fields consistently, including legacy records."""
     result = deepcopy(properties)
-    for values in result.get("members", Property({})).value.values():
+    for member, values in result.get("members", Property({})).value.items():
         if values.get("session") not in ("user-enabled", "user-disabled"):
             values["session"] = "user-enabled"
         if values.get("state") not in ("user-up", "user-down"):
             values["state"] = "user-up"
+        if node_disables_member(view, key, member):
+            values["session"] = "user-disabled(parent)"
     return result
 
 
@@ -109,20 +122,22 @@ def _observations(view, key):
             effective = dict(config)
             if node_props.get("state") == "user-down":
                 effective["state"] = "user-down"
-            if node_props.get("session") == "user-disabled":
-                effective["session"] = "user-disabled"
+            if node_disables_member(view, key, name):
+                effective["session"] = "user-disabled(parent)"
             members[name] = member_status(effective, {"Status": status,
                           "Traffic": _traffic(view, key, name, baseline)})
-        available = sum(m["Status"]["Availability"] == "available" for m in members.values())
         active = sum(m["Status"]["Availability"] == "available" and
+                     m["Status"]["State"] == "enabled" and
                      m["Status"]["Session Status"] == "enabled" for m in members.values())
-        unknown = any(m["Status"]["Availability"] == "unknown" for m in members.values())
+        unknown = any(m["Status"]["Availability"] == "unknown" and
+                      m["Status"]["State"] == "enabled" and
+                      m["Status"]["Session Status"] == "enabled" for m in members.values())
         status = deepcopy(recorded.get("Status", {}))
-        status.update({"Availability": "available" if available else "unknown" if unknown else "offline",
-                       "State": "enabled", "Available Members": str(available),
+        status.update({"Availability": "available" if active else "unknown" if unknown else "unavailable",
+                       "State": "enabled", "Available Members": str(active),
                        "Current Active Members": str(active), "Total Members": str(len(members))})
-        if any(m["Status"]["Availability"] != "available" or m["Status"]["State"] != "enabled"
-               for m in members.values()):
+        if not active or any(m["Status"]["Availability"] != "available" or m["Status"]["State"] != "enabled"
+                             for m in members.values()):
             status.pop("Reason", None)
         traffic = _traffic(view, key, "", recorded)
         if view.runtime().facts.get("ltm-counters", {}).get(view.appliance, {}).get(key.pack()):
@@ -138,8 +153,7 @@ def _observations(view, key):
                     "Traffic": _traffic(view, key, "", {})}
         pool = key_for("ltm.pool", props["pool"].value, key.scope)
         dependent = observations(view, pool)
-        return {"Status": {k: v for k, v in dependent["Status"].items()
-                           if k in ("Availability", "State")},
+        return {"Status": {"Availability": dependent["Status"]["Availability"], "State": "enabled"},
                 "Traffic": _traffic(view, key, "", {})}
     raise StateError("no operational evaluator for this kind")
 

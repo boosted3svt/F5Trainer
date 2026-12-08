@@ -45,11 +45,13 @@ def test_health_admin_pool_virtual_propagation(repo):
     assert cli(repo, "modify ltm pool p members modify { 192.0.2.1:80 { session user-disabled } }")[0] == 0
     with repo.read("appliance") as view:
         data = observations(view, POOL)
-        assert data["Status"]["Available Members"] == "1"
+        assert data["Status"]["Available Members"] == "0"
         assert data["Status"]["Current Active Members"] == "0"
+        assert data["Status"]["Availability"] == "unavailable"
+        assert observations(view, VIP)["Status"]["State"] == "enabled"
     assert cli(repo, "modify ltm pool p members modify { 192.0.2.1:80 { state user-down session user-disabled } }")[0] == 0
     with repo.read("appliance") as view:
-        assert observations(view, VIP)["Status"]["Availability"] == "offline"
+        assert observations(view, VIP)["Status"]["Availability"] == "unavailable"
     assert cli(repo, "modify ltm pool p members modify { 192.0.2.1:80 { state user-up session user-enabled } }")[0] == 0
     with repo.read("appliance") as view:
         assert observations(view, VIP)["Status"]["Availability"] == "available"

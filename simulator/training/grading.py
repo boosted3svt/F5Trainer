@@ -104,7 +104,15 @@ def grade(view):
                     if member:
                         data = data["members"][member]
                     actual["availability"] = data["Status"]["Availability"]
-                    actual["administratively_disabled"] = data["Status"].get("State") == "disabled"
+                    disabled = actual.get("session") == "user-disabled" or actual.get("state") == "user-down"
+                    if member:
+                        node = key_for("ltm.node", member.rsplit(":", 1)[0], key.scope)
+                        if node in keys:
+                            node_props = view.get(node)
+                            disabled = disabled or any(
+                                node_props.get(field) and node_props[field].value == value
+                                for field, value in (("session", "user-disabled"), ("state", "user-down")))
+                    actual["administratively_disabled"] = bool(disabled)
             passed = any(all(field in actual and actual[field] == value for field, value in alternative.items())
                          for alternative in objective["any_of"])
         results.append({"id": objective["id"], "passed": passed, "type": objective["type"],

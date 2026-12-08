@@ -2,7 +2,7 @@
 
 ## Current position
 
-Phase 3 is complete for the bounded training engine described in COMMAND_COVERAGE.md. The phase began with 147 tests. Current suite has 174 tests after the clarified administrative-list follow-up. Python 3.10.12 validation passed; the prior 167-test baseline also passed on Python 3.12.14. The installed wheel passed prepare/trainee/grade checks outside the checkout. Final evidence is recorded in TESTING.md. Next eligible section is Phase 4A, networking/system/administration, using Sol / High. Wait for the owner's section handoff.
+Phase 3 is complete for the bounded training engine described in COMMAND_COVERAGE.md. The phase began with 147 tests. Current suite has 185 tests after the node/member/pool/VIP dependency follow-up. Python 3.10.12 validation passed; the prior 167-test baseline also passed on Python 3.12.14. The installed wheel passed prepare/trainee/grade checks outside the checkout. Final evidence is recorded in TESTING.md. Next eligible section is Phase 4A, networking/system/administration, using Sol / High. Wait for the owner's section handoff.
 
 The owner accepted Phase 1G with live SSH verification deferred to deployment. Automatic simulator launch on SSH login for the designated username remains required. This does not block further development.
 
@@ -60,3 +60,5 @@ Latest user validation follow-up fixes member identity and brace completion in n
 Latest follow-up makes pool list project session/state for all members without changing stored records. The owner subsequently clarified that list reports administrative values only. Defaults project user-enabled/user-up and manual overrides remain intact. Health belongs in show. Legacy databases need no migration for this display change. Phase 4A remains pending handoff.
 
 Latest owner clarification is authoritative for member list semantics. Untouched and explicitly re-enabled members both display user-enabled/user-up. A failed monitor remains down in show even after administrative re-enable. Legacy monitor-derived stored fields are normalized in the list projection without a database rewrite.
+
+Latest owner clarification requires eligibility propagation to VIP availability. Implemented empty/all-ineligible pool → unavailable VIP with State enabled. Node failures project session user-disabled(parent) in member lists and disabled(parent) in show. The marker is derived, never a stored manual override. Parent health failure does not earn manual-mitigation grading credit. Recovery preserves independent member administration.
