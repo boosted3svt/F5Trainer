@@ -2,7 +2,7 @@
 
 ## Current position
 
-Phase 4A is complete for the bounded topology/reachability and configuration archive scope in [PHASE4A.md](PHASE4A.md). It began with 187 tests; all 220 now pass on Python 3.10.12 and 3.12.14. A built wheel installed outside the checkout passed route repair, configuration backup/restore and grading on Python 3.10.12.
+Phase 4A is complete for the bounded topology/reachability and configuration archive scope in [PHASE4A.md](PHASE4A.md). It began with 187 tests; all 243 now pass on Python 3.10.12 and 3.12.14. A built wheel installed outside the checkout passed route repair, configuration backup/restore and grading on Python 3.10.12.
 
 Phases 1, 2 and 3 remain complete for their documented subsets. Next eligible section is **Phase 4B — HA/config-sync, Astra / High**, pending owner handoff. Do not begin it automatically. Broader networking/system/RBAC coverage remains deferred; this checkpoint does not claim full Phase 4 appliance coverage.
 
@@ -63,3 +63,11 @@ SSH login must automatically launch the simulator for the designated Linux usern
 ## Latest owner validation correction
 
 Nested member creation now accepts the owner's exact IP:port { address IP } command. Add/replace support nested address/session/state blocks and mixed endpoint forms. Missing load-balancing mode defaults to sourced round-robin with default provenance; missing monitor remains unspecified. Action-specific completion suggests braces/member properties and preserves session/state-only modify suggestions. Invalid/conflicting additions roll back implicit nodes and the pool. Existing v1 configuration archives remain restore-compatible after the profile upgrade to v2. HA/model handoff remains pending.
+
+## Whole-surface completion correction
+
+The owner re-stressed completion at every route/word/nest/module and approved labeled reference-only entries for unimplemented commands. Implemented typed reference/sequence/entry metadata and generic recursive traversal, including live virtual pool names, monitors, parents/profiles, persistence, SNAT, rules, cert/key and network references. Free inputs have non-inserting hints. Completion tests now walk all 104 registered routes, option keywords and finite/nested schemas; the generated audit contains 366 positions. All 243 tests pass on Python 3.10.12 and 3.12.14.
+
+A real Python 3.10.12 PTY displayed all three pools at the reported reference position, completed a unique partial reference and executed the change. A built wheel outside the checkout verified live pool reference completion and its packaged offline catalog. New test descriptors get typed nested/reference completion without parser/dispatcher edits.
+
+The reference inventory includes all 139 resource paths extracted from 22 pinned F5-maintained SDK modules. It is not verified as ALL TMOS 17.x commands/properties: CloudDocs redirect/503 and TechDocs 404 prevented the official full-reference comparison. LTM_COMMAND_INVENTORY.md records scope and gaps. Unsupported entries show explicit labels and never execute; unknown property grammars are not invented. Regenerate COMPLETION_COVERAGE.json via python -m simulator.cli.completion_audit after descriptor changes. Phase 4B remains unstarted pending handoff.

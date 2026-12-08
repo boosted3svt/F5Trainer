@@ -4,6 +4,7 @@ from ipaddress import IPv4Address, IPv4Interface, IPv4Network
 
 from simulator.cli.parser import CommandError, Group
 from simulator.cli.registry import Arguments, Operation, Result, keyword, word
+from simulator.cli.values import reference, entries, described
 from simulator.engine.dependencies import Relation, Influence
 from simulator.engine.state import ObjectKey, Property, StateError
 from simulator.modules.ltm.objects import identity, key_for, one_of
@@ -15,6 +16,7 @@ def bounded(low, high):
         if not value.isascii() or not value.isdigit() or not low <= int(value) <= high:
             raise CommandError(f"expected integer {low}..{high}")
         return str(int(value))
+    parse.value_hint = f"integer {low}..{high}"
     return parse
 
 
@@ -55,7 +57,10 @@ def interfaces(node):
         result[name] = {flag: None for flag in bound.options}
     return result
 
-interfaces.arguments = Arguments(options={"tagged": (), "untagged": ()})
+interfaces = entries(interfaces, reference(identity, "net.interface"), Arguments(options={"tagged": (), "untagged": ()}), field="interfaces", actions={"delete": Arguments()})
+ipv4.value_hint = "IPv4 address"
+prefix.value_hint = "IPv4 address/prefix"
+network.value_hint = "IPv4 network/prefix or default"
 
 
 @dataclass(frozen=True)
@@ -73,7 +78,7 @@ SPECS = (
     Spec("net.interface", {"description": (word,), "enabled": (), "disabled": ()}),
     Spec("net.vlan", {"tag": (bounded(1, 4094),), "description": (word,),
                       "interfaces": (one_of("add", "delete", "replace-all-with"), interfaces)}, ("tag", "interfaces")),
-    Spec("net.self", {"address": (prefix,), "vlan": (identity,), "description": (word,)}, ("address", "vlan")),
+    Spec("net.self", {"address": (prefix,), "vlan": (reference(identity, "net.vlan"),), "description": (word,)}, ("address", "vlan")),
     Spec("net.route", {"network": (network,), "gw": (ipv4,), "description": (word,)}, ("network", "gw")),
 )
 

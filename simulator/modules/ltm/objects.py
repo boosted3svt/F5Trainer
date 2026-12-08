@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from simulator.cli.parser import CommandError, Group
 from simulator.cli.registry import Arguments, Operation, Result, keyword, word
 from simulator.engine.dependencies import Relation, Influence
+from simulator.cli.values import described, reference, sequence, entries, opaque
 from simulator.engine.state import ObjectKey, Property, Origin, StateError
 
 
@@ -102,11 +103,23 @@ def chain(node):
         block = node.items[index+1]
         if not isinstance(block, Group) or label in result:
             raise CommandError("invalid certificate/key chain")
-        bound = Arguments(options={"cert": (identity,), "key": (identity,)}).bind(block.items)
+        bound = CHAIN_FIELDS.bind(block.items)
         if set(bound.options) != {"cert", "key"}:
             raise CommandError("chain requires cert and key")
         result[label] = {field: value[0] for field, value in bound.options.items()}
     return result
+
+
+identity.value_hint = "object name"
+natural.value_hint = "nonnegative integer"
+ipv4.value_hint = "IPv4 address"
+collection = sequence(collection, described(identity, hint="object name"))
+addresses = sequence(addresses, ipv4)
+records = entries(records, described(word, hint="record name"), Arguments(options={"data": (word,)}), field="records", actions={"delete": Arguments()})
+origins = entries(origins, described(word, hint="network/prefix"), Arguments(), field="origins")
+CHAIN_FIELDS = Arguments(options={"cert": (reference(identity, "sys.file.ssl-cert"),),
+                                 "key": (reference(identity, "sys.file.ssl-key"),)})
+chain = entries(chain, described(identity, hint="chain name"), CHAIN_FIELDS, field="cert-key-chain", actions={"delete": Arguments()})
 
 
 @dataclass(frozen=True)
@@ -123,11 +136,11 @@ class ObjectSpec:
 SPECS = (
     ObjectSpec(("auth", "partition"), {}),
     ObjectSpec(("sys", "folder"), {}),
-    ObjectSpec(("ltm", "profile", "tcp"), {"defaults-from": identity, "idle-timeout": natural, "description": word}, "tcp"),
-    ObjectSpec(("ltm", "profile", "udp"), {"defaults-from": identity, "idle-timeout": natural, "description": word}, "udp"),
-    ObjectSpec(("ltm", "profile", "http"), {"defaults-from": identity, "description": word}, "http"),
-    ObjectSpec(("ltm", "profile", "client-ssl"), {"defaults-from": identity, "description": word, "cert-key-chain": (one_of("add", "delete", "replace-all-with"), chain)}, "clientssl"),
-    ObjectSpec(("ltm", "persistence", "cookie"), {"defaults-from": identity, "method": one_of("insert", "rewrite", "passive", "hash"), "cookie-name": word}, "cookie"),
+    ObjectSpec(("ltm", "profile", "tcp"), {"defaults-from": reference(identity, "ltm.profile.tcp", builtins=("tcp", "/Common/tcp")), "idle-timeout": natural, "description": word}, "tcp"),
+    ObjectSpec(("ltm", "profile", "udp"), {"defaults-from": reference(identity, "ltm.profile.udp", builtins=("udp", "/Common/udp")), "idle-timeout": natural, "description": word}, "udp"),
+    ObjectSpec(("ltm", "profile", "http"), {"defaults-from": reference(identity, "ltm.profile.http", builtins=("http", "/Common/http")), "description": word}, "http"),
+    ObjectSpec(("ltm", "profile", "client-ssl"), {"defaults-from": reference(identity, "ltm.profile.client-ssl", builtins=("clientssl", "/Common/clientssl")), "description": word, "cert-key-chain": (one_of("add", "delete", "replace-all-with"), chain)}, "clientssl"),
+    ObjectSpec(("ltm", "persistence", "cookie"), {"defaults-from": reference(identity, "ltm.persistence.cookie", builtins=("cookie", "/Common/cookie")), "method": one_of("insert", "rewrite", "passive", "hash"), "cookie-name": word}, "cookie"),
     ObjectSpec(("ltm", "data-group", "internal"), {"type": one_of("string"), "records": (one_of("add", "delete", "replace-all-with"), records)}),
     ObjectSpec(("ltm", "snat"), {"translation": ipv4, "origins": (one_of("add", "delete", "replace-all-with"), origins), "description": word}),
     ObjectSpec(("ltm", "snatpool"), {"members": (one_of("add", "delete", "replace-all-with"), addresses), "description": word}),
@@ -234,6 +247,16 @@ def register(registry, repo, appliance="appliance"):
             return False
         return all(ObjectKey(scope[:index], "sys.folder", scope[index]) in keys for index in range(1, len(scope)))
     registry.scope_exists = scope_exists
+    def scope_names():
+        with repo.read(appliance) as view:
+            names = {"/Common"}
+            for key in view.keys():
+                if key.kind == "auth.partition":
+                    names.add("/" + key.name)
+                elif key.kind == "sys.folder":
+                    names.add("/" + "/".join((*key.scope, key.name)))
+        return names
+    registry.scope_names = scope_names
 
     def object_names(kind, context):
         with repo.read(appliance) as view:
@@ -338,6 +361,9 @@ def rule_body(node):
     if not isinstance(node, Group):
         raise CommandError("expected an iRule body block")
     return node.raw[1:-1]
+
+
+rule_body = opaque(rule_body, "iRule source; execution is not simulated")
 
 
 def register_metadata(registry, repo, appliance):

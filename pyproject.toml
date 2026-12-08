@@ -19,3 +19,5 @@ include = ["simulator*"]
 
 [tool.setuptools.package-data]
 "simulator.cli" = ["grammar.lark"]
+
+"simulator.reference" = ["*.json"]

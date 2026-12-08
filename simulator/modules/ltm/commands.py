@@ -7,6 +7,7 @@ from simulator.cli.parser import Atom, CommandError, Group
 from simulator.cli.registry import Arguments, Operation, Result, fields, keyword, word
 from simulator.engine.dependencies import DependencySchema, Influence, Relation
 from simulator.engine.repository import Repository
+from simulator.cli.values import described, reference, sequence
 from . import objects
 from .administration import record_changes
 from simulator.engine.state import ObjectKey, Property, Origin, StateError
@@ -40,6 +41,10 @@ def atom_group(node):
     if not values or len(set(values)) != len(values):
         raise CommandError("collection must contain distinct entries")
     return values
+
+
+address.value_hint = "IPv4 address"
+name.value_hint = "object name"
 
 
 def endpoint(value):
@@ -202,16 +207,16 @@ SPECS = (
     CreateSpec("node", Arguments((name,), {"address": (address,)}), ("address",)),
     CreateSpec("pool", Arguments((name,), {
         "load-balancing-mode": (choice("round-robin", "least-connections-member"),),
-        "monitor": (name,),
+        "monitor": (reference(name, "ltm.monitor.https", builtins=("http", "/Common/http", "none")),),
         "members": (choice("add"), member_entries),
     }), ("members",)),
     CreateSpec("virtual", Arguments((name,), {
         "destination": (destination,),
-        "profiles": (choice("add"), atom_group),
-        "pool": (name,),
-        "source-address-translation": (fields(Arguments(options={"type": (choice("automap", "snat"),), "pool": (objects.identity,)})),),
-        "persist": (choice("add"), atom_group),
-        "rules": (objects.collection,),
+        "profiles": (choice("add"), sequence(atom_group, reference(name, *(spec.kind for spec in objects.SPECS if spec.kind.startswith("ltm.profile.")), builtins=tuple(objects.BUILTIN_PROFILES)))),
+        "pool": (reference(name, "ltm.pool"),),
+        "source-address-translation": (fields(Arguments(options={"type": (choice("automap", "snat"),), "pool": (reference(objects.identity, "ltm.snatpool"),)})),),
+        "persist": (choice("add"), sequence(atom_group, reference(name, "ltm.persistence.cookie", builtins=("cookie", "/Common/cookie")))),
+        "rules": (sequence(objects.collection, reference(name, "ltm.rule")),),
     }), ("destination", "profiles", "pool", "source-address-translation")),
 )
 
@@ -223,6 +228,10 @@ MONITOR_ARGS = Arguments((name,), {
     "send": (word,),
     "recv": (word,),
 })
+
+
+destination.value_hint = "IPv4:port"
+positive_integer.value_hint = "positive integer"
 
 
 def resolve_members(edit, entries, scope):
@@ -387,7 +396,7 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
 
     registry.register(Operation("create", ("ltm", "monitor", "https"), MONITOR_ARGS, create_monitor))
     registry.register(Operation("modify", ("ltm", "pool"),
-                                Arguments((name,), {"monitor": (name,),
+                                Arguments((name,), {"monitor": (reference(name, "ltm.monitor.https", builtins=("http", "/Common/http", "none")),),
                                                     "members": (choice("modify", "add", "delete", "replace-all-with"), member_payload)}), modify_pool, object_kind="ltm.pool"))
 
     def delete(kind):
@@ -440,7 +449,7 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
 
     for kind, schema in (
         ("node", Arguments((name,), {"description": (word,), **MEMBER_PROPERTIES.options})),
-        ("virtual", Arguments((name,), {"pool": (name,)})),
+        ("virtual", Arguments((name,), {"pool": (reference(name, "ltm.pool"),)})),
         ("monitor.https", MONITOR_ARGS),
     ):
         registry.register(Operation("modify", ("ltm", *kind.split(".")), schema,

@@ -22,6 +22,10 @@ def keyword(node: Node) -> str:
     raise CommandError("expected an unquoted keyword", node.span)
 
 
+word.value_hint = "text"
+keyword.value_hint = "keyword"
+
+
 @dataclass(frozen=True)
 class Arguments:
     positional: tuple[Codec, ...] = ()
@@ -103,6 +107,8 @@ class Registry:
         self.collection_names = None
         self.object_names = None
         self.scope_exists = None
+        self.scope_names = None
+        self.reference_catalog = None
         self.renderer = Renderer()
         self.operations: dict[Path, Operation] = {}
         self.modules: set[Path] = {()}

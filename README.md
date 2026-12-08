@@ -196,3 +196,9 @@ create ltm pool newpool members add { 1.1.1.1:80 { address 1.1.1.1 } }
 ```
 
 Tab completion continues through collection openers and member properties. Omitted mode defaults to round-robin; the simulator does not invent a monitor association or health result when monitor is omitted.
+
+## Completion coverage
+
+Tab uses live inventory for reference values as well as object names. For example, `modify ltm virtual training_vip pool ` followed by Tab lists every configured pool; a partial name filters the choices. The same mechanism covers monitor/profile/persistence/SNAT/rule and nested certificate/key references, with qualified names for other scopes. Collections and nested properties use schema metadata. Free-input positions show hints that do not insert fabricated addresses, numbers or text.
+
+At the owner's request, unimplemented LTM reference resources also appear with an explicit **reference only — not implemented** label. They remain unsupported commands. The offline [LTM inventory](LTM_COMMAND_INVENTORY.md) contains 139 paths from F5-maintained sources; it does not claim complete TMOS 17.x verb/property coverage. The [completion audit](COMPLETION_COVERAGE.json) records every registered command/schema position. New descriptors must supply completion metadata and pass the whole-surface regressions.

@@ -28,3 +28,5 @@ def register_commands(registry, repo, *, appliance="appliance", scope=("Common",
     network(registry, repo, appliance)
     network_views(registry, repo, appliance)
     archives(registry, repo, appliance)
+    from simulator.cli.reference_catalog import ReferenceCatalog
+    registry.reference_catalog = ReferenceCatalog()

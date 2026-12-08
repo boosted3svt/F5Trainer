@@ -75,7 +75,7 @@ The implemented LTM component set includes data-group, monitor, node, persistenc
 
 The online TMSH index request returned HTTP 503, so the SDK is hierarchy evidence only. Exact appliance completion layout is unverified. The simulator uses the available components menu label.
 
-Post-object completion now follows supported argument schemas, including nested property blocks and declared enum values. The pool members selector is implemented for both list and show. Completion remains limited to supported forms.
+Post-object completion now follows supported argument schemas, including nested property blocks and declared enum values. The pool members selector is implemented for both list and show. Executable completion follows supported forms; a separately labeled reference catalog is now also available.
 
 ## Phase 3 trainee diagnostics and instructor controls
 
@@ -114,7 +114,7 @@ Owner-supplied reference leads (not captured appliance fixtures): [K000161866](h
 | net route | create/modify/delete/list [NAME]; explicit network CIDR/default, gw IPv4, description | Network immutable after creation. No recursive gateway, pool/VLAN routes, ECMP or policy routing. |
 | show net route | Connected/static table in current scope | Synthetic JSON, no optional name/flags or exact appliance table fidelity. |
 | sys ucs | save/load/delete NAME, list [NAME]; simple names normalized to .ucs | Database-owned configuration archives, not real UCS files. No host paths, downloads, encryption, passphrases, licensing or appliance compatibility. Existing names require explicit deletion before replacement. |
-| completion | Routes, configured network identities, interface flags, collection/tagging grammar, archive names | Supported forms only; does not advertise broader appliance coverage. |
+| completion | Routes, configured network identities, interface flags, collection/tagging grammar, archive names | Executable schemas plus explicitly labeled reference-only LTM resources; broader coverage is not implied. |
 
 Opt-in `network` is a version-2 scenario field with explicit enabled boolean and interface inventory. Without it, all prior scenarios retain their behavior. Synthetic route/link reachability is sampled at initialization, explicit probe and the start of instructor advancement. Even advance --seconds 0 can sample; read-only trainee commands never do. Missing routes therefore affect monitored pool/VIP health on the next sample. A direct diagnostic path query reflects current configuration immediately. Monitors/application observations and administrative intent remain distinct. A route repair does not clear an independent application fault.
 
@@ -129,3 +129,11 @@ LTM-MEMBER-CREATE-007 covers the owner's exact `create ltm pool newpool members 
 Pool creation requires the members collection in this slice, but no longer requires explicit load-balancing-mode or monitor. Omitted mode uses the F5-documented round-robin default with default provenance. Omitted monitor remains absent, without an invented HTTP monitor or health observation. Complete monitorless operational behavior/default output still requires validation. Completion offers collection/block openers, known node prefixes ending in colon (the trainee supplies the port), supported properties and enum values.
 
 The active profile is appliance-network-v2; v1 worlds/checkpoints upgrade through the declared compatibility path. Format-1 configuration archives from appliance-network-v1 remain loadable because their record format is compatible. Other unknown archive profiles remain rejected.
+
+## Whole-surface completion audit
+
+The owner requested completion at every command and word, including unimplemented resources labeled explicitly. The generic traversal now covers all 104 registered command routes (62 LTM routes) and 366 keyword/value/schema positions across modules. Typed live references include virtual default pools, pool monitors, profile parents/collections, persistence, SNAT pools, iRules, SSL certificate/key metadata, VLANs and physical interfaces. Collection actions, nested block openers/properties, enum values, display flags, prefix matches and qualified names share metadata; free text/numbers/addresses/source receive non-inserting input hints. Completion is read-only and offline.
+
+The reported `modify ltm virtual NAME pool [Tab]` enumerates all live pools and qualifies names outside the current scope. Unique partial references complete and execute; deletions/restores are reflected without cached names. Existing blank-name singleton menus remain supported.
+
+[LTM_COMMAND_INVENTORY.md](LTM_COMMAND_INVENTORY.md) lists every resource path recovered from the pinned F5-maintained SDK modules, including the supported verb subset. [COMPLETION_COVERAGE.json](COMPLETION_COVERAGE.json) records executable schema positions. The catalog has 139 resource paths and is **not a verified exhaustive TMOS 17.x command/property reference**. Official CloudDocs requests redirected/returned HTTP 503 and the attempted TechDocs reference returned 404. Unsupported catalog choices are labeled “reference only — not implemented; verb/version requires validation”; no unsupported property grammar or handler is invented.

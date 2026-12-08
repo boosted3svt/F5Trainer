@@ -1,0 +1,2763 @@
+{
+  "scope": "Registered executable schemas; reference-only catalog is not executable grammar.",
+  "commands": [
+    {
+      "command": "?",
+      "object_kind": null
+    },
+    {
+      "command": "cd",
+      "object_kind": null
+    },
+    {
+      "command": "create auth partition",
+      "object_kind": "auth.partition"
+    },
+    {
+      "command": "create ltm data-group internal",
+      "object_kind": "ltm.data-group.internal"
+    },
+    {
+      "command": "create ltm monitor https",
+      "object_kind": null
+    },
+    {
+      "command": "create ltm node",
+      "object_kind": "ltm.node"
+    },
+    {
+      "command": "create ltm persistence cookie",
+      "object_kind": "ltm.persistence.cookie"
+    },
+    {
+      "command": "create ltm pool",
+      "object_kind": "ltm.pool"
+    },
+    {
+      "command": "create ltm profile client-ssl",
+      "object_kind": "ltm.profile.client-ssl"
+    },
+    {
+      "command": "create ltm profile http",
+      "object_kind": "ltm.profile.http"
+    },
+    {
+      "command": "create ltm profile tcp",
+      "object_kind": "ltm.profile.tcp"
+    },
+    {
+      "command": "create ltm profile udp",
+      "object_kind": "ltm.profile.udp"
+    },
+    {
+      "command": "create ltm rule",
+      "object_kind": "ltm.rule"
+    },
+    {
+      "command": "create ltm snat",
+      "object_kind": "ltm.snat"
+    },
+    {
+      "command": "create ltm snatpool",
+      "object_kind": "ltm.snatpool"
+    },
+    {
+      "command": "create ltm virtual",
+      "object_kind": "ltm.virtual"
+    },
+    {
+      "command": "create net route",
+      "object_kind": "net.route"
+    },
+    {
+      "command": "create net self",
+      "object_kind": "net.self"
+    },
+    {
+      "command": "create net vlan",
+      "object_kind": "net.vlan"
+    },
+    {
+      "command": "create sys folder",
+      "object_kind": "sys.folder"
+    },
+    {
+      "command": "delete auth partition",
+      "object_kind": "auth.partition"
+    },
+    {
+      "command": "delete ltm data-group internal",
+      "object_kind": "ltm.data-group.internal"
+    },
+    {
+      "command": "delete ltm monitor https",
+      "object_kind": "ltm.monitor.https"
+    },
+    {
+      "command": "delete ltm node",
+      "object_kind": "ltm.node"
+    },
+    {
+      "command": "delete ltm persistence cookie",
+      "object_kind": "ltm.persistence.cookie"
+    },
+    {
+      "command": "delete ltm pool",
+      "object_kind": "ltm.pool"
+    },
+    {
+      "command": "delete ltm profile client-ssl",
+      "object_kind": "ltm.profile.client-ssl"
+    },
+    {
+      "command": "delete ltm profile http",
+      "object_kind": "ltm.profile.http"
+    },
+    {
+      "command": "delete ltm profile tcp",
+      "object_kind": "ltm.profile.tcp"
+    },
+    {
+      "command": "delete ltm profile udp",
+      "object_kind": "ltm.profile.udp"
+    },
+    {
+      "command": "delete ltm rule",
+      "object_kind": "ltm.rule"
+    },
+    {
+      "command": "delete ltm snat",
+      "object_kind": "ltm.snat"
+    },
+    {
+      "command": "delete ltm snatpool",
+      "object_kind": "ltm.snatpool"
+    },
+    {
+      "command": "delete ltm virtual",
+      "object_kind": "ltm.virtual"
+    },
+    {
+      "command": "delete ltm virtual-address",
+      "object_kind": "ltm.virtual-address"
+    },
+    {
+      "command": "delete net route",
+      "object_kind": "net.route"
+    },
+    {
+      "command": "delete net self",
+      "object_kind": "net.self"
+    },
+    {
+      "command": "delete net vlan",
+      "object_kind": "net.vlan"
+    },
+    {
+      "command": "delete sys folder",
+      "object_kind": "sys.folder"
+    },
+    {
+      "command": "delete sys ucs",
+      "object_kind": "sys.ucs"
+    },
+    {
+      "command": "exit",
+      "object_kind": null
+    },
+    {
+      "command": "help",
+      "object_kind": null
+    },
+    {
+      "command": "list auth partition",
+      "object_kind": "auth.partition"
+    },
+    {
+      "command": "list ltm data-group internal",
+      "object_kind": "ltm.data-group.internal"
+    },
+    {
+      "command": "list ltm monitor",
+      "object_kind": null
+    },
+    {
+      "command": "list ltm monitor https",
+      "object_kind": "ltm.monitor.https"
+    },
+    {
+      "command": "list ltm node",
+      "object_kind": "ltm.node"
+    },
+    {
+      "command": "list ltm persistence cookie",
+      "object_kind": "ltm.persistence.cookie"
+    },
+    {
+      "command": "list ltm pool",
+      "object_kind": "ltm.pool"
+    },
+    {
+      "command": "list ltm profile client-ssl",
+      "object_kind": "ltm.profile.client-ssl"
+    },
+    {
+      "command": "list ltm profile http",
+      "object_kind": "ltm.profile.http"
+    },
+    {
+      "command": "list ltm profile tcp",
+      "object_kind": "ltm.profile.tcp"
+    },
+    {
+      "command": "list ltm profile udp",
+      "object_kind": "ltm.profile.udp"
+    },
+    {
+      "command": "list ltm rule",
+      "object_kind": "ltm.rule"
+    },
+    {
+      "command": "list ltm snat",
+      "object_kind": "ltm.snat"
+    },
+    {
+      "command": "list ltm snatpool",
+      "object_kind": "ltm.snatpool"
+    },
+    {
+      "command": "list ltm virtual",
+      "object_kind": "ltm.virtual"
+    },
+    {
+      "command": "list ltm virtual-address",
+      "object_kind": "ltm.virtual-address"
+    },
+    {
+      "command": "list net interface",
+      "object_kind": "net.interface"
+    },
+    {
+      "command": "list net route",
+      "object_kind": "net.route"
+    },
+    {
+      "command": "list net self",
+      "object_kind": "net.self"
+    },
+    {
+      "command": "list net vlan",
+      "object_kind": "net.vlan"
+    },
+    {
+      "command": "list sys file ssl-cert",
+      "object_kind": "sys.file.ssl-cert"
+    },
+    {
+      "command": "list sys file ssl-key",
+      "object_kind": "sys.file.ssl-key"
+    },
+    {
+      "command": "list sys folder",
+      "object_kind": "sys.folder"
+    },
+    {
+      "command": "list sys ucs",
+      "object_kind": "sys.ucs"
+    },
+    {
+      "command": "load sys config",
+      "object_kind": null
+    },
+    {
+      "command": "load sys ucs",
+      "object_kind": "sys.ucs"
+    },
+    {
+      "command": "modify auth partition",
+      "object_kind": "auth.partition"
+    },
+    {
+      "command": "modify ltm data-group internal",
+      "object_kind": "ltm.data-group.internal"
+    },
+    {
+      "command": "modify ltm monitor https",
+      "object_kind": "ltm.monitor.https"
+    },
+    {
+      "command": "modify ltm node",
+      "object_kind": "ltm.node"
+    },
+    {
+      "command": "modify ltm persistence cookie",
+      "object_kind": "ltm.persistence.cookie"
+    },
+    {
+      "command": "modify ltm pool",
+      "object_kind": "ltm.pool"
+    },
+    {
+      "command": "modify ltm profile client-ssl",
+      "object_kind": "ltm.profile.client-ssl"
+    },
+    {
+      "command": "modify ltm profile http",
+      "object_kind": "ltm.profile.http"
+    },
+    {
+      "command": "modify ltm profile tcp",
+      "object_kind": "ltm.profile.tcp"
+    },
+    {
+      "command": "modify ltm profile udp",
+      "object_kind": "ltm.profile.udp"
+    },
+    {
+      "command": "modify ltm rule",
+      "object_kind": "ltm.rule"
+    },
+    {
+      "command": "modify ltm snat",
+      "object_kind": "ltm.snat"
+    },
+    {
+      "command": "modify ltm snatpool",
+      "object_kind": "ltm.snatpool"
+    },
+    {
+      "command": "modify ltm virtual",
+      "object_kind": "ltm.virtual"
+    },
+    {
+      "command": "modify net interface",
+      "object_kind": "net.interface"
+    },
+    {
+      "command": "modify net route",
+      "object_kind": "net.route"
+    },
+    {
+      "command": "modify net self",
+      "object_kind": "net.self"
+    },
+    {
+      "command": "modify net vlan",
+      "object_kind": "net.vlan"
+    },
+    {
+      "command": "modify sys folder",
+      "object_kind": "sys.folder"
+    },
+    {
+      "command": "pwd",
+      "object_kind": null
+    },
+    {
+      "command": "quit",
+      "object_kind": null
+    },
+    {
+      "command": "reset-stats ltm node",
+      "object_kind": null
+    },
+    {
+      "command": "reset-stats ltm pool",
+      "object_kind": null
+    },
+    {
+      "command": "reset-stats ltm virtual",
+      "object_kind": null
+    },
+    {
+      "command": "run util curl",
+      "object_kind": null
+    },
+    {
+      "command": "run util ping",
+      "object_kind": null
+    },
+    {
+      "command": "save sys config",
+      "object_kind": null
+    },
+    {
+      "command": "save sys ucs",
+      "object_kind": "sys.ucs"
+    },
+    {
+      "command": "show ltm monitor https",
+      "object_kind": "ltm.monitor.https"
+    },
+    {
+      "command": "show ltm node",
+      "object_kind": "ltm.node"
+    },
+    {
+      "command": "show ltm pool",
+      "object_kind": "ltm.pool"
+    },
+    {
+      "command": "show ltm virtual",
+      "object_kind": "ltm.virtual"
+    },
+    {
+      "command": "show net interface",
+      "object_kind": "net.interface"
+    },
+    {
+      "command": "show net route",
+      "object_kind": "net.route"
+    },
+    {
+      "command": "show sys log audit",
+      "object_kind": null
+    },
+    {
+      "command": "show sys log ltm",
+      "object_kind": null
+    }
+  ],
+  "positions": [
+    {
+      "position": "cd [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create auth partition [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm data-group internal [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm data-group internal type",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm data-group internal type [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "string"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm data-group internal records",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm data-group internal records [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm data-group internal records [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm data-group internal records [value 2] { ... } data",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm data-group internal records [value 2] { ... } data [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm data-group internal records [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "record name"
+    },
+    {
+      "position": "create ltm monitor https [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm monitor https defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor https defaults-from [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "https"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm monitor https interval",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor https interval [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "create ltm monitor https timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor https timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "create ltm monitor https send",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor https send [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm monitor https recv",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor https recv [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm node [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm node address",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm node address [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "create ltm persistence cookie [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm persistence cookie defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm persistence cookie defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.persistence.cookie"
+      ],
+      "choices": [
+        "cookie",
+        "/Common/cookie"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm persistence cookie method",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm persistence cookie method [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "insert",
+        "rewrite",
+        "passive",
+        "hash"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm persistence cookie cookie-name",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm persistence cookie cookie-name [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm pool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm pool load-balancing-mode",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm pool load-balancing-mode [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "round-robin",
+        "least-connections-member"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm pool monitor",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm pool monitor [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.monitor.https"
+      ],
+      "choices": [
+        "http",
+        "/Common/http",
+        "none"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm pool members",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm pool members [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm pool members [value 2]",
+      "category": "block",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm pool members [value 2] { ... } address",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm pool members [value 2] { ... } address [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "create ltm pool members [value 2] { ... } session",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm pool members [value 2] { ... } session [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-disabled",
+        "user-enabled"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm pool members [value 2] { ... } state",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm pool members [value 2] { ... } state [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-down",
+        "user-up"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm profile client-ssl [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile client-ssl defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile client-ssl defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.client-ssl"
+      ],
+      "choices": [
+        "clientssl",
+        "/Common/clientssl"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile client-ssl description",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile client-ssl description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 2] { ... } cert",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 2] { ... } cert [value 1]",
+      "category": "reference",
+      "references": [
+        "sys.file.ssl-cert"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 2] { ... } key",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 2] { ... } key [value 1]",
+      "category": "reference",
+      "references": [
+        "sys.file.ssl-key"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile client-ssl cert-key-chain [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "chain name"
+    },
+    {
+      "position": "create ltm profile http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile http defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile http defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.http"
+      ],
+      "choices": [
+        "http",
+        "/Common/http"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile http description",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile http description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm profile tcp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile tcp defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile tcp defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.tcp"
+      ],
+      "choices": [
+        "tcp",
+        "/Common/tcp"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile tcp idle-timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile tcp idle-timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "nonnegative integer"
+    },
+    {
+      "position": "create ltm profile tcp description",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile tcp description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm profile udp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile udp defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile udp defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.udp"
+      ],
+      "choices": [
+        "udp",
+        "/Common/udp"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm profile udp idle-timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile udp idle-timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "nonnegative integer"
+    },
+    {
+      "position": "create ltm profile udp description",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm profile udp description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm rule [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm rule [argument 2]",
+      "category": "opaque",
+      "references": [],
+      "choices": [],
+      "hint": "iRule source; execution is not simulated"
+    },
+    {
+      "position": "create ltm snat [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm snat translation",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm snat translation [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "create ltm snat origins",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm snat origins [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm snat origins [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm snat origins [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "network/prefix"
+    },
+    {
+      "position": "create ltm snat description",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm snat description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm snatpool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm snatpool members",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm snatpool members [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm snatpool members [value 2]",
+      "category": "sequence",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm snatpool members [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "create ltm snatpool description",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm snatpool description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm virtual [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm virtual destination",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual destination [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4:port"
+    },
+    {
+      "position": "create ltm virtual profiles",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual profiles [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual profiles [value 2]",
+      "category": "sequence",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual profiles [value 2] [entry]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.tcp",
+        "ltm.profile.udp",
+        "ltm.profile.http",
+        "ltm.profile.client-ssl"
+      ],
+      "choices": [
+        "tcp",
+        "udp",
+        "http",
+        "clientssl"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm virtual pool",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual pool [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.pool"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm virtual source-address-translation",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual source-address-translation [value 1]",
+      "category": "block",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual source-address-translation [value 1] { ... } type",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual source-address-translation [value 1] { ... } type [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "automap",
+        "snat"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual source-address-translation [value 1] { ... } pool",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual source-address-translation [value 1] { ... } pool [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.snatpool"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm virtual persist",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual persist [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual persist [value 2]",
+      "category": "sequence",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual persist [value 2] [entry]",
+      "category": "reference",
+      "references": [
+        "ltm.persistence.cookie"
+      ],
+      "choices": [
+        "cookie",
+        "/Common/cookie"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm virtual rules",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm virtual rules [value 1]",
+      "category": "sequence",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm virtual rules [value 1] [entry]",
+      "category": "reference",
+      "references": [
+        "ltm.rule"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create net route [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create net route network",
+      "category": "keyword"
+    },
+    {
+      "position": "create net route network [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 network/prefix or default"
+    },
+    {
+      "position": "create net route gw",
+      "category": "keyword"
+    },
+    {
+      "position": "create net route gw [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "create net route description",
+      "category": "keyword"
+    },
+    {
+      "position": "create net route description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create net self [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create net self address",
+      "category": "keyword"
+    },
+    {
+      "position": "create net self address [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address/prefix"
+    },
+    {
+      "position": "create net self vlan",
+      "category": "keyword"
+    },
+    {
+      "position": "create net self vlan [value 1]",
+      "category": "reference",
+      "references": [
+        "net.vlan"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create net self description",
+      "category": "keyword"
+    },
+    {
+      "position": "create net self description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create net vlan [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create net vlan tag",
+      "category": "keyword"
+    },
+    {
+      "position": "create net vlan tag [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "integer 1..4094"
+    },
+    {
+      "position": "create net vlan description",
+      "category": "keyword"
+    },
+    {
+      "position": "create net vlan description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create net vlan interfaces",
+      "category": "keyword"
+    },
+    {
+      "position": "create net vlan interfaces [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create net vlan interfaces [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "create net vlan interfaces [value 2] { ... } tagged",
+      "category": "keyword"
+    },
+    {
+      "position": "create net vlan interfaces [value 2] { ... } untagged",
+      "category": "keyword"
+    },
+    {
+      "position": "create net vlan interfaces [value 2] [entry]",
+      "category": "reference",
+      "references": [
+        "net.interface"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create sys folder [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete auth partition [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm data-group internal [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm monitor https [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm node [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm persistence cookie [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm pool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm profile client-ssl [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm profile http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm profile tcp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm profile udp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm rule [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm snat [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm snatpool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm virtual [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete ltm virtual-address [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete net route [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete net self [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete net vlan [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete sys folder [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "delete sys ucs [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "list auth partition [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list auth partition one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list auth partition all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list auth partition non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm data-group internal [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm data-group internal one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm data-group internal all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm data-group internal non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm monitor https [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list ltm node [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list ltm persistence cookie [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm persistence cookie one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm persistence cookie all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm persistence cookie non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm pool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list ltm pool members",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile client-ssl [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm profile client-ssl one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile client-ssl all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile client-ssl non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm profile http one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile http all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile http non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile tcp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm profile tcp one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile tcp all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile tcp non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile udp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm profile udp one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile udp all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm profile udp non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm rule [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm snat [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm snat one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm snat all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm snat non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm snatpool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list ltm snatpool one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm snatpool all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm snatpool non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list ltm virtual [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list ltm virtual-address [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list net interface [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list net route [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list net self [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list net vlan [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list sys file ssl-cert [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list sys file ssl-key [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list sys folder [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "list sys folder one-line",
+      "category": "keyword"
+    },
+    {
+      "position": "list sys folder all-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list sys folder non-default-properties",
+      "category": "keyword"
+    },
+    {
+      "position": "list sys ucs [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "load sys ucs [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify auth partition [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm data-group internal [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm data-group internal type",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm data-group internal type [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "string"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm data-group internal records",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm data-group internal records [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm data-group internal records [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm data-group internal records [value 2] { ... } data",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm data-group internal records [value 2] { ... } data [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm data-group internal records [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "record name"
+    },
+    {
+      "position": "modify ltm monitor https [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm monitor https defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor https defaults-from [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "https"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm monitor https interval",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor https interval [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "modify ltm monitor https timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor https timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "modify ltm monitor https send",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor https send [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm monitor https recv",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor https recv [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm node [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm node description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm node description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm node session",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm node session [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-disabled",
+        "user-enabled"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm node state",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm node state [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-down",
+        "user-up"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm persistence cookie [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm persistence cookie defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm persistence cookie defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.persistence.cookie"
+      ],
+      "choices": [
+        "cookie",
+        "/Common/cookie"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm persistence cookie method",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm persistence cookie method [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "insert",
+        "rewrite",
+        "passive",
+        "hash"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm persistence cookie cookie-name",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm persistence cookie cookie-name [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm pool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm pool monitor",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool monitor [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.monitor.https"
+      ],
+      "choices": [
+        "http",
+        "/Common/http",
+        "none"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm pool members",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool members [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "modify",
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm pool members [value 2]",
+      "category": "block",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm pool members [value 2] { ... } address",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool members [value 2] { ... } address [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "modify ltm pool members [value 2] { ... } session",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool members [value 2] { ... } session [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-disabled",
+        "user-enabled"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm pool members [value 2] { ... } state",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool members [value 2] { ... } state [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-down",
+        "user-up"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm pool members [value 2] [modify] session",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool members [value 2] [modify] session [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-disabled",
+        "user-enabled"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm pool members [value 2] [modify] state",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm pool members [value 2] [modify] state [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "user-down",
+        "user-up"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm profile client-ssl [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile client-ssl defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile client-ssl defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.client-ssl"
+      ],
+      "choices": [
+        "clientssl",
+        "/Common/clientssl"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile client-ssl description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile client-ssl description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 2] { ... } cert",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 2] { ... } cert [value 1]",
+      "category": "reference",
+      "references": [
+        "sys.file.ssl-cert"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 2] { ... } key",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 2] { ... } key [value 1]",
+      "category": "reference",
+      "references": [
+        "sys.file.ssl-key"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile client-ssl cert-key-chain [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "chain name"
+    },
+    {
+      "position": "modify ltm profile http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile http defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile http defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.http"
+      ],
+      "choices": [
+        "http",
+        "/Common/http"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile http description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile http description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm profile tcp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile tcp defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile tcp defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.tcp"
+      ],
+      "choices": [
+        "tcp",
+        "/Common/tcp"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile tcp idle-timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile tcp idle-timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "nonnegative integer"
+    },
+    {
+      "position": "modify ltm profile tcp description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile tcp description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm profile udp [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile udp defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile udp defaults-from [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.udp"
+      ],
+      "choices": [
+        "udp",
+        "/Common/udp"
+      ],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm profile udp idle-timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile udp idle-timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "nonnegative integer"
+    },
+    {
+      "position": "modify ltm profile udp description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm profile udp description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm rule [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm rule [argument 2]",
+      "category": "opaque",
+      "references": [],
+      "choices": [],
+      "hint": "iRule source; execution is not simulated"
+    },
+    {
+      "position": "modify ltm snat [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm snat translation",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm snat translation [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "modify ltm snat origins",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm snat origins [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm snat origins [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm snat origins [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "network/prefix"
+    },
+    {
+      "position": "modify ltm snat description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm snat description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm snatpool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm snatpool members",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm snatpool members [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm snatpool members [value 2]",
+      "category": "sequence",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm snatpool members [value 2] [entry]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "modify ltm snatpool description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm snatpool description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm virtual [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm virtual pool",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm virtual pool [value 1]",
+      "category": "reference",
+      "references": [
+        "ltm.pool"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify net interface [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify net interface description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net interface description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify net interface enabled",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net interface disabled",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net route [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify net route network",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net route network [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 network/prefix or default"
+    },
+    {
+      "position": "modify net route gw",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net route gw [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address"
+    },
+    {
+      "position": "modify net route description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net route description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify net self [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify net self address",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net self address [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4 address/prefix"
+    },
+    {
+      "position": "modify net self vlan",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net self vlan [value 1]",
+      "category": "reference",
+      "references": [
+        "net.vlan"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify net self description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net self description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify net vlan [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify net vlan tag",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net vlan tag [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "integer 1..4094"
+    },
+    {
+      "position": "modify net vlan description",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net vlan description [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify net vlan interfaces",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net vlan interfaces [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify net vlan interfaces [value 2]",
+      "category": "entries",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify net vlan interfaces [value 2] { ... } tagged",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net vlan interfaces [value 2] { ... } untagged",
+      "category": "keyword"
+    },
+    {
+      "position": "modify net vlan interfaces [value 2] [entry]",
+      "category": "reference",
+      "references": [
+        "net.interface"
+      ],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify sys folder [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "reset-stats ltm node [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "reset-stats ltm pool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "reset-stats ltm virtual [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "run util curl [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "run util ping [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "save sys ucs [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "show ltm monitor https [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "show ltm node [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "show ltm pool [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "show ltm pool members",
+      "category": "keyword"
+    },
+    {
+      "position": "show ltm virtual [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "show net interface [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    }
+  ],
+  "reference_resources": 139
+}

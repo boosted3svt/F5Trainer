@@ -145,7 +145,7 @@ def interactive(registry: Registry) -> int:
             return
         candidates = list(completer.get_completions(buffer.document, None))
         prefix = buffer.document.text_before_cursor
-        if len(candidates) == 1 and prefix and not prefix[-1].isspace():
+        if len(candidates) == 1 and candidates[0].text and prefix and not prefix[-1].isspace():
             buffer.apply_completion(candidates[0])
         elif candidates:
             buffer.start_completion(select_first=False)

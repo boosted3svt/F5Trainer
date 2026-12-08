@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 4A complete for the bounded topology/reachability and configuration archive scope in PHASE4A.md. Next eligible section: Phase 4B, HA/config-sync (Astra / High), pending owner handoff.** All 220 tests pass on Python 3.10.12 and 3.12.14, with installed-wheel route repair/backup/restore/grading acceptance. Full network/system/RBAC coverage remains deferred. Instructor web GUI is requested for final handoff. SSH deployment verification remains deferred.
+**Current position · Phase 4A complete for the bounded topology/reachability and configuration archive scope in PHASE4A.md. Next eligible section: Phase 4B, HA/config-sync (Astra / High), pending owner handoff.** All 243 tests pass on Python 3.10.12 and 3.12.14, with installed-wheel route repair/backup/restore/grading acceptance. Full network/system/RBAC coverage remains deferred. Instructor web GUI is requested for final handoff. SSH deployment verification remains deferred.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |
@@ -47,3 +47,5 @@ User validation correction within completed LTM/training scope: parent inheritan
 Phase 4A exit: module composition, schema-driven network configuration, opt-in sampled reachability, configuration-only archives, legacy database/checkpoint compatibility, example scenario and deployment walkthrough are complete. Wider administration/resource objects remain deferred. The required instructor GUI is Phase 6A; optional AI is Phase 6B. Do not enter Phase 4B without the owner’s model/section handoff.
 
 Owner validation follow-up after 4A adds nested pool-member creation, optional pool mode/monitor, schema-driven collection completion and prior archive compatibility. This is an LTM correction; Phase 4B remains unstarted pending handoff.
+
+Whole-surface completion follow-up audits all registered routes/options/nested values across modules and adds typed live references plus a labeled offline reference catalog. Current generated coverage is 104 command routes / 366 schema positions; 139 F5-maintained resource paths are reference-only where unsupported. Complete TMOS 17.x grammar remains unverified because official reference retrieval is unavailable. This correction does not begin Phase 4B.

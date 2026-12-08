@@ -1,0 +1,1477 @@
+{
+  "source_repository": "https://github.com/F5Networks/f5-common-python",
+  "revision": "3050df0079c2426af99b9a1b8f93d0b512468ff4",
+  "retrieved": "2026-12-08",
+  "scope": "All 139 resource-kind paths extracted from the 22 LTM SDK modules at this pinned revision; not a complete TMOS 17.x verb/property grammar.",
+  "extraction": "tm:ltm required resource kind strings, excluding subcollections of named objects. Mapping resource hierarchy to TMSH is reference-only until verified.",
+  "sources": [
+    {
+      "path": "f5/bigip/tm/ltm/__init__.py",
+      "sha256": "bd0fd8179cc1c17200ecc15c33b58aeb1605ddde2d113273cca3cbc5c84677f5"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/auth.py",
+      "sha256": "d21aa2f700ae5a3a14331e9275daff2706b415bd03df53735ce09a54a091e5a4"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/cipher.py",
+      "sha256": "83216fc252f533d9bc9ff4a45496499da3b595b22df9f927d9e8a38f7d17a2b2"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/data_group.py",
+      "sha256": "dea93871aa53f33a9d2f967cd2d97e976d6617a55e6fdcec931e5e1000f73f00"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/default_node_monitor.py",
+      "sha256": "e44fac37240e145b3f88c66870326923debb9004ce5f0c01984b220d5d6458e3"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/dns.py",
+      "sha256": "e0f5cfcbbefc3fbd678bb1ae76ec039cda3dbefb10a460db3fd2a54cf1be6eed"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/ifile.py",
+      "sha256": "c2ef08443d85cac0751ce4e818f1016b955ee361316e9fe69e384a789207980b"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/lsn_pools.py",
+      "sha256": "e79719d125e367122e8d06bcc2c33c2a6608db18b3d18a1d6b65525ddd428821"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/monitor.py",
+      "sha256": "c57f97425fb6851eab8f95f83033a5e98f02d6d1c7e1dd0e4e3aa63b55497978"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/nat.py",
+      "sha256": "ef4839c615d67cbb1a9e86b28fd1ac475d7fdc2416d2be4199fc67ec4868c68d"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/node.py",
+      "sha256": "869418a95c3cf4f5b2d48e38d3ed5850a1e1a6b14de81173a3b9e99af67d4b51"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/persistence.py",
+      "sha256": "cfea959fd97d95d740bf79feddb09dbf1cf9327f8ba64f571fe86ae1760e72b6"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/policy.py",
+      "sha256": "61337391700ab1043e70311ffcba176ed9eddb7ad6f94678705ca8b7fd9d193f"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/pool.py",
+      "sha256": "1a78ea1b5368573f50e0f49eca3d5298f8635f31ee00557c203be6f0e714377b"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/profile.py",
+      "sha256": "71d8ff23d968f73f432be3344cf61844289abafa5c0af65927b055ba861bc67c"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/rule.py",
+      "sha256": "12f86c54bf095b5d9a5122267323a20cd3cf43e5321b6fd958a73fc6b672caf8"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/snat.py",
+      "sha256": "cf672bcff04f18771890a55089e09c238fe33a61ed62f4121ea0f048c16c9d60"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/snat_translation.py",
+      "sha256": "2c10d7a0b541044f9637314d5de3a1feebb89ae3bca92086a853f39db6624f2d"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/snatpool.py",
+      "sha256": "44b8ba7a7812da8c24b8a4f5d02f6f46c74183e484f0f8e47088bc476e6f8ef3"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/traffic_class.py",
+      "sha256": "6413ba53544311c174f5097893bb7f8d614f97849cd4b40db6f87223f7269fd1"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/virtual.py",
+      "sha256": "d096fc6b3a372b288c2efd277bc16f52d04aae64b4a28a761242f3c04e8304d4"
+    },
+    {
+      "path": "f5/bigip/tm/ltm/virtual_address.py",
+      "sha256": "fbc7a6be7ec86cb158a80583946bea14c6da26844e471c92eaaa9c5f91f6c102"
+    }
+  ],
+  "resources": [
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "crldp-server"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "kerberos-delegation"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "ldap"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "ocsp-responder"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "profile"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "radius"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "radius-server"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "ssl-cc-ldap"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "ssl-crldp"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "ssl-ocsp"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "auth",
+        "tacacs"
+      ],
+      "sources": [
+        "auth.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "cipher",
+        "group"
+      ],
+      "sources": [
+        "cipher.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "cipher",
+        "rule"
+      ],
+      "sources": [
+        "cipher.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "data-group",
+        "external"
+      ],
+      "sources": [
+        "data_group.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "data-group",
+        "internal"
+      ],
+      "sources": [
+        "data_group.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "default-node-monitor"
+      ],
+      "sources": [
+        "default_node_monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "dns",
+        "nameserver"
+      ],
+      "sources": [
+        "dns.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "ifile"
+      ],
+      "sources": [
+        "ifile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "lsn-log-profile"
+      ],
+      "sources": [
+        "lsn_pools.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "lsn-pool"
+      ],
+      "sources": [
+        "lsn_pools.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "diameter"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "dns"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "external"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "firepass"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "ftp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "gateway-icmp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "http"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "https"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "icmp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "imap"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "inband"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "ldap"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "module-score"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "mqtt"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "mssql"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "mysql"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "nntp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "none"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "oracle"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "pop3"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "postgresql"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "radius"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "radius-accounting"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "real-server"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "rpc"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "sasp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "scripted"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "sip"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "smb"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "smtp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "snmp-dca"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "snmp-dca-base"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "soap"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "tcp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "tcp-echo"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "tcp-half-open"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "udp"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "virtual-location"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "wap"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "monitor",
+        "wmi"
+      ],
+      "sources": [
+        "monitor.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "nat"
+      ],
+      "sources": [
+        "nat.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "node"
+      ],
+      "sources": [
+        "node.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "cookie"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "dest-addr"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "global-settings"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "hash"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "msrdp"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "sip"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "source-addr"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "ssl"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "persistence",
+        "universal"
+      ],
+      "sources": [
+        "persistence.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "policy"
+      ],
+      "sources": [
+        "policy.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "pool"
+      ],
+      "sources": [
+        "pool.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "analytics"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "analytics",
+        "alerts"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "analytics",
+        "traffic-capture"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "certificate-authority"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "classification"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "client-ldap"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "client-ssl"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "dhcpv4"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "dhcpv6"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "diameter"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "dns"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "dns-logging"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "fasthttp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "fastl4"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "fix"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "ftp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "gtp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "html"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "http"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "http-compression"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "http2"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "icap"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "iiop"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "ipother"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "ipsecalg"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "mblb"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "mssql"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "netflow"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "ntlm"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "ocsp-stapling-params"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "one-connect"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "pcp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "pptp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "qoe"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "radius"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "request-adapt"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "request-log"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "response-adapt"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "rewrite"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "rewrite",
+        "uri-rules"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "rtsp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "sctp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "server-ldap"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "server-ssl"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "sip"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "smtp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "smtps"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "socks"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "spdy"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "statistics"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "stream"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "tcp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "tftp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "udp"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "web-acceleration"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "web-security"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "websecurity"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "websocket"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "profile",
+        "xml"
+      ],
+      "sources": [
+        "profile.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "rule"
+      ],
+      "sources": [
+        "rule.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "snat"
+      ],
+      "sources": [
+        "snat.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "snat-translation"
+      ],
+      "sources": [
+        "snat_translation.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "snatpool"
+      ],
+      "sources": [
+        "snatpool.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "traffic-class"
+      ],
+      "sources": [
+        "traffic_class.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "virtual"
+      ],
+      "sources": [
+        "virtual.py"
+      ]
+    },
+    {
+      "route": [
+        "ltm",
+        "virtual-address"
+      ],
+      "sources": [
+        "virtual_address.py"
+      ]
+    }
+  ]
+}

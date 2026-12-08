@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-The full suite has 220 passing automated tests after the nested member-creation follow-up. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
+The full suite has 243 passing automated tests after the whole-surface completion follow-up. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -104,3 +104,13 @@ These establish the bounded simulation contracts, not full 17.x appliance fideli
 All 220 tests pass on Python 3.10.12 and 3.12.14. tests/test_member_creation.py adds 11 checks covering the exact reported command, omitted optional pool fields, default provenance, dependency/persistence/save/load, mixed entries, named node creation/resolution, nested add/replace/delete, invalid-address/conflict/duplicate rollback, creation and action-specific completion, and restore of prior-profile UCS-style archives. An absent monitor receives no invented health; unsupported HTTPS probe input reports a simulator error.
 
 Actual Python 3.10.12 PTY verification completed the collection opener after members add and the address property from a partial a, submitted the nested command, and verified its committed member record. No parser or dispatcher changes were needed. Phase 4B remains pending.
+
+## Whole-surface completion validation
+
+All 243 tests pass on Python 3.10.12 and 3.12.14. tests/test_completion_contract.py adds 23 checks covering the exact virtual default-pool reference, live deletion, relative modules, ten typed scalar/nested/list references, namespace-qualified names, quoted prefixes, cursor suffix preservation, recursive collections, non-inserting free-value hints, every registered command-route word and option keyword, every declared finite/nested schema, reference-only catalog labels/rejection, a future synthetic descriptor using the same contracts, network references/navigation, no host/network calls or state mutation, and missing-reference inventory without an invalid closing-brace suggestion.
+
+The generated COMPLETION_COVERAGE.json contains 104 registered command routes and 366 keyword/value/schema positions across modules; 62 command routes are LTM. Tests walk the registered surface rather than enumerating only previously reported missing positions. Regenerate the audit with python -m simulator.cli.completion_audit after descriptor changes.
+
+Actual Python 3.10.12 PTY validation showed all three pools at modify ltm virtual training_vip pool Tab, completed training_se to training_second_pool and committed the selected reference. A newly built wheel installed outside the checkout verified live pool-reference completion and all 139 packaged reference paths on Python 3.10.12. Existing UCS/profile regression remains green; no state/dependency profile change was needed.
+
+Catalog coverage is source-bounded: all resource paths extracted from 22 pinned F5-maintained SDK modules, not a verified exhaustive TMOS 17.x grammar. CloudDocs redirect/503 and TechDocs 404 retrieval failures are recorded in LTM_COMMAND_INVENTORY.md. Unimplemented verbs/resources are labeled and rejected; unsupported property syntax is deliberately not fabricated.
