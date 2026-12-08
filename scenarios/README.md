@@ -89,3 +89,22 @@ All objectives must pass for a graded exercise to pass. An empty objective list 
 The trainee can inspect show sys log ltm and use the allowlisted run util ping ADDRESS and run util curl URL forms. Output is explicitly marked synthetic. Diagnostics search only simulated nodes/virtuals and project their current status. Unknown targets return unknown. Arbitrary flags, shell commands, pipelines, host files and other diagnostic tools are unsupported.
 
 Logs are simulator event records, not a claim of byte-for-byte TMOS syslog fidelity. These diagnostics do not evaluate real routing, DNS, TLS or packet flow. Networking, HA and GTM scenarios can be added in their appliance-expansion phases.
+
+## Opt-in topology (version 2)
+
+`missing-backend-route.json` supplies explicit physical inventory and enables topology evaluation:
+
+```json
+"network": {
+  "enabled": true,
+  "interfaces": {"1.1": {"enabled": true, "link": "up"}}
+}
+```
+
+Link values are up/down/unknown. Physical interfaces are inventory, so trainee commands modify existing interfaces rather than creating hardware. Create VLAN/self/route configuration in the commands array using supported forms. A scenario without network remains unchanged. Application health still comes from health/fault/event inputs; route success alone does not make an unknown application healthy.
+
+Follow the route-repair walkthrough in the project README. The instructor's advance action samples paths before applying the requested workload. A route edit does not immediately resample pool health during list/show. Use advance --seconds 1 (or explicit sample through Python) after repair, then inspect the pool/VIP and grade. This bounded sampling policy does not reproduce appliance monitor timing.
+
+`save sys ucs NAME` captures actual configuration; `load sys ucs NAME` restores it and its dependencies. `list sys ucs` enumerates archives and `delete sys ucs NAME` removes one. Archive names are not host filenames. Backups live in the database, include no host files, and are separate from full-world instructor checkpoints. Instructor progress and observations remain current after load; operational observations deleted along with objects are not recovered from a configuration archive.
+
+The owner requested a primary instructor web GUI with intuitive tabs/buttons/forms at final handoff. It will cover scenario selection/authoring, faults, time/workload, snapshots and grading/review. The current flags remain an automation interface while that later milestone is pending.

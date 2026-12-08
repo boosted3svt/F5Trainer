@@ -115,6 +115,7 @@ class Repository:
                  upgrade_from: tuple[str, ...] = ()):
         self._command_db = ContextVar("f5-command-db", default=None)
         self._savepoints = count()
+        self._upgrade_from = upgrade_from
         self.path = Path(path).resolve()
         self.schema = dependencies or DependencySchema("core-v1", ())
         with self._transaction(write=True) as db:
@@ -269,6 +270,14 @@ class Repository:
             except (ValueError, TypeError, RecursionError) as exc:
                 raise StateError("invalid saved configuration") from exc
 
+    def replace_configuration(self, appliance: str, records: dict[ObjectKey, dict[str, Property]]) -> None:
+        """Replace one appliance config atomically, without runtime or implicit repair."""
+        with self._edit(appliance, allow_implicit=False) as edit:
+            for key in tuple(edit.keys()):
+                edit.delete(key)
+            for key, properties in records.items():
+                edit.create(key, properties)
+
     def restore_checkpoint(self, source: Path) -> None:
         try:
             self._restore_checkpoint(source)
@@ -287,7 +296,12 @@ class Repository:
             if (snapshot.execute("PRAGMA application_id").fetchone()[0],
                 snapshot.execute("PRAGMA user_version").fetchone()[0]) != (APPLICATION_ID, SCHEMA_VERSION):
                 raise StateError("unsupported checkpoint format")
-            self._check_profile(snapshot)
+            source_profile, source_signature = snapshot.execute(
+                "SELECT name, signature FROM dependency_profile WHERE id=1").fetchone()
+            if (source_profile, source_signature) != (self.schema.profile, self.schema.signature()):
+                if not ((source_profile == "core-v1" and source_signature == "[]")
+                        or source_profile in self._upgrade_from):
+                    raise StateError("checkpoint dependency profile is incompatible")
             runtime = RuntimeState.unpack(snapshot.execute("SELECT runtime FROM world WHERE id=1").fetchone()[0])
             tables = {}
             for table in ("objects", "saves", "saved_objects"):

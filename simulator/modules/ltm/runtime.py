@@ -5,6 +5,7 @@ from simulator.engine.events import record
 from simulator.engine.state import ObjectKey, Property, StateError
 from .availability import member_status
 from .objects import key_for
+from simulator.modules.net.runtime import sampled, sample
 
 COUNTERS = ("Bits In", "Bits Out", "Packets In", "Packets Out", "Current Connections",
             "Maximum Connections", "Total Connections", "Total Requests", "Current Sessions")
@@ -36,10 +37,16 @@ def _status(healthy):
 
 def _health(view, key, member, recorded):
     overrides = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(key.pack(), {})
-    if member in overrides:
-        return overrides[member]
     status = recorded.get("Status", {}).get("Monitor Status")
-    return {"up": True, "down": False}.get(status)
+    healthy = overrides.get(member, {"up": True, "down": False}.get(status))
+    topology = sampled(view, key, member)
+    if topology is not None:
+        path = topology["reachable"]
+        if path is False:
+            return False
+        if path is None and healthy is not False:
+            return None
+    return healthy
 
 
 def _member_health(view, key, member, recorded):
@@ -114,6 +121,9 @@ def _observations(view, key):
             status = {**baseline.get("Status", {}), **_status(healthy)}
             # Parent health affects availability, not this member's own probe result.
             status["Monitor Status"] = _status(_health(view, key, name, baseline))["Monitor Status"]
+            topology = sampled(view, key, name)
+            if topology is not None and topology["reachable"] is not True:
+                status["Reason"] = "Simulator: " + topology["reason"]
             status.update({"Pool Name": key.name, "IP Address": config["address"],
                            "Port": name.rsplit(":", 1)[1]})
             node_props = {}
@@ -275,6 +285,7 @@ def advance(edit, *, seconds, requests=0, pool=None):
         raise StateError("nonnegative integer seconds and request count required")
     if requests and (not seconds or pool is None):
         raise StateError("workload requires positive time and a pool")
+    sample(edit)
     start = edit.runtime().clock
     end = start + seconds
     state = edit.runtime()
@@ -302,6 +313,7 @@ def probe(edit, pool, member, response):
     props = edit.get(pool)
     if member not in props["members"].value:
         raise StateError("pool member does not exist")
+    sample(edit, pool=pool, member=member)
     monitor = key_for("ltm.monitor.https", props["monitor"].value, pool.scope)
     config = edit.get(monitor)
     timeout = int(config["timeout"].value)

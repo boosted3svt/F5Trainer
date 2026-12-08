@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from simulator.cli.registry import Arguments, Operation, Result, word
 from simulator.cli.parser import CommandError
 from simulator.modules.ltm.runtime import observations
+from simulator.modules.net.runtime import enabled as topology_enabled, reachability
 
 
 def register(registry, repo, appliance="appliance"):
@@ -16,7 +17,7 @@ def register(registry, repo, appliance="appliance"):
         return show
 
     def diagnose(tool):
-        def run(_context, args):
+        def run(context, args):
             target = args.positional[0]
             try:
                 parsed = urlsplit(target if "://" in target else "//" + target)
@@ -27,7 +28,10 @@ def register(registry, repo, appliance="appliance"):
             if not host:
                 raise CommandError("diagnostic target is required")
             matches = []
+            topology = None
             with repo.read(appliance) as view:
+                if topology_enabled(view):
+                    topology = reachability(view, host, context.scope)
                 for key, props in view.records().items():
                     if key.kind == "ltm.node" and props.get("address") and props["address"].value == host:
                         matches.append((key, observations(view, key)))
@@ -40,10 +44,18 @@ def register(registry, repo, appliance="appliance"):
                             matches.append((key, observations(view, key)))
             status = [{"object": "/"+"/".join((*key.scope, key.name)),
                        "availability": data["Status"]["Availability"]} for key, data in matches]
-            return Result("Simulator synthetic " + tool + "\n" + json.dumps(
-                {"target": target, "matches": status, "result": "unknown" if not matches else
-                 "available" if any(item["availability"] == "available" for item in status) else "unavailable"},
-                sort_keys=True))
+            result = "unknown" if not matches else "available" if any(
+                item["availability"] == "available" for item in status) else "unavailable"
+            # Outbound path lookup is independent of a VIP's default-pool status.
+            if topology is not None and not any(key.kind == "ltm.virtual" for key, _ in matches):
+                if topology["reachable"] is False:
+                    result = "unavailable"
+                elif topology["reachable"] is None:
+                    result = "unknown"
+            payload = {"target": target, "matches": status, "result": result}
+            if topology is not None:
+                payload["topology"] = topology
+            return Result("Simulator synthetic " + tool + "\n" + json.dumps(payload, sort_keys=True))
         return run
     registry.register(Operation("show", ("sys", "log", "ltm"), Arguments(), logs("ltm-log")))
     registry.register(Operation("show", ("sys", "log", "audit"), Arguments(), logs("audit-log")))

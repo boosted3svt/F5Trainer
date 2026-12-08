@@ -1,6 +1,6 @@
 # F5Trainer architecture proposal
 
-**Architecture baseline · Phase 1G local acceptance validated**
+**Architecture baseline · Bounded Phase 4A implemented; fidelity limits tracked in COMMAND_COVERAGE.md**
 
 The uploaded BIG-IP TMSH Training Simulator project specification governs scope. The examples in it are illustrative. The target is an on-rails TMOS 17.x physical-appliance persona. Run the simulator as a native Python application on Linux. Hypervisors and virtualization layers are outside scope. Tag evidence with its point release/build when known. Component names and storage contracts below are simulator design proposals.
 
@@ -134,3 +134,15 @@ Diagnostics accept only registered forms and query the repository directly. They
 ### Administrative inheritance clarification
 
 Configuration projections contain only object-owned administrative intent; parent state never rewrites or decorates member list properties. Runtime projections combine independent member probe observations, parent health and administrative eligibility. Forced-offline status can coexist with a passing monitor. Administrative mutation hooks append synthetic audit and state-change records within the same repository transaction, including dependent member notifications. The allowlisted log views read persisted simulation facts only. Exact appliance reason/syslog wording remains validation-limited and synthetic reasons carry a Simulator: prefix.
+
+## Phase 4A module composition and topology
+
+`simulator/appliance.py` composes module-owned LTM/network dependency declarations into appliance-network-v1 and registers module commands. The former LTM open/register functions remain compatibility wrappers. Adding network objects required no parser/dispatcher edits. Legacy database profiles upgrade transactionally; compatible legacy checkpoints are read without mutation and indexed under the current profile during reset.
+
+Networking descriptors declare codecs, required explicit fields, configuration views and typed references. Physical interfaces are appliance-global instructor inventory; VLAN/self/route objects are scoped. VLAN membership protects interface lifetime; self IPs protect VLAN lifetime; partition/folder references apply to scoped network objects. Configuration dependencies do not automatically imply a VIP runtime failure.
+
+Version-2 scenarios may opt into a bounded IPv4/default-domain topology. Pure path queries evaluate longest-prefix connected/static routing, directly connected gateway resolution and VLAN/interface/link state. Equal-prefix ambiguity is unknown. No ECMP, recursive gateways, ARP, return path or client flow is simulated. Runtime topology samples are independent from injected application health and administration. Initialization, explicit probes and advancement sample topology; normal list/show never samples or advances time. A failed sampled path prevents monitor availability, and an available path cannot clear a separate application fault. Topology sampling is a training policy, not an emulation of TMOS monitor intervals/timeouts.
+
+Named configuration archives live in simulator-owned database facts, separate from object records and saved revisions. Archive save captures the selected appliance's running object records and property provenance. Load replaces those records with implicit creation disabled, rebuilds dependencies, updates the saved configuration and appends a synthetic event in one command transaction. It preserves instructor/runtime facts, peers and archive inventory. It does not restore monitor observations removed by intervening object deletion; operational recovery may need fresh health inputs/samples. Full-world checkpoint/reset remains the mechanism for exact exercise replay. Archive names cannot become host paths, and their contents never include host files or real secrets.
+
+The primary instructor web GUI is now requested for final handoff. Its design remains a later milestone with forms/buttons/tabs and no REST API. Optional AI remains separate. Resource statistics, user/RBAC expansion and wider system objects remain deferred until backed by training objectives.

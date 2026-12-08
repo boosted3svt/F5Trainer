@@ -27,7 +27,7 @@ Instructor Python functions observe, probe and advance in simulator.modules.ltm.
 
 These aggregation and timeout policies are simulator approximations requiring TMOS 17.x behavioral validation. Probe timing is controlled explicitly by the instructor. The full scheduler and richer workloads belong to the training phase. No configured addresses are contacted. Unknown health remains unknown. Administrative reasons use an explicit Simulator: prefix where exact wording is unverified. No inherited defaults are invented.
 
-The illustrative reference stores formatted counters. New exercises use raw integer counters. Workload simulation rejects abbreviated counter snapshots rather than guessing their original values. Counter rendering currently uses raw integers. reset-stats, display switches, qualified paths, IPv6, other LTM families, networking, administration, HA and GTM remain unimplemented.
+The illustrative reference stores formatted counters. New exercises use raw integer counters. Workload simulation rejects abbreviated counter snapshots rather than guessing their original values. Counter rendering currently uses raw integers. reset-stats, display switches, qualified paths, IPv6, other LTM families, broader networking/administration, HA and GTM remain unimplemented.
 
 ## Evidence
 
@@ -103,3 +103,21 @@ Owner-clarified dependency behavior is now implemented for node → member → p
 Owner clarification LTM-ADMIN-006 supersedes parent markers in configuration listings: inheritance appears only in runtime show output. Forced-offline reports offline / forced-offline while preserving independent Monitor Status; graceful disable retains healthy monitor availability but removes eligibility. Reason strings and audit/state-change records are labeled synthetic and do not claim byte-for-byte TMOS fidelity. Administrative changes and dependent member notifications share the configuration transaction; health events do not become administrative audit entries.
 
 Owner-supplied reference leads (not captured appliance fixtures): [K000161866](https://my.f5.com/manage/s/article/K000161866), [K54106161](https://my.f5.com/manage/s/article/K54106161), [K13310](https://my.f5.com/manage/s/article/K13310), [K000092651](https://my.f5.com/manage/s/article/K000092651), [K30252226](https://my.f5.com/manage/s/article/K30252226). Exact release-specific reasons, monitor scheduling under overrides and log formats require validation.
+
+## Phase 4A — bounded topology and configuration archives
+
+| Family | Implemented forms/properties | Limits |
+| --- | --- | --- |
+| net interface | list [NAME], show [NAME], modify NAME enabled/disabled/description | Physical inventory/link observations supplied by instructor JSON; no create/delete or host access. Show is explicitly synthetic JSON. |
+| net vlan | create/modify/delete/list [NAME]; explicit tag, description, interfaces add/delete/replace-all-with with tagged/untagged blocks | IPv4/default-domain training slice; explicit tag/membership required on create. No trunks, MTU, automatic tags or broader display options. |
+| net self | create/modify/delete/list [NAME]; explicit address IPv4/PREFIX, vlan, description | No floating traffic groups, port lockdown, IPv6 or route domains. |
+| net route | create/modify/delete/list [NAME]; explicit network CIDR/default, gw IPv4, description | Network immutable after creation. No recursive gateway, pool/VLAN routes, ECMP or policy routing. |
+| show net route | Connected/static table in current scope | Synthetic JSON, no optional name/flags or exact appliance table fidelity. |
+| sys ucs | save/load/delete NAME, list [NAME]; simple names normalized to .ucs | Database-owned configuration archives, not real UCS files. No host paths, downloads, encryption, passphrases, licensing or appliance compatibility. Existing names require explicit deletion before replacement. |
+| completion | Routes, configured network identities, interface flags, collection/tagging grammar, archive names | Supported forms only; does not advertise broader appliance coverage. |
+
+Opt-in `network` is a version-2 scenario field with explicit enabled boolean and interface inventory. Without it, all prior scenarios retain their behavior. Synthetic route/link reachability is sampled at initialization, explicit probe and the start of instructor advancement. Even advance --seconds 0 can sample; read-only trainee commands never do. Missing routes therefore affect monitored pool/VIP health on the next sample. A direct diagnostic path query reflects current configuration immediately. Monitors/application observations and administrative intent remain distinct. A route repair does not clear an independent application fault.
+
+UCS-style load restores running objects/dependencies and updates the saved configuration for the selected appliance. Time, hidden faults, counters, pending events, grading/history and peers are retained; a normal trainee trace and synthetic archive event can be appended. Deleted objects may need fresh operational observations after restoration. Archives themselves are retained and travel with full-world instructor checkpoints. Unsupported/broken-reference archives fail atomically.
+
+NET-SYS-001 source revision, hashes, validation gaps and URLs are recorded in [fixtures/network/evidence-001.json](fixtures/network/evidence-001.json). F5-maintained sources establish properties and some UCS forms; they do not establish exact 17.x output. All new operational views/errors remain explicitly simulator-labeled. Trunks, route domains, ARP, platform metrics/services, user/RBAC expansion, HA and GTM remain unimplemented.

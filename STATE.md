@@ -2,65 +2,60 @@
 
 ## Current position
 
-Phase 3 is complete for the bounded training engine described in COMMAND_COVERAGE.md. The phase began with 147 tests. Current suite has 187 tests after the node/member/pool/VIP dependency follow-up. Python 3.10.12 validation passed; the prior 167-test baseline also passed on Python 3.12.14. The installed wheel passed prepare/trainee/grade checks outside the checkout. Final evidence is recorded in TESTING.md. Next eligible section is Phase 4A, networking/system/administration, using Sol / High. Wait for the owner's section handoff.
+Phase 4A is complete for the bounded topology/reachability and configuration archive scope in [PHASE4A.md](PHASE4A.md). It began with 187 tests; all 209 now pass on Python 3.10.12 and 3.12.14. A built wheel installed outside the checkout passed route repair, configuration backup/restore and grading on Python 3.10.12.
 
-The owner accepted Phase 1G with live SSH verification deferred to deployment. Automatic simulator launch on SSH login for the designated username remains required. This does not block further development.
+Phases 1, 2 and 3 remain complete for their documented subsets. Next eligible section is **Phase 4B — HA/config-sync, Astra / High**, pending owner handoff. Do not begin it automatically. Broader networking/system/RBAC coverage remains deferred; this checkpoint does not claim full Phase 4 appliance coverage.
+
+The instructor web GUI is a requested final-handoff deliverable with buttons, tabs and forms. It is separate from optional AI and must preserve the no-REST constraint. Current CLI flags remain an automation interface. The GUI is not implemented in 4A.
 
 ## Workspace and recovery
 
-Use /workspace/F5Trainer. Preserve any working-tree changes. Check git status and git log -1 before resuming. Completed checkpoints are pushed to main with the owner's established authorization. No force push or reset is needed.
+Use /workspace/F5Trainer. Read AGENTS.md, PHASE4A.md and the architecture/roadmap/coverage/testing documents. Preserve working-tree changes; inspect git status and git log -1 first. Completed checkpoints are pushed to main with the owner's established authorization. No force push/reset is needed.
 
-Python 3.10.12 is the owner's runtime. /tmp/f5-py310 is the exact-version test environment. /tmp/f5-phase1b-env uses Python 3.12. Recreate environments from README.md if temporary paths are gone. Run python -m pytest -q.
+Python 3.10.12 is the owner's runtime. /tmp/f5-py310 is the exact-version test environment; /tmp/f5-phase1b-env uses Python 3.12.14. These paths may be temporary. Run python -m pytest -q. This session built the wheel with uv build because the 3.10 environment lacks pip and the 3.12 environment lacks a non-isolated setuptools backend. The isolated build and installed-wheel checks succeeded.
 
-## Current entry points
+## Entry points and walkthroughs
 
 - python -m simulator --database PATH starts the trainee shell.
-- python -m simulator.training --database NEW_PATH prepare --scenario FILE imports JSON version 1 or 2.
-- Instructor actions include status, advance, fault, recover, probe, grade, review, checkpoint and reset.
-- Trainee diagnostics include show sys log ltm and run util ping/curl with one target.
-- Full examples and event-control walkthrough are in scenarios/README.md.
-- scenarios/failed-web-member.json provides a graded exercise with equivalent mitigation alternatives.
-- scenarios/basic-web.json remains a version 1 configuration/completion example.
+- python -m simulator.training --database NEW_PATH prepare --scenario FILE imports JSON versions 1/2.
+- Instructor controls: status, advance, fault, recover, probe, grade, review, checkpoint, reset.
+- Trainee diagnostics: show sys log ltm/audit, show net interface, show net route, run util ping/curl.
+- Trainee configuration archives: save/load/list/delete sys ucs NAME (list may omit NAME).
+- scenarios/basic-web.json remains a compatible v1 example.
+- scenarios/failed-web-member.json remains the v2 administrative mitigation exercise.
+- scenarios/missing-backend-route.json is the new opt-in topology exercise.
+- README.md and scenarios/README.md contain executable route-repair and backup/restore walkthroughs.
 
-## Accepted boundaries
+## Architecture map
 
-TMOS 17.x persona, native Linux, one trainee. No REST or real data plane. Custom HTTPS monitors are simulated. Cosmetic spacing is flexible. Unknown defaults/reason wording remain unverified. The TMSH surface advertises supported forms only.
+- simulator/appliance.py composes module command providers and dependency profile appliance-network-v1. The old LTM open_repository/register functions are compatibility wrappers.
+- simulator/cli owns structural grammar, binding, registry, completion and shell. 4A required no parser/dispatcher changes.
+- simulator/engine owns SQLite format 2, records, typed dependencies, saved revisions, atomic configuration replacement and full-world checkpoints.
+- simulator/modules/ltm owns configuration and derived runtime.
+- simulator/modules/net owns schema-driven interface/VLAN/self/route commands, references, pure reachability and explicit topology sampling.
+- simulator/modules/sys/archives.py owns database-local configuration archives, never host UCS files.
+- simulator/training owns staging/JSON validation, instructor operations, command traces, declarative grading and review.
+- simulator/diagnostics owns allowlisted synthetic lookups; never host processes or real probes.
 
-The exact-status and default evidence gaps from earlier phases persist. The instructor/diagnostic output is explicitly simulator output. Ping/curl are repository lookups and do not invoke tools. Networking, HA, GTM and more diagnostic families retain later roadmap phases.
+Legacy profiles upgrade transactionally. Prior declared LTM-profile checkpoints can be restored read-only into the current profile; target references are rebuilt and validated. Configuration archives have an explicit format/profile and will require a migration rule if a future module profile changes.
 
-## Implementation map
+## Accepted semantics and limits
 
-- simulator/cli handles grammar, metadata-driven completion, binding, registry and interactive/replay entry.
-- simulator/engine handles SQLite format 2, structural identity, saved revisions, snapshots and dependency indices.
-- simulator/modules/ltm handles configuration and synthetic runtime. The profile is ltm-fidelity-v4.
-- simulator/training/scenario.py stages and validates scenario imports.
-- simulator/training/control.py exposes instructor operations.
-- simulator/training/grading.py validates and evaluates the non-executable rubric.
-- simulator/training/tracking.py records command outcomes, observations and configuration differences.
-- simulator/engine/events.py records synthetic log events.
-- simulator/diagnostics/commands.py implements the allowlist without host I/O.
+TMOS 17.x native appliance persona, single trainee, no REST or real traffic. Physical interface inventory and link state are instructor JSON inputs. Topology evaluation is opt-in per version-2 scenario; existing scenarios retain prior behavior. Only IPv4/default-domain, directly connected paths and static routes with connected gateways are modeled. Equal-prefix ambiguity is unknown. Trunks, route domains, ARP, ECMP, recursive routes, return paths and client packet processing are not modeled.
 
-Registry tracking wraps a command in one SQLite transaction. Handler edits use savepoints. A rejected handler is rolled back before a failure trace is committed. Unexpected trace/storage failures roll back the command. Observation evidence records generated output, never inferred understanding. Grade uses final state and explicit any_of alternatives.
+Topology is sampled at scenario initialization, explicit probes and the start of instructor advancement, including advance --seconds 0. Reads never sample or advance time. Route changes affect pool/VIP monitor-derived availability on the next sample, not by direct configuration reference. Independent application failures remain failures after a route repair. The sampling policy is a training approximation, not appliance monitor scheduling fidelity.
 
-Advancement splits at event and timeout boundaries. Equal-time events retain input order. Reset restores objects, saves, clock, RNG, hidden faults, rubric, logs, history and pending events while advancing the target revision monotonically. Separate databases remain independent.
+list ltm pool always shows member-owned administrative values, with user-enabled/user-up defaults. Parent state never decorates list properties. show derives inherited parent failure/forced-offline status and preserves monitor results separately from administration. Empty/all-ineligible pools yield unavailable default-pool VIPs while VIP State remains enabled. Synthetic reasons/logs are explicitly labeled; exact release wording requires validation.
 
-## Deployment status
+Configuration archives restore the selected appliance's actual running objects, provenance and dependency graph and update its saved configuration. Instructor clock, faults, counters, pending events, rubric/history, archive catalog and peers remain current. Restore appends an event and normal trainee history. Operational observations removed by intervening object deletion need fresh health inputs; configuration archives do not rewind runtime. Full-world checkpoint/reset is the exact-replay mechanism. Invalid archive restore rolls back atomically. Names cannot become host paths.
 
-The isolated SSH daemon used during Phase 1G was stopped and temporary private keys were removed. This cloud container could authenticate and enforce command/subsystem/forwarding rejection, but its unprivileged daemon could not complete a PTY login. Native deployment verification remains deferred. deployment/SSH.md retains the ForceCommand recipe for f5trainee.
+Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.json. CloudDocs v17 requests returned a landing page and latest requests returned HTTP 503; these were not treated as appliance command/output evidence. Full defaults, errors, output wording and UCS side effects remain validation-limited.
 
-## Next actions
+## Deployment and next actions
 
-1. Confirm the Phase 4A model/section handoff.
-2. Expand networking/system/administration through the existing descriptor, state and event contracts.
-3. Preserve JSON v1/v2 and Python 3.10 compatibility.
-4. Update this checkpoint, roadmap, coverage and tests after meaningful work. Do not enter HA/GTM or later phases without their section handoffs.
+SSH login must automatically launch the simulator for the designated Linux username via ForceCommand. Owner deferred actual SSH deployment verification. The earlier isolated daemon authenticated and rejected forbidden commands/subsystems/forwarding but could not complete PTY login in the unprivileged container. Host SSH was preserved and temporary keys/test daemon removed. Follow deployment/SSH.md for native verification.
 
-Latest user validation follow-up fixes member identity and brace completion in nested edits. Correct form is members modify { web02:80 { session user-disabled state user-down } }. The reported flat form remains rejected with actionable guidance. Phase 4A handoff remains pending.
-
-Latest follow-up makes pool list project session/state for all members without changing stored records. The owner subsequently clarified that list reports administrative values only. Defaults project user-enabled/user-up and manual overrides remain intact. Health belongs in show. Legacy databases need no migration for this display change. Phase 4A remains pending handoff.
-
-Latest owner clarification is authoritative for member list semantics. Untouched and explicitly re-enabled members both display user-enabled/user-up. A failed monitor remains down in show even after administrative re-enable. Legacy monitor-derived stored fields are normalized in the list projection without a database rewrite.
-
-Latest owner clarification requires eligibility propagation to VIP availability. Implemented empty/all-ineligible pool → unavailable VIP with State enabled. Node failures leave member list configuration unchanged and project disabled(parent) only in show. The marker is derived, never a stored manual override. Parent health failure does not earn manual-mitigation grading credit. Recovery preserves independent member administration.
-
-Latest owner correction separates inherited runtime status from configuration. Node forced-offline does not change pool list output. Runtime forced-offline administration, member probe result and parent health remain separate. Synthetic administrative audit and dependent state-change logs are atomic, persistent and accessible via show sys log audit/ltm. Exact reason/syslog wording still requires validation. Phase 4A remains pending.
+1. Let the owner validate the Phase 4A walkthrough if desired.
+2. Wait for the Phase 4B handoff/model setting (Astra / High).
+3. Preserve Python 3.10, JSON v1/v2, atomic state, module composition and no-host-execution boundaries.
+4. Keep the GUI requirement and broader object backlog visible; do not silently mark them implemented.

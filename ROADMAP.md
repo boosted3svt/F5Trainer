@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 3 bounded training engine complete. Next eligible section is Phase 4A, networking/system/administration (Sol / High), pending owner handoff.** Version 2 JSON objectives, instructor event/workload controls, atomic command audit, deterministic grading/review, snapshots/reset and allowlisted synthetic diagnostics are implemented. Baseline for the phase was 147 tests. Final validation is recorded in TESTING.md. Full networking/HA/GTM behavior remains in Phase 4. SSH deployment verification remains deferred.
+**Current position · Phase 4A complete for the bounded topology/reachability and configuration archive scope in PHASE4A.md. Next eligible section: Phase 4B, HA/config-sync (Astra / High), pending owner handoff.** All 209 tests pass on Python 3.10.12 and 3.12.14, with installed-wheel route repair/backup/restore/grading acceptance. Full network/system/RBAC coverage remains deferred. Instructor web GUI is requested for final handoff. SSH deployment verification remains deferred.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |
@@ -13,13 +13,14 @@
 | 1G · MVP acceptance | Sol / High | Run the vertical workflows in TESTING.md, including minimal seeded reset and remote SSH login directly into the same persistent simulator. Provide a native Linux deployment recipe for a dedicated trainee account. Supply runnable files, local startup instructions and supported limits. Record failures and uncovered criteria. |
 | 2 · LTM fidelity | Sol / High | Extend profiles, persistence, SNAT, iRules metadata, data groups, certificate metadata, partition behavior, defaults, save/load fidelity and stats. Review each object family with positive and negative fixtures. |
 | 3 · Training | Sol / Medium | Scenario schema, timed faults, workloads, snapshots, grading, review and virtual diagnostics. Reproduce runs by seed and accept equivalent solutions. |
-| 4A · Network, system and administration | Proposed Sol / High | Model topology, platform resources, backup/restore, users, roles and visibility. Exercise cross-module references and restricted reads/writes. |
+| 4A · Network, system and administration | Sol / High | Bounded topology/reachability and configuration backup/restore; broader resource and administration coverage deferred. See PHASE4A.md. |
 | 4B · HA/config-sync | Astra / High | Model peer divergence, sync eligibility, ownership and failover. Validate peer-local effects across a restart. |
 | 4C · GTM/DNS | Sol / High | Model data centers, servers, virtual servers, monitors, pools, Wide IPs and synthetic answers. Show an availability change propagating to the answer. |
 | 5A · Output fidelity and deployment | Sol / Medium for templates | Expand verified release profiles, help, coverage and operator docs. Validate native CPU-only Linux packaging, persistent storage recovery and restricted SSH deployment documentation. |
 | 5B · Regression | Sol / High | Run cross-module regression, isolation, safety and release-specific golden suites. Tests also accompany each earlier section. |
 | 5C · Architectural review | Astra / Extra High | Audit extension contracts, evidence gaps, reproducibility, deployment limits and coverage claims. |
-| 6 · Optional instructor | Separate approval and model selection | Consider local Ollama for hints and feedback only after deterministic grading and CLI behavior are established. |
+| 6A · Instructor web GUI | Model/reasoning selection at handoff | Requested primary instructor interface with tabs/buttons/forms for scenario controls, authoring and review; no REST API. |
+| 6B · Optional AI instructor | Separate approval and model selection | Consider local Ollama for hints and feedback; independent from the required GUI. |
 
 The owner approved including small parts of later phases in the MVP. Include a minimal scenario baseline/reset harness and explicit save/restart coverage in Phase 1. Reserve full instructor workflows, detailed statistics and wider save/load fidelity for Phases 2–3.
 
@@ -41,4 +42,6 @@ User validation follow-up adds live object completion, bare list inventory and J
 
 Latest user validation follow-up provides schema-driven post-object/nested completion and list pool NAME members. Suite total is 147. Next is Phase 3 / Sol / Medium, including instructor event controls and the eventual walkthrough.
 
-User validation correction within completed LTM/training scope: parent inheritance is runtime-only, monitor health is independent, and synthetic administrative audit/state-change logs are supported. This does not enter Phase 4A.
+User validation correction within completed LTM/training scope: parent inheritance is runtime-only, monitor health is independent, and synthetic administrative audit/state-change logs are supported. That correction preceded the now-completed bounded Phase 4A.
+
+Phase 4A exit: module composition, schema-driven network configuration, opt-in sampled reachability, configuration-only archives, legacy database/checkpoint compatibility, example scenario and deployment walkthrough are complete. Wider administration/resource objects remain deferred. The required instructor GUI is Phase 6A; optional AI is Phase 6B. Do not enter Phase 4B without the owner’s model/section handoff.

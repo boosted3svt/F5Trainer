@@ -45,7 +45,7 @@ def prepare_scenario(destination, document):
         raise StateError("expected scenario version 1 or 2")
     allowed = {"version", "seed", "commands", "health", "events"}
     if version == 2:
-        allowed |= {"id", "description", "objectives", "faults"}
+        allowed |= {"id", "description", "objectives", "faults", "network"}
         if not isinstance(document.get("id"), str) or not document["id"]:
             raise StateError("version 2 requires a scenario id")
     if set(document) - allowed:
@@ -63,6 +63,10 @@ def prepare_scenario(destination, document):
         raise StateError("health and events must be lists")
     with TemporaryDirectory(dir=destination.parent, prefix=".f5-scenario-") as staging:
         repo = open_repository(Path(staging) / "world", seed=seed)
+        if "network" in document:
+            from simulator.modules.net.runtime import initialize
+            with repo.edit("appliance") as edit:
+                initialize(edit, document["network"])
         registry, context = build_registry(), Context()
         register(registry, repo)
         for command in commands:
@@ -80,6 +84,8 @@ def prepare_scenario(destination, document):
             for value in faults:
                 pool = health_input(value, timed=False)
                 observe(edit, pool, member=value["member"], healthy=value["healthy"])
+            from simulator.modules.net.runtime import sample
+            sample(edit)
             state = edit.runtime()
             if version == 2:
                 from .grading import validate

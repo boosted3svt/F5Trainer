@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "id": "missing-backend-route",
+  "description": "The application server is healthy, but the BIG-IP lacks its backend network route. Diagnose the topology, repair the route, and allow the instructor to sample reachability.",
+  "seed": 42,
+  "network": {
+    "enabled": true,
+    "interfaces": {"1.1": {"enabled": true, "link": "up"}}
+  },
+  "commands": [
+    "create net vlan backend tag 20 interfaces add { 1.1 { untagged } }",
+    "create net self backend_self address 192.0.2.1/24 vlan backend",
+    "create ltm node app01 address 203.0.113.10",
+    "create ltm pool training_pool load-balancing-mode round-robin monitor http members add { app01:80 }",
+    "create ltm virtual training_vip destination 198.51.100.10:80 profiles add { tcp http } pool training_pool source-address-translation { type automap }"
+  ],
+  "health": [{"pool": "training_pool", "member": "app01:80", "healthy": true}],
+  "objectives": [
+    {"id": "inspect-backend", "type": "observation", "target": {"kind": "ltm.pool", "name": "training_pool", "member": "app01:80"}},
+    {"id": "restore-backend", "type": "state_assertion", "target": {"kind": "ltm.pool", "name": "training_pool"}, "any_of": [{"availability": "available"}]}
+  ]
+}

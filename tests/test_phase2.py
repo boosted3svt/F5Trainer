@@ -164,7 +164,7 @@ def test_phase2_entrypoint_and_existing_profile_upgrade(tmp_path):
     import sys
     import sqlite3
     from simulator.engine.repository import Repository
-    from simulator.modules.ltm.commands import SCHEMA
+    from simulator.appliance import SCHEMA
     path = tmp_path / "existing"
     core = Repository(path)
     # Existing core data is preserved while the expanded profile indexes are installed.

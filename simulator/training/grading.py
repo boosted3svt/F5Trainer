@@ -2,8 +2,9 @@
 from simulator.engine.state import StateError, encode
 from simulator.modules.ltm.objects import key_for, SPECS, effective
 from simulator.modules.ltm.runtime import observations
+from simulator.modules.net.objects import SPECS as NET_SPECS
 
-KINDS = {"ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule"} | {spec.kind for spec in SPECS}
+KINDS = {"ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule"} | {spec.kind for spec in (*SPECS, *NET_SPECS)}
 
 
 def target_key(target):
@@ -21,7 +22,7 @@ def fields_for(target):
         return {"exists", "address", "session", "state", "availability", "administratively_disabled"}
     kind = target["kind"]
     fields = {"exists"}
-    for spec in SPECS:
+    for spec in (*SPECS, *NET_SPECS):
         if spec.kind == kind:
             fields.update(spec.fields)
     legacy = {

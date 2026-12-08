@@ -1,0 +1,54 @@
+{
+  "id": "NET-SYS-001",
+  "retrieved": "2026-12-08",
+  "target": "TMOS 17.x; exact point build not verified",
+  "revision": "e3fa4ed40ba0f5b902913ae36b51440e36965cc6",
+  "sources": [
+    {
+      "module": "bigip_vlan",
+      "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_vlan.py",
+      "sha256": "f57f824426aac5e2ef2b60061fbfca6a73ccc9c56522e8a043e583386d5867fd"
+    },
+    {
+      "module": "bigip_selfip",
+      "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_selfip.py",
+      "sha256": "9b1a696dbcca1c8ea97bc6d3e3c9bf706dcba807751f6bf2c21296355b70ed0c"
+    },
+    {
+      "module": "bigip_static_route",
+      "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_static_route.py",
+      "sha256": "519a729fb294d5cc0e7cc27be45fea6db2afecad863f041bbca28f1bbf54d30a"
+    },
+    {
+      "module": "bigip_interface",
+      "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_interface.py",
+      "sha256": "5b6b940d23853d5bd154d7f23ebef294d879126ccdf2e995b37ef03791160981"
+    },
+    {
+      "module": "bigip_ucs",
+      "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_ucs.py",
+      "sha256": "a9a0584173ed02ad7a3cf54817e3b1c62b3ba7973f9531c5f4b0aa4a0a933f9f"
+    },
+    {
+      "module": "bigip_ucs_fetch",
+      "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_ucs_fetch.py",
+      "sha256": "28e97ba83f950ca7986fc80598e841e85c828fa048b94f98a00acc456b450308"
+    }
+  ],
+  "establishes": [
+    "VLAN interface tagging and tag bounds",
+    "self IP prefix and VLAN reference",
+    "static route gateway/network semantics and network immutability",
+    "physical interface administration",
+    "list/delete/load sys ucs command forms"
+  ],
+  "requires_validation": [
+    "Exact TMOS 17.x grammar across all implemented combinations",
+    "save sys ucs and named archive completion details",
+    "Exact operational/interface/route output and negative messages",
+    "Omitted defaults and full configuration expansion",
+    "Monitor timing and inheritance under network faults",
+    "Real UCS side effects and reboot policy; simulator archives are explicitly configuration-only"
+  ],
+  "retrieval_limits": "CloudDocs v17 paths returned generic landing pages; latest reference returned HTTP 503. No landing page is treated as TMSH evidence."
+}

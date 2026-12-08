@@ -74,7 +74,7 @@ Replay returns nonzero if any command fails. Detailed acceptance outcomes and li
 
 Register an Operation with a verb, resource route, Arguments schema and handler returning Result. Add typed Relation descriptors for object references and influence. Configuration, operational and diagnostic projections use registered formatter profiles. Both interactive and replay entry points share the same pipeline. Engine writes, dependency updates and runtime changes commit atomically.
 
-The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Full release fidelity, wider LTM features, networking, HA, GTM retain later roadmap sections. Versioned scenario authoring and grading are now available in the training engine.
+The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Full release fidelity, wider LTM/network/system features, HA and GTM retain later roadmap sections. Versioned scenario authoring and grading are now available in the training engine.
 
 
 ## Phase 2 configuration examples
@@ -146,3 +146,45 @@ Pool/VIP availability now follows effective member eligibility through the node 
 When a node is down by health or administration, its members retain their own administrative configuration in list and display disabled(parent) only in show Session Status. The marker is derived and cannot be set as a command value. Recovery removes the marker and restores each member's own configured setting. Graceful disable retains existing counters/health while blocking new synthetic work.
 
 Administrative changes are recorded transactionally in synthetic `show sys log audit` and `show sys log ltm` views. Forced-offline runtime state uses `forced-offline`; monitor results remain independent. Administrative reasons are explicitly prefixed `Simulator:` because exact appliance wording requires validation. These views never access host log files.
+
+## Network troubleshooting and configuration recovery
+
+Phase 4A adds a bounded topology exercise and configuration-only archives. Start with a new database:
+
+```sh
+python -m simulator.training --database routing.sqlite prepare --scenario scenarios/missing-backend-route.json
+python -m simulator --database routing.sqlite
+```
+
+Inside the trainee shell:
+
+```text
+show ltm pool training_pool members
+show net interface
+list net vlan
+list net self
+show net route
+run util ping 203.0.113.10
+create net route app_route network 203.0.113.0/24 gw 192.0.2.254
+quit
+```
+
+Sample the repaired path from the instructor shell, then reconnect to verify recovery:
+
+```sh
+python -m simulator.training --database routing.sqlite advance --seconds 1
+python -m simulator --database routing.sqlite
+```
+
+```text
+show ltm virtual training_vip
+save sys ucs working
+modify ltm pool training_pool members modify { app01:80 { session user-disabled state user-down } }
+show ltm virtual training_vip
+load sys ucs working
+list ltm pool training_pool
+show ltm virtual training_vip
+list sys ucs
+```
+
+The archive restores actual configured objects and dependencies. It preserves instructor time/faults/history rather than resetting the whole exercise. These are simulator archives stored in the selected database, not real appliance UCS files. Details, scenario JSON and validation limits are in [scenarios/README.md](scenarios/README.md) and [PHASE4A.md](PHASE4A.md). The required instructor web GUI is planned for final handoff; current controls remain CLI/Python.

@@ -107,7 +107,7 @@ def folder_targets(source, props):
         yield ObjectKey(source.scope[:-1], "sys.folder", source.scope[-1])
 
 
-SCHEMA = DependencySchema("ltm-fidelity-v4", (
+RELATIONS = (
     Relation("ltm.pool", "member-node", "ltm.node", node_targets, Influence.TARGET_TO_SOURCE),
     Relation("ltm.pool", "monitor", "ltm.monitor.https", monitor_targets, Influence.TARGET_TO_SOURCE),
     Relation("ltm.virtual", "destination-address", "ltm.virtual-address", virtual_address_targets),
@@ -126,7 +126,8 @@ SCHEMA = DependencySchema("ltm-fidelity-v4", (
       for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule",
                    "sys.folder", "sys.file.ssl-cert", "sys.file.ssl-key", *(spec.kind for spec in objects.SPECS if spec.route[0] == "ltm"))),
     *objects.RELATIONS,
-))
+)
+SCHEMA = DependencySchema("ltm-fidelity-v4", RELATIONS)
 
 
 @dataclass(frozen=True)
@@ -155,7 +156,8 @@ SPECS = (
 
 
 def open_repository(path, *, seed=0):
-    return Repository(path, seed=seed, dependencies=SCHEMA, upgrade_from=("ltm-create-v1", "ltm-create-v2", "ltm-create-v3", "ltm-fidelity-v1", "ltm-fidelity-v2", "ltm-fidelity-v3"))
+    from simulator.appliance import open_repository as open_appliance
+    return open_appliance(path, seed=seed)
 
 
 def positive_integer(node):
@@ -238,6 +240,12 @@ def invalidate_health(edit, pool):
 
 
 def register(registry, repository, *, appliance="appliance", scope=("Common",)):
+    """Compatibility entry point; composition belongs to the appliance provider."""
+    from simulator.appliance import register_commands
+    register_commands(registry, repository, appliance=appliance, scope=scope)
+
+
+def register_ltm(registry, repository, *, appliance="appliance", scope=("Common",)):
     objects.register(registry, repository, appliance)
     def create(spec):
         def run(_context, args):
@@ -343,7 +351,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                     invalidate_health(edit, key)
                 elif "members" in args.options and args.options["members"][0] != "modify":
                     state = edit.runtime()
-                    for bucket in ("ltm-health", "ltm-probe-failures", "ltm-counters"):
+                    for bucket in ("ltm-health", "ltm-probe-failures", "ltm-counters", "network-probes"):
                         entries = state.facts.get(bucket, {}).get(appliance, {}).get(key.pack(), {})
                         for member in set(entries) - members.keys():
                             del entries[member]
@@ -373,7 +381,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                         if not others and edit.get(address_key).get("auto-delete", Property("true")).value == "true":
                             edit.delete(address_key)
                     state = edit.runtime()
-                    for bucket in ("ltm-observations", "ltm-health", "ltm-counters", "ltm-probe-failures", "ltm-stat-resets"):
+                    for bucket in ("ltm-observations", "ltm-health", "ltm-counters", "ltm-probe-failures", "ltm-stat-resets", "network-probes"):
                         state.facts.get(bucket, {}).get(appliance, {}).pop(key.pack(), None)
                     edit.set_runtime(state)
             except StateError as error:
