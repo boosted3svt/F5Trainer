@@ -9,7 +9,7 @@ from simulator.engine.dependencies import DependencySchema, Influence, Relation
 from simulator.engine.repository import Repository
 from . import objects
 from .administration import record_changes
-from simulator.engine.state import ObjectKey, Property, StateError
+from simulator.engine.state import ObjectKey, Property, Origin, StateError
 
 
 def name(node):
@@ -70,8 +70,8 @@ def pool_targets(source, properties):
 
 
 def monitor_targets(source, properties):
-    value = properties.get("monitor", Property("http")).value
-    if value not in ("http", "/Common/http"):
+    value = properties.get("monitor", Property(None)).value
+    if value not in (None, "none", "http", "/Common/http"):
         yield objects.key_for("ltm.monitor.https", value, source.scope)
 
 
@@ -137,22 +137,6 @@ class CreateSpec:
     required: tuple[str, ...]
 
 
-SPECS = (
-    CreateSpec("node", Arguments((name,), {"address": (address,)}), ("address",)),
-    CreateSpec("pool", Arguments((name,), {
-        "load-balancing-mode": (choice("round-robin", "least-connections-member"),),
-        "monitor": (name,),
-        "members": (choice("add"), atom_group),
-    }), ("load-balancing-mode", "monitor", "members")),
-    CreateSpec("virtual", Arguments((name,), {
-        "destination": (destination,),
-        "profiles": (choice("add"), atom_group),
-        "pool": (name,),
-        "source-address-translation": (fields(Arguments(options={"type": (choice("automap", "snat"),), "pool": (objects.identity,)})),),
-        "persist": (choice("add"), atom_group),
-        "rules": (objects.collection,),
-    }), ("destination", "profiles", "pool", "source-address-translation")),
-)
 
 
 def open_repository(path, *, seed=0):
@@ -173,33 +157,63 @@ MEMBER_PROPERTIES = Arguments(options={
 })
 
 
+MEMBER_CREATE_PROPERTIES = Arguments(options={"address": (address,), **MEMBER_PROPERTIES.options})
+
+
+def member_entries(node):
+    """Endpoint atoms and optional property blocks share one collection codec."""
+    if not isinstance(node, Group) or not node.items:
+        raise CommandError("expected a nonempty member collection block")
+    entries = {}
+    index = 0
+    while index < len(node.items):
+        host, port = endpoint(name(node.items[index]))
+        member = f"{host}:{port}"
+        if member in entries:
+            raise CommandError("duplicate member endpoint")
+        index += 1
+        fields = {}
+        if index < len(node.items) and isinstance(node.items[index], Group):
+            bound = MEMBER_CREATE_PROPERTIES.bind(node.items[index].items)
+            fields = {field: values[0] for field, values in bound.options.items()}
+            index += 1
+        entries[member] = fields
+    return entries
+
+
 def member_payload(node):
     if isinstance(node, Group) and all(isinstance(item, Atom) for item in node.items):
         return atom_group(node)
-    return member_changes(node)
+    return member_entries(node)
 
 
-def member_changes(node):
-    if not isinstance(node, Group) or not node.items or len(node.items) % 2:
-        raise CommandError("expected member { properties } pairs")
-    changes = {}
-    for index in range(0, len(node.items), 2):
-        member = name(node.items[index])
-        host, port = endpoint(member)
-        member = f"{host}:{port}"
-        block = node.items[index + 1]
-        if not isinstance(block, Group):
-            raise CommandError("expected member property block")
-        bound = MEMBER_PROPERTIES.bind(block.items)
-        if not bound.options or member in changes:
-            raise CommandError("empty or repeated member edit")
-        changes[member] = {key: value[0] for key, value in bound.options.items()}
-    return changes
-
-
-member_changes.arguments = MEMBER_PROPERTIES
-member_payload.arguments = MEMBER_PROPERTIES
+member_payload.arguments = MEMBER_CREATE_PROPERTIES
+member_payload.action_arguments = {"modify": MEMBER_PROPERTIES, "delete": Arguments()}
+member_entries.arguments = MEMBER_CREATE_PROPERTIES
+member_entries.collection_field = "members"
+member_entries.entry_kind = "ltm.node"
+member_entries.entry_suffix = ":"
+member_payload.entry_kind = "ltm.node"
+member_payload.entry_suffix = ":"
 member_payload.collection_field = "members"
+
+
+SPECS = (
+    CreateSpec("node", Arguments((name,), {"address": (address,)}), ("address",)),
+    CreateSpec("pool", Arguments((name,), {
+        "load-balancing-mode": (choice("round-robin", "least-connections-member"),),
+        "monitor": (name,),
+        "members": (choice("add"), member_entries),
+    }), ("members",)),
+    CreateSpec("virtual", Arguments((name,), {
+        "destination": (destination,),
+        "profiles": (choice("add"), atom_group),
+        "pool": (name,),
+        "source-address-translation": (fields(Arguments(options={"type": (choice("automap", "snat"),), "pool": (objects.identity,)})),),
+        "persist": (choice("add"), atom_group),
+        "rules": (objects.collection,),
+    }), ("destination", "profiles", "pool", "source-address-translation")),
+)
 
 
 MONITOR_ARGS = Arguments((name,), {
@@ -213,22 +227,30 @@ MONITOR_ARGS = Arguments((name,), {
 
 def resolve_members(edit, entries, scope):
     members = {}
-    for entry in entries:
+    incoming = entries.items() if isinstance(entries, dict) else ((entry, {}) for entry in entries)
+    for entry, fields in incoming:
         host, port = endpoint(entry)
         node_key = objects.key_for("ltm.node", host, scope)
+        explicit = fields.get("address")
         try:
             ip = str(IPv4Address(host))
         except ValueError:
-            ip = edit.get(node_key)["address"].value
-        else:
-            if node_key not in edit.records():
-                edit.create(node_key, {"address": Property(ip)})
-            elif edit.get(node_key)["address"].value != ip:
-                raise StateError("node identity has a different address")
+            if node_key in edit.records():
+                ip = edit.get(node_key)["address"].value
+            elif explicit is not None:
+                ip = explicit
+            else:
+                raise StateError("named member requires an existing node or explicit address")
+        if explicit is not None and explicit != ip:
+            raise StateError("member address conflicts with its node address")
+        if node_key not in edit.records():
+            edit.create(node_key, {"address": Property(ip)})
+        elif edit.get(node_key)["address"].value != ip:
+            raise StateError("node identity has a different address")
         canonical = f"{host}:{port}"
         if canonical in members:
             raise StateError("duplicate member endpoint")
-        members[canonical] = {"address": ip}
+        members[canonical] = {**fields, "address": ip}
     return members
 
 
@@ -273,6 +295,7 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
                     if spec.kind == "pool":
                         members = resolve_members(edit, args.options["members"][1], scope)
                         props["members"] = Property(members)
+                        props.setdefault("load-balancing-mode", Property("round-robin", Origin.DEFAULT))
                     if spec.kind == "virtual":
                         kinds = {}
                         for profile in props["profiles"].value:
@@ -330,11 +353,13 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
                         for member, changes in payload.items():
                             if member not in members:
                                 raise StateError(f"pool member {member!r} does not exist")
+                            if not changes or set(changes) - MEMBER_PROPERTIES.options.keys():
+                                raise StateError("member modify supports nonempty session/state blocks only")
                             members[member].update(changes)
                     else:
-                        if not isinstance(payload, list):
-                            raise StateError("collection action requires endpoint atoms")
                         if action == "delete":
+                            if isinstance(payload, dict) and any(payload.values()):
+                                raise StateError("member deletion does not accept property values")
                             for entry in payload:
                                 host, port = endpoint(entry)
                                 del members[f"{host}:{port}"]

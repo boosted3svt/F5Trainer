@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 4A complete for the bounded topology/reachability and configuration archive scope in PHASE4A.md. Next eligible section: Phase 4B, HA/config-sync (Astra / High), pending owner handoff.** All 209 tests pass on Python 3.10.12 and 3.12.14, with installed-wheel route repair/backup/restore/grading acceptance. Full network/system/RBAC coverage remains deferred. Instructor web GUI is requested for final handoff. SSH deployment verification remains deferred.
+**Current position · Phase 4A complete for the bounded topology/reachability and configuration archive scope in PHASE4A.md. Next eligible section: Phase 4B, HA/config-sync (Astra / High), pending owner handoff.** All 220 tests pass on Python 3.10.12 and 3.12.14, with installed-wheel route repair/backup/restore/grading acceptance. Full network/system/RBAC coverage remains deferred. Instructor web GUI is requested for final handoff. SSH deployment verification remains deferred.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |
@@ -45,3 +45,5 @@ Latest user validation follow-up provides schema-driven post-object/nested compl
 User validation correction within completed LTM/training scope: parent inheritance is runtime-only, monitor health is independent, and synthetic administrative audit/state-change logs are supported. That correction preceded the now-completed bounded Phase 4A.
 
 Phase 4A exit: module composition, schema-driven network configuration, opt-in sampled reachability, configuration-only archives, legacy database/checkpoint compatibility, example scenario and deployment walkthrough are complete. Wider administration/resource objects remain deferred. The required instructor GUI is Phase 6A; optional AI is Phase 6B. Do not enter Phase 4B without the owner’s model/section handoff.
+
+Owner validation follow-up after 4A adds nested pool-member creation, optional pool mode/monitor, schema-driven collection completion and prior archive compatibility. This is an LTM correction; Phase 4B remains unstarted pending handoff.

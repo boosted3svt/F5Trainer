@@ -188,3 +188,11 @@ list sys ucs
 ```
 
 The archive restores actual configured objects and dependencies. It preserves instructor time/faults/history rather than resetting the whole exercise. These are simulator archives stored in the selected database, not real appliance UCS files. Details, scenario JSON and validation limits are in [scenarios/README.md](scenarios/README.md) and [PHASE4A.md](PHASE4A.md). The required instructor web GUI is planned for final handoff; current controls remain CLI/Python.
+
+Pool members can also be created with nested property blocks, including the abbreviated pool form:
+
+```text
+create ltm pool newpool members add { 1.1.1.1:80 { address 1.1.1.1 } }
+```
+
+Tab completion continues through collection openers and member properties. Omitted mode defaults to round-robin; the simulator does not invent a monitor association or health result when monitor is omitted.

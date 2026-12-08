@@ -67,7 +67,14 @@ class ShellCompleter(Completer):
                             target = nodes[length] if len(nodes) > length else None
                             if not isinstance(target, Atom):
                                 return set(), ""
-                            members = set(self.registry.collection_names(operation.object_kind, target.value, collection, self.context))
+                            action = items[index - 1].value if index and isinstance(items[index - 1], Atom) else None
+                            nested = getattr(codec, "action_arguments", {}).get(action, nested)
+                            entry_kind = getattr(codec, "entry_kind", None)
+                            if entry_kind and action in ("add", "replace-all-with") and self.registry.object_names:
+                                suffix = getattr(codec, "entry_suffix", "")
+                                members = {name + suffix for name in self.registry.object_names(entry_kind, self.context)}
+                            else:
+                                members = set(self.registry.collection_names(operation.object_kind, target.value, collection, self.context))
                             group_items, group_partial = split(value.items)
                             if value.items and isinstance(value.items[-1], Group) and value.items[-1].span.end > position:
                                 return argument_choices(nested, value.items[-1].items)

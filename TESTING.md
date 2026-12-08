@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-The full suite has 209 passing automated tests after bounded Phase 4A. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
+The full suite has 220 passing automated tests after the nested member-creation follow-up. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -93,8 +93,14 @@ Configuration/runtime separation adds two regression workflows: unchanged pool l
 
 All 209 tests pass on CPython 3.10.12 and 3.12.14. tests/test_phase4a.py adds 22 checks: missing-route diagnosis/repair/grading, independent application faults, interface administration and down/unknown links, read-only configuration/status separation, longest-prefix routing and unresolved gateways, ambiguous paths, reference deletion/rollback, namespace isolation, nested completion, archive recovery of changed/deleted objects, no-overwrite/path restrictions, invalid-archive rollback, peer isolation, full-world reset, legacy JSON behavior, rejected scenario publication, legacy-profile migration/read-only checkpoint restore, HTTPS topology gating, collection edits, route immutability, invalid IPv4 codecs and host/network execution guards.
 
-The prior profile-upgrade regression now asserts the composed appliance-network-v1 profile. The engine's module-neutral configuration replacement disables implicit object repair so incomplete archive references fail atomically. Prior declared LTM checkpoints are validated/reindexed without modifying their source files.
+The prior profile-upgrade regression now asserts the current composed appliance profile. The engine's module-neutral configuration replacement disables implicit object repair so incomplete archive references fail atomically. Prior declared LTM checkpoints are validated/reindexed without modifying their source files.
 
 Built a wheel through the isolated uv build backend, installed it at /tmp/f5trainer-phase4a-installed, and ran normal instructor/trainee entry points outside the checkout on Python 3.10.12. The acceptance workflow prepared missing-backend-route.json, observed unavailable status, created the missing route, advanced one second, observed availability, saved an archive, forced the member offline, restored the archive, observed recovery and produced a passing grade. The installed simulator module path was verified to come from that target directory. Initial pip attempts lacked pip/setuptools in the temporary test environments; the isolated build succeeded.
 
 These establish the bounded simulation contracts, not full 17.x appliance fidelity. New operational views/reasons/logs are synthetic. Physical inventory/link state is explicit JSON, topology sampling is instructor-controlled, real UCS compatibility is excluded, and native SSH verification remains deferred.
+
+## Owner nested member creation follow-up
+
+All 220 tests pass on Python 3.10.12 and 3.12.14. tests/test_member_creation.py adds 11 checks covering the exact reported command, omitted optional pool fields, default provenance, dependency/persistence/save/load, mixed entries, named node creation/resolution, nested add/replace/delete, invalid-address/conflict/duplicate rollback, creation and action-specific completion, and restore of prior-profile UCS-style archives. An absent monitor receives no invented health; unsupported HTTPS probe input reports a simulator error.
+
+Actual Python 3.10.12 PTY verification completed the collection opener after members add and the address property from a partial a, submitted the nested command, and verified its committed member record. No parser or dispatcher changes were needed. Phase 4B remains pending.

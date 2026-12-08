@@ -1,0 +1,17 @@
+{
+  "id": "LTM-MEMBER-CREATE-007",
+  "target": "TMOS 17.x; owner-reported valid syntax",
+  "command": "create ltm pool newpool members add { 1.1.1.1:80 { address 1.1.1.1 } }",
+  "source": "Owner validation report; exact command is a behavioral regression",
+  "default_evidence": {
+    "url": "https://github.com/F5Networks/f5-ansible/blob/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules/bigip_pool.py",
+    "sha256": "1bc32c940868750d6e5556371771e99a358dba64a07b21ad37308c5025594cb2",
+    "finding": "lb_method documentation specifies round-robin when omitted during creation"
+  },
+  "policy": "Omitted monitor remains unspecified; no synthetic HTTP association or invented health is added.",
+  "requires_validation": [
+    "Additional member property grammar",
+    "Exact negative error text",
+    "Complete default-expanded list output and unmonitored operational status"
+  ]
+}

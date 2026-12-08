@@ -7,8 +7,8 @@ Phase 2 extends the validated initial forms below. The Phase 2 table supersedes 
 | create ltm node NAME | address IPV4 | Unqualified names and IPv4 only |
 | list/show ltm node NAME | Explicit configuration, derived administration/health, observed or synthetic counters | Topic help, defaults and exact negative output need further validation |
 | modify ltm node NAME | description, session user-disabled/user-enabled, state user-down/user-up | Address mutation and other properties unsupported |
-| create ltm pool NAME | Explicit mode round-robin/least-connections-member, monitor http/custom HTTPS, members add with IP:port or node:port | Other algorithms and compound monitor expressions unsupported |
-| modify ltm pool NAME | monitor, members add/delete/replace-all-with endpoint blocks, members modify nested session/state blocks | Other member properties unsupported |
+| create ltm pool NAME | Optional mode round-robin/least-connections-member and monitor http/custom HTTPS; members add with IP:port/node:port atoms or nested address/session/state blocks | Other algorithms and compound monitor expressions unsupported |
+| modify ltm pool NAME | monitor, members add/delete/replace-all-with endpoint blocks, members modify nested session/state blocks | Other member properties unsupported; address accepted for add/replace, not modify |
 | list/show ltm pool NAME [members] | Configuration, derived health/eligibility/counts, traffic, optional member sections for show | Collection display flags unsupported |
 | create ltm monitor https NAME | Explicit defaults-from https, interval, timeout, send, recv | Other monitor types and inherited default expansion unsupported |
 | modify ltm monitor https NAME | Any implemented creation field | Other monitor properties unsupported |
@@ -121,3 +121,11 @@ Opt-in `network` is a version-2 scenario field with explicit enabled boolean and
 UCS-style load restores running objects/dependencies and updates the saved configuration for the selected appliance. Time, hidden faults, counters, pending events, grading/history and peers are retained; a normal trainee trace and synthetic archive event can be appended. Deleted objects may need fresh operational observations after restoration. Archives themselves are retained and travel with full-world instructor checkpoints. Unsupported/broken-reference archives fail atomically.
 
 NET-SYS-001 source revision, hashes, validation gaps and URLs are recorded in [fixtures/network/evidence-001.json](fixtures/network/evidence-001.json). F5-maintained sources establish properties and some UCS forms; they do not establish exact 17.x output. All new operational views/errors remain explicitly simulator-labeled. Trunks, route domains, ARP, platform metrics/services, user/RBAC expansion, HA and GTM remain unimplemented.
+
+## Nested pool-member creation correction
+
+LTM-MEMBER-CREATE-007 covers the owner's exact `create ltm pool newpool members add { 1.1.1.1:80 { address 1.1.1.1 } }` form. Creation and member add/replace accept mixed endpoint atoms and optional member property blocks. Named members resolve existing nodes or create a node from explicit address; conflicting addresses and duplicate canonical endpoints fail atomically. Existing session/state-only modify remains bounded and its completion does not advertise address mutation.
+
+Pool creation requires the members collection in this slice, but no longer requires explicit load-balancing-mode or monitor. Omitted mode uses the F5-documented round-robin default with default provenance. Omitted monitor remains absent, without an invented HTTP monitor or health observation. Complete monitorless operational behavior/default output still requires validation. Completion offers collection/block openers, known node prefixes ending in colon (the trainee supplies the port), supported properties and enum values.
+
+The active profile is appliance-network-v2; v1 worlds/checkpoints upgrade through the declared compatibility path. Format-1 configuration archives from appliance-network-v1 remain loadable because their record format is compatible. Other unknown archive profiles remain rejected.

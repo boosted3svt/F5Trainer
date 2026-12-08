@@ -23,3 +23,5 @@ Read ARCHITECTURE.md, ROADMAP.md, COMMAND_COVERAGE.md and TESTING.md before chan
 - Availability must propagate node → member → pool → default-pool VIP. Empty/all-ineligible pools make the VIP unavailable while its administration remains enabled. Node failures project disabled(parent) only in show Session Status; list retains member-owned configuration and preserve their own overrides for recovery.
 
 - Phase 4A topology is opt-in per scenario. Configuration archives exclude instructor runtime/progress and are not appliance-compatible UCS files. Instructor GUI is required at final handoff, separate from optional AI; preserve no REST. Do not enter HA/GTM from 4A.
+
+- Pool-member creation/add/replace must accept endpoint atoms and nested property blocks. Do not require explicit pool mode/monitor; round-robin has sourced default provenance, and an unspecified monitor stays absent. Preserve v1 configuration archive restore compatibility under appliance-network-v2.

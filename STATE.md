@@ -2,7 +2,7 @@
 
 ## Current position
 
-Phase 4A is complete for the bounded topology/reachability and configuration archive scope in [PHASE4A.md](PHASE4A.md). It began with 187 tests; all 209 now pass on Python 3.10.12 and 3.12.14. A built wheel installed outside the checkout passed route repair, configuration backup/restore and grading on Python 3.10.12.
+Phase 4A is complete for the bounded topology/reachability and configuration archive scope in [PHASE4A.md](PHASE4A.md). It began with 187 tests; all 220 now pass on Python 3.10.12 and 3.12.14. A built wheel installed outside the checkout passed route repair, configuration backup/restore and grading on Python 3.10.12.
 
 Phases 1, 2 and 3 remain complete for their documented subsets. Next eligible section is **Phase 4B — HA/config-sync, Astra / High**, pending owner handoff. Do not begin it automatically. Broader networking/system/RBAC coverage remains deferred; this checkpoint does not claim full Phase 4 appliance coverage.
 
@@ -28,7 +28,7 @@ Python 3.10.12 is the owner's runtime. /tmp/f5-py310 is the exact-version test e
 
 ## Architecture map
 
-- simulator/appliance.py composes module command providers and dependency profile appliance-network-v1. The old LTM open_repository/register functions are compatibility wrappers.
+- simulator/appliance.py composes module command providers and dependency profile appliance-network-v2. The old LTM open_repository/register functions are compatibility wrappers.
 - simulator/cli owns structural grammar, binding, registry, completion and shell. 4A required no parser/dispatcher changes.
 - simulator/engine owns SQLite format 2, records, typed dependencies, saved revisions, atomic configuration replacement and full-world checkpoints.
 - simulator/modules/ltm owns configuration and derived runtime.
@@ -37,7 +37,7 @@ Python 3.10.12 is the owner's runtime. /tmp/f5-py310 is the exact-version test e
 - simulator/training owns staging/JSON validation, instructor operations, command traces, declarative grading and review.
 - simulator/diagnostics owns allowlisted synthetic lookups; never host processes or real probes.
 
-Legacy profiles upgrade transactionally. Prior declared LTM-profile checkpoints can be restored read-only into the current profile; target references are rebuilt and validated. Configuration archives have an explicit format/profile and will require a migration rule if a future module profile changes.
+Legacy profiles upgrade transactionally. Prior declared LTM/network-profile checkpoints can be restored read-only into the current profile; target references are rebuilt and validated. Configuration archives have an explicit format/profile and will require a migration rule if a future module profile changes.
 
 ## Accepted semantics and limits
 
@@ -59,3 +59,7 @@ SSH login must automatically launch the simulator for the designated Linux usern
 2. Wait for the Phase 4B handoff/model setting (Astra / High).
 3. Preserve Python 3.10, JSON v1/v2, atomic state, module composition and no-host-execution boundaries.
 4. Keep the GUI requirement and broader object backlog visible; do not silently mark them implemented.
+
+## Latest owner validation correction
+
+Nested member creation now accepts the owner's exact IP:port { address IP } command. Add/replace support nested address/session/state blocks and mixed endpoint forms. Missing load-balancing mode defaults to sourced round-robin with default provenance; missing monitor remains unspecified. Action-specific completion suggests braces/member properties and preserves session/state-only modify suggestions. Invalid/conflicting additions roll back implicit nodes and the pool. Existing v1 configuration archives remain restore-compatible after the profile upgrade to v2. HA/model handoff remains pending.

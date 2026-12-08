@@ -314,6 +314,8 @@ def probe(edit, pool, member, response):
     if member not in props["members"].value:
         raise StateError("pool member does not exist")
     sample(edit, pool=pool, member=member)
+    if props.get("monitor", Property(None)).value in (None, "none", "http", "/Common/http"):
+        raise StateError("synthetic HTTPS response requires a custom HTTPS monitor")
     monitor = key_for("ltm.monitor.https", props["monitor"].value, pool.scope)
     config = edit.get(monitor)
     timeout = int(config["timeout"].value)
