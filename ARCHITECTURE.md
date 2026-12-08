@@ -130,3 +130,7 @@ Command tracking wraps normal registry execution in a repository command transac
 Instructor advancement splits intervals at due event and timeout boundaries. Workload is deterministically apportioned across intervals and uses saved RNG state. Synthetic logs are appended by the same health/workload/timeout paths. Snapshots include the rubric, traces and pending events, so reset reproduces both state and grading evidence.
 
 Diagnostics accept only registered forms and query the repository directly. They have no host shell, file or network adapter. The rubric and hidden event queue have no trainee command route. Logical instructor separation relies on the restricted shell and deployment permissions. Direct SQLite access remains privileged instructor access.
+
+### Administrative inheritance clarification
+
+Configuration projections contain only object-owned administrative intent; parent state never rewrites or decorates member list properties. Runtime projections combine independent member probe observations, parent health and administrative eligibility. Forced-offline status can coexist with a passing monitor. Administrative mutation hooks append synthetic audit and state-change records within the same repository transaction, including dependent member notifications. The allowlisted log views read persisted simulation facts only. Exact appliance reason/syslog wording remains validation-limited and synthetic reasons carry a Simulator: prefix.

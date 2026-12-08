@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-The full suite has 185 passing automated tests after the dependency-hierarchy corrections. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
+The full suite has 187 passing automated tests after the dependency-hierarchy corrections. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -43,7 +43,7 @@ The native deployment fragment resolved correctly with sshd -T. Its syntax/confi
 
 Record release/build, initial state, module context, exact command and resulting output for captured references. Retain wording, token boundaries and field associations while allowing cosmetic spacing differences. Owner node/pool examples are illustrative and carry no exact point-build claim. F5-maintained source commits are linked in COMMAND_COVERAGE.md.
 
-Simulated aggregation, probe timing and workload rules remain approximations pending appliance validation. Unverified administrative Reason strings are omitted. Source-independent invariants such as atomicity, determinism and isolation are tested separately from release fidelity.
+Simulated aggregation, probe timing and workload rules remain approximations pending appliance validation. Unverified administrative reasons are explicitly labeled Simulator:. Source-independent invariants such as atomicity, determinism and isolation are tested separately from release fidelity.
 
 ## Resume and rerun
 
@@ -86,3 +86,5 @@ The member-list visibility follow-up passes 172 tests on Python 3.10.12. Two reg
 The clarified administration follow-up verifies uniform user-enabled/user-up defaults for untouched and restored members, preservation of manual overrides, read-only legacy normalization and re-enabling while monitor health stays down. The owner’s latest clarification supersedes the earlier monitor-derived list projection. All 174 tests pass on Python 3.10.12.
 
 The dependency-hierarchy follow-up adds 11 checks covering the exact all-disabled command, empty/repopulated pools, health/admin/forced node failures, unknown disabled members, parent markers, shared nodes, recovery with member override preservation and grading isolation. Existing propagation coverage was corrected to expect unavailable VIP status when all members are ineligible.
+
+Configuration/runtime separation adds two regression workflows: unchanged pool listing across parent force/recovery, independent monitor transitions under force, persisted audit/state-change views, no-op/health audit isolation and rejected-edit rollback. All 187 tests pass on Python 3.10.12 and Python 3.12.14.

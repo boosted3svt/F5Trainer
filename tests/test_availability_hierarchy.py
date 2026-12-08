@@ -103,7 +103,7 @@ def test_parent_marker_and_recovery_preserve_member_override(repo, failure):
         fields = "session user-disabled" if failure == "disabled" else "state user-down"
         cli(repo, "modify ltm node web01 " + fields)
     text = cli(repo, "list ltm pool training_pool", "show ltm pool training_pool members")
-    assert "session user-disabled(parent)" in text
+    assert "session user-disabled(parent)" not in text
     assert "Session Status : disabled(parent)" in text
     with repo.read("appliance") as view:
         assert view.get(POOL)["members"].value["web01:80"]["session"] == "user-disabled"
@@ -121,7 +121,9 @@ def test_shared_node_parent_failure_reaches_every_pool(repo):
     cli(repo, "modify ltm node web01 state user-down")
     for pool in ("training_pool", "training_second_pool"):
         text = cli(repo, f"list ltm pool {pool}")
-        assert "session user-disabled(parent)" in text
+        assert "session user-enabled" in text
+        assert "Session Status : disabled(parent)" in cli(repo, f"show ltm pool {pool} members")
+        assert "session user-disabled(parent)" not in text
     with repo.read("appliance") as view:
         single = ObjectKey(("Common",), "ltm.pool", "training_second_pool")
         assert observations(view, single)["Status"]["Availability"] == "unavailable"
@@ -138,3 +140,59 @@ def test_parent_health_failure_does_not_count_as_manual_mitigation(tmp_path):
     assert objective["evidence"]["administratively_disabled"] is False
     cli(repo, "modify ltm node web02 session user-disabled")
     assert report(repo, "grade")["objectives"][1]["passed"]
+
+
+def test_parent_force_offline_keeps_config_and_probe_independent(repo):
+    before = cli(repo, "list ltm pool training_pool")
+    cli(repo, "modify ltm node web01 session user-disabled state user-down")
+    assert cli(repo, "list ltm pool training_pool") == before
+    with repo.read("appliance") as view:
+        status = observations(view, POOL)["members"]["web01:80"]["Status"]
+        assert status["Availability"] == "offline"
+        assert status["State"] == "forced-offline"
+        assert status["Monitor Status"] == "up"
+        assert status["Session Status"] == "disabled(parent)"
+        assert "parent node forced offline" in status["Reason"]
+    with repo.edit("appliance") as edit:
+        observe(edit, POOL, member="web01:80", healthy=False)
+    with repo.read("appliance") as view:
+        status = observations(view, POOL)["members"]["web01:80"]["Status"]
+        assert status["Monitor Status"] == "down"
+        assert status["State"] == "forced-offline"
+    cli(repo, "modify ltm node web01 session user-enabled state user-up")
+    assert cli(repo, "list ltm pool training_pool") == before
+    with repo.read("appliance") as view:
+        status = observations(view, POOL)["members"]["web01:80"]["Status"]
+        assert status["Monitor Status"] == "down"
+        assert status["State"] == "enabled"
+
+
+def test_administrative_logs_atomic_persistent_and_separate_from_health(repo):
+    from simulator.diagnostics.commands import register as diagnostics
+    cli(repo, "modify ltm node web01 session user-disabled state user-down")
+    with repo.read("appliance") as view:
+        state = view.runtime()
+        audit = state.facts["audit-log"]["appliance"]
+        assert len(audit) == 1
+        assert audit[0]["changes"]["state"] == {"before": "user-up", "after": "user-down"}
+        assert any(e["event"] == "parent-administrative-state-change"
+                   for e in state.facts["ltm-log"]["appliance"])
+    cli(repo, "modify ltm node web01 session user-disabled state user-down")
+    with repo.edit("appliance") as edit:
+        observe(edit, ObjectKey(("Common",), "ltm.node", "web01"), healthy=False)
+    with repo.read("appliance") as view:
+        assert view.runtime().facts["audit-log"]["appliance"] == audit
+    registry = build_registry()
+    diagnostics(registry, open_repository(repo.path))
+    out, err = StringIO(), StringIO()
+    assert replay(["show sys log audit", "show sys log ltm"], registry, out, err) == 0
+    assert '"event": "administrative-change"' in out.getvalue()
+    assert '"event": "health"' in out.getvalue()
+    # Failed collection edits commit neither configuration nor audit/state events.
+    registry = build_registry()
+    register(registry, repo)
+    with repo.read("appliance") as view:
+        before = view.runtime().facts
+    assert replay(["modify ltm pool training_pool members modify { web01:80 { state user-down } missing:80 { state user-down } }"], registry, StringIO(), StringIO()) == 1
+    with repo.read("appliance") as view:
+        assert view.runtime().facts == before

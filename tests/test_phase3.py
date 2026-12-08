@@ -240,4 +240,4 @@ def test_reported_flat_member_form_has_actionable_error_and_nested_form_works(re
                         "show ltm pool training_pool members")
     assert code == 0, err
     member = out.split("Ltm::Pool Member: web02:80")[1]
-    assert "Availability : offline" in member and "State : disabled" in member
+    assert "Availability : offline" in member and "State : forced-offline" in member

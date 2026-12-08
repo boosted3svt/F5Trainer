@@ -62,7 +62,7 @@ def node_disables_member(view, pool, member):
             or properties.get("state", Property(None)).value == "user-down")
 
 
-def member_configuration(view, key, properties):
+def member_configuration(properties):
     """Project administrative fields consistently, including legacy records."""
     result = deepcopy(properties)
     for member, values in result.get("members", Property({})).value.items():
@@ -70,8 +70,6 @@ def member_configuration(view, key, properties):
             values["session"] = "user-enabled"
         if values.get("state") not in ("user-up", "user-down"):
             values["state"] = "user-up"
-        if node_disables_member(view, key, member):
-            values["session"] = "user-disabled(parent)"
     return result
 
 
@@ -114,6 +112,8 @@ def _observations(view, key):
             healthy = _member_health(view, key, name, baseline)
             node = key_for("ltm.node", name.rsplit(":", 1)[0], key.scope)
             status = {**baseline.get("Status", {}), **_status(healthy)}
+            # Parent health affects availability, not this member's own probe result.
+            status["Monitor Status"] = _status(_health(view, key, name, baseline))["Monitor Status"]
             status.update({"Pool Name": key.name, "IP Address": config["address"],
                            "Port": name.rsplit(":", 1)[1]})
             node_props = {}
@@ -124,6 +124,9 @@ def _observations(view, key):
                 effective["state"] = "user-down"
             if node_disables_member(view, key, name):
                 effective["session"] = "user-disabled(parent)"
+                effective["parent-reason"] = ("Simulator: parent node forced offline"
+                                              if node_props.get("state") == "user-down"
+                                              else "Simulator: parent node unavailable or disabled")
             members[name] = member_status(effective, {"Status": status,
                           "Traffic": _traffic(view, key, name, baseline)})
         active = sum(m["Status"]["Availability"] == "available" and

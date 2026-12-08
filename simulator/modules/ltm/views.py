@@ -143,7 +143,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                         result = operational_view(resource, key, props, data, "members" in args.options)
                     else:
                         if resource == POOL:
-                            props = member_configuration(view, key, props)
+                            props = member_configuration(props)
                         if resource == POOL and "members" in args.options:
                             props = {name: value for name, value in props.items() if name == "members"}
                         result = config_view(resource, key, props)

@@ -20,4 +20,4 @@ Read ARCHITECTURE.md, ROADMAP.md, COMMAND_COVERAGE.md and TESTING.md before chan
 
 - Pool-member list output must show administrative session/state consistently: user-enabled/user-up defaults, user-disabled for graceful disable, user-down for forced offline. The owner clarified that live monitor health belongs in show. Preserve monitor health independently when changing administration.
 
-- Availability must propagate node → member → pool → default-pool VIP. Empty/all-ineligible pools make the VIP unavailable while its administration remains enabled. Node failures project user-disabled(parent) on members and preserve their own overrides for recovery.
+- Availability must propagate node → member → pool → default-pool VIP. Empty/all-ineligible pools make the VIP unavailable while its administration remains enabled. Node failures project disabled(parent) only in show Session Status; list retains member-owned configuration and preserve their own overrides for recovery.

@@ -40,3 +40,5 @@ Deployment compatibility follow-up supports Python 3.10+, verified with all 131 
 User validation follow-up adds live object completion, bare list inventory and JSON v1 scenario intake. The suite now has 145 checks. Full Phase 3 remains at its handoff boundary.
 
 Latest user validation follow-up provides schema-driven post-object/nested completion and list pool NAME members. Suite total is 147. Next is Phase 3 / Sol / Medium, including instructor event controls and the eventual walkthrough.
+
+User validation correction within completed LTM/training scope: parent inheritance is runtime-only, monitor health is independent, and synthetic administrative audit/state-change logs are supported. This does not enter Phase 4A.

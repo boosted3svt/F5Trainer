@@ -143,4 +143,6 @@ Pool configuration listings always include administrative session and state for 
 
 Pool/VIP availability now follows effective member eligibility through the node → member → pool → virtual hierarchy. Empty pools and pools with every member disabled, forced offline or down make a standard default-pool VIP unavailable while its own state stays enabled. An eligible member with unresolved health can keep the aggregate unknown.
 
-When a node is down by health or administration, its members display session user-disabled(parent) in list and disabled(parent) in show Session Status. The marker is derived and cannot be set as a command value. Recovery removes the marker and restores each member's own configured setting. Graceful disable retains existing counters/health while blocking new synthetic work.
+When a node is down by health or administration, its members retain their own administrative configuration in list and display disabled(parent) only in show Session Status. The marker is derived and cannot be set as a command value. Recovery removes the marker and restores each member's own configured setting. Graceful disable retains existing counters/health while blocking new synthetic work.
+
+Administrative changes are recorded transactionally in synthetic `show sys log audit` and `show sys log ltm` views. Forced-offline runtime state uses `forced-offline`; monitor results remain independent. Administrative reasons are explicitly prefixed `Simulator:` because exact appliance wording requires validation. These views never access host log files.

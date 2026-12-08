@@ -8,10 +8,12 @@ from simulator.modules.ltm.runtime import observations
 
 
 def register(registry, repo, appliance="appliance"):
-    def logs(_context, _args):
-        with repo.read(appliance) as view:
-            entries = view.runtime().facts.get("ltm-log", {}).get(appliance, [])
-        return Result("Simulator synthetic event log\n" + "\n".join(json.dumps(entry, sort_keys=True) for entry in entries))
+    def logs(bucket):
+        def show(_context, _args):
+            with repo.read(appliance) as view:
+                entries = view.runtime().facts.get(bucket, {}).get(appliance, [])
+            return Result("Simulator synthetic event log\n" + "\n".join(json.dumps(entry, sort_keys=True) for entry in entries))
+        return show
 
     def diagnose(tool):
         def run(_context, args):
@@ -43,6 +45,7 @@ def register(registry, repo, appliance="appliance"):
                  "available" if any(item["availability"] == "available" for item in status) else "unavailable"},
                 sort_keys=True))
         return run
-    registry.register(Operation("show", ("sys", "log", "ltm"), Arguments(), logs))
+    registry.register(Operation("show", ("sys", "log", "ltm"), Arguments(), logs("ltm-log")))
+    registry.register(Operation("show", ("sys", "log", "audit"), Arguments(), logs("audit-log")))
     for tool in ("ping", "curl"):
         registry.register(Operation("run", ("util", tool), Arguments((word,)), diagnose(tool)))

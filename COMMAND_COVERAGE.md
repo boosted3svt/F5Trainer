@@ -25,7 +25,7 @@ Phase 2 extends the validated initial forms below. The Phase 2 table supersedes 
 
 Instructor Python functions observe, probe and advance in simulator.modules.ltm.runtime provide synthetic health results, response matching, timeout expiry and completed-request workloads. These controls are outside the trainee TMSH grammar. Clock and random state are persisted and checkpointed. In the bounded model, healthy disabled members retain health but lose new-work eligibility. Forced-offline members have offline effective availability. Pool availability and available/active counts follow effective member eligibility. Empty or entirely ineligible pools are unavailable. Standard virtuals retain enabled administration while inheriting pool availability. Virtual availability follows its configured pool.
 
-These aggregation and timeout policies are simulator approximations requiring TMOS 17.x behavioral validation. Probe timing is controlled explicitly by the instructor. The full scheduler and richer workloads belong to the training phase. No configured addresses are contacted. Unknown health remains unknown. Administrative Reason strings are omitted where exact wording is unverified. No inherited defaults are invented.
+These aggregation and timeout policies are simulator approximations requiring TMOS 17.x behavioral validation. Probe timing is controlled explicitly by the instructor. The full scheduler and richer workloads belong to the training phase. No configured addresses are contacted. Unknown health remains unknown. Administrative reasons use an explicit Simulator: prefix where exact wording is unverified. No inherited defaults are invented.
 
 The illustrative reference stores formatted counters. New exercises use raw integer counters. Workload simulation rejects abbreviated counter snapshots rather than guessing their original values. Counter rendering currently uses raw integers. reset-stats, display switches, qualified paths, IPv6, other LTM families, networking, administration, HA and GTM remain unimplemented.
 
@@ -81,7 +81,7 @@ Post-object completion now follows supported argument schemas, including nested 
 
 | Surface | Implemented forms | Limits |
 | --- | --- | --- |
-| Trainee synthetic logs | show sys log ltm | Simulator event JSON, not exact F5 syslog text |
+| Trainee synthetic logs | show sys log ltm / show sys log audit | Simulator event JSON, not exact F5 syslog text |
 | Trainee diagnostics | run util ping ADDRESS, run util curl URL | State lookup only. No host processes, probes, DNS, TLS or packet simulation |
 | Instructor setup | prepare --scenario FILE | JSON versions 1 and 2, new database only |
 | Instructor time/workload | advance --seconds N [--requests N --pool NAME] | Explicit time; completed synthetic pool requests |
@@ -98,4 +98,8 @@ Member collection completion now queries the selected pool for live identities a
 
 Pool list views always project administrative session/state. The owner clarified the enabled defaults as user-enabled/user-up and disabled/forced-offline values as user-disabled/user-down. Health is reported by show. The listing normalizes absent or legacy monitor-derived fields without modifying stored data. This latest owner clarification supersedes the earlier illustrative mixed list output.
 
-Owner-clarified dependency behavior is now implemented for node → member → pool → default-pool virtual. Node health/admin failures project user-disabled(parent) on members without rewriting member configuration. show uses disabled(parent) for inherited session disablement. No eligible members yields unavailable aggregate status; eligibility recovery restores availability. Unknown health counts only for administratively eligible members.
+Owner-clarified dependency behavior is now implemented for node → member → pool → default-pool virtual. Node health/admin failures leave member list configuration unchanged. show uses disabled(parent) for inherited session disablement. No eligible members yields unavailable aggregate status; eligibility recovery restores availability. Unknown health counts only for administratively eligible members.
+
+Owner clarification LTM-ADMIN-006 supersedes parent markers in configuration listings: inheritance appears only in runtime show output. Forced-offline reports offline / forced-offline while preserving independent Monitor Status; graceful disable retains healthy monitor availability but removes eligibility. Reason strings and audit/state-change records are labeled synthetic and do not claim byte-for-byte TMOS fidelity. Administrative changes and dependent member notifications share the configuration transaction; health events do not become administrative audit entries.
+
+Owner-supplied reference leads (not captured appliance fixtures): [K000161866](https://my.f5.com/manage/s/article/K000161866), [K54106161](https://my.f5.com/manage/s/article/K54106161), [K13310](https://my.f5.com/manage/s/article/K13310), [K000092651](https://my.f5.com/manage/s/article/K000092651), [K30252226](https://my.f5.com/manage/s/article/K30252226). Exact release-specific reasons, monitor scheduling under overrides and log formats require validation.

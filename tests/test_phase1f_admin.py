@@ -47,7 +47,7 @@ def test_disable_offline_enable_and_reopen(exercise):
         original = view.runtime().pack()
     for properties, expected, available in [
         ("session user-disabled", "disabled", "available"),
-        ("state user-down session user-disabled", "disabled", "offline"),
+        ("state user-down session user-disabled", "forced-offline", "offline"),
         ("state user-up session user-enabled", "enabled", "available"),
     ]:
         code, _, err = run(repo, command(properties))
@@ -60,7 +60,10 @@ def test_disable_offline_enable_and_reopen(exercise):
         assert "Monitor Status : up" in first
         assert "Current Connections : 12" in first
         with repo.read("appliance") as view:
-            assert view.runtime().pack() == original
+            state = view.runtime()
+            state.facts.pop("audit-log", None)
+            state.facts.pop("ltm-log", None)
+            assert state.pack() == original
     _, out, _ = run(repo, "list ltm pool web_app_pool")
     assert "session user-enabled" in out and "state user-up" in out
 

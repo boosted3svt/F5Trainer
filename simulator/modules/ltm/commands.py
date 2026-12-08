@@ -1,4 +1,5 @@
 """Bounded create forms supplied by owner reference LTM-COMMAND-002."""
+from copy import deepcopy
 from dataclasses import dataclass
 from ipaddress import IPv4Address
 
@@ -7,6 +8,7 @@ from simulator.cli.registry import Arguments, Operation, Result, fields, keyword
 from simulator.engine.dependencies import DependencySchema, Influence, Relation
 from simulator.engine.repository import Repository
 from . import objects
+from .administration import record_changes
 from simulator.engine.state import ObjectKey, Property, StateError
 
 
@@ -308,6 +310,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                 key = objects.key_for("ltm.pool", args.positional[0], _context.scope)
                 scope = key.scope
                 props = edit.get(key)
+                before = deepcopy(props)
                 if "monitor" in args.options:
                     props["monitor"] = Property(args.options["monitor"][0])
                 if "members" in args.options:
@@ -335,6 +338,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                                 raise StateError("pool member already exists")
                             members.update(additions)
                 edit.replace(key, props)
+                record_changes(edit, key, before, props)
                 if "monitor" in args.options:
                     invalidate_health(edit, key)
                 elif "members" in args.options and args.options["members"][0] != "modify":
@@ -389,8 +393,10 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                 with repository.edit(appliance) as edit:
                     key = objects.key_for("ltm." + kind, args.positional[0], _context.scope)
                     props = edit.get(key)
+                    before = deepcopy(props)
                     props.update({field: Property(value[0]) for field, value in args.options.items()})
                     edit.replace(key, props)
+                    record_changes(edit, key, before, props)
                     if kind == "monitor.https":
                         for edge in edit.dependencies.incoming(key):
                             invalidate_health(edit, edge.source)
