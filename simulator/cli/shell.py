@@ -32,6 +32,11 @@ def build_registry() -> Registry:
         target = args.positional[0]
         if not target:
             raise CommandError("empty module path")
+        if target.startswith("/") and registry.scope_exists is not None:
+            candidate = tuple(part for part in target.split("/") if part)
+            if candidate and registry.scope_exists(candidate):
+                context.scope = candidate
+                return Result()
         parts = [] if target.startswith("/") else list(context.module)
         for component in target.split("/"):
             if component in ("", "."):
@@ -47,7 +52,7 @@ def build_registry() -> Registry:
         return Result()
 
     def pwd(context: Context, args: Bound) -> Result:
-        return Result(location(context.module))
+        return Result(location(context.module or (() if context.scope == ("Common",) else context.scope)))
 
     def help_text(context: Context, args: Bound) -> Result:
         paths = sorted({" ".join(path) for path, _ in registry.routes(context)})

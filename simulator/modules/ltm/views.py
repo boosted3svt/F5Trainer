@@ -6,6 +6,7 @@ from simulator.cli.parser import CommandError
 from simulator.cli.registry import Arguments, Operation, Result, word
 from simulator.engine.state import ObjectKey, StateError
 from .runtime import observations
+from .objects import key_for
 
 PROFILE = "ltm-owner-example-001"
 
@@ -23,7 +24,7 @@ NODE = Resource("node", "Node", ("address", "description", "monitor", "session",
 MONITOR = Resource("monitor https", "Monitor::HTTPS",
                    ("defaults-from", "interval", "timeout", "send", "recv"), ("send", "recv"))
 VIRTUAL_ADDRESS = Resource("virtual-address", "Virtual Address", ("address", "auto-delete"))
-VIRTUAL = Resource("virtual", "Virtual Server", ("destination", "pool", "profiles", "source-address-translation"))
+VIRTUAL = Resource("virtual", "Virtual Server", ("destination", "pool", "profiles", "persist", "rules", "source-address-translation"))
 POOL = Resource("pool", "Pool", ("load-balancing-mode", "members", "monitor"))
 
 
@@ -62,10 +63,10 @@ def config_view(resource, key, properties):
                         rows.append(f"            {prop} {_atom(props[prop])}")
                 members.append(f"        {_atom(member)} {{\n" + "\n".join(rows) + "\n        }")
             rendered = "{\n" + "\n".join(members) + "\n    }"
-        elif name == "profiles":
+        elif name in ("profiles", "persist", "rules"):
             rendered = "{ " + " ".join(_atom(item) for item in value) + " }"
         elif name == "source-address-translation":
-            rendered = "{ type " + _atom(value["type"]) + " }"
+            rendered = "{ type " + _atom(value["type"]) + (" pool " + _atom(value["pool"]) if "pool" in value else "") + " }"
         elif name in resource.quoted:
             rendered = json.dumps(value)
             if resource == MONITOR:
@@ -125,10 +126,8 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
     def handler(resource, show):
         def run(_context, args):
             name = args.positional[0]
-            if "/" in name:
-                raise CommandError("qualified-name resolution requires validation")
             kind = "monitor.https" if resource == MONITOR else resource.kind
-            key = ObjectKey(scope, "ltm." + kind, name)
+            key = key_for("ltm." + kind, name, _context.scope)
             try:
                 with repository.read(appliance) as view:
                     props = view.get(key)

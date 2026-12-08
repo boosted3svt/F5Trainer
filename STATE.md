@@ -2,15 +2,13 @@
 
 ## Current position
 
-Phase 1G is authorized. Local MVP acceptance passed with 116 automated tests, a local PTY exercise, packaged-wheel verification, saved load after restart and deterministic scenario reset. The outstanding gate is native interactive SSH auto-launch/reconnect from another desktop. Phase 2 is unauthorized.
+Phase 2 is complete for the explicit subsets recorded in COMMAND_COVERAGE.md. All 131 tests pass. The owner accepted Phase 1G with live SSH verification deferred to deployment. Automatic simulator launch on SSH login for the designated username remains required.
 
-Continue remaining 1G work autonomously when the SSH prerequisite exists. Do not request the owner to relay routine F5 search results. Stop at a section boundary or a concrete blocker.
+Next eligible section is Phase 3, training engine, using Sol / Medium. Wait for the owner's section handoff. The full scenario authoring/grading/diagnostic engine is outside completed work.
 
-## Concrete blocker
+## Deferred deployment verification
 
-The selected cloud container runs as agent (uid 1000). An isolated OpenSSH daemon accepted the test public key with StrictModes enabled. Remote commands, subsystem requests and TCP forwarding were rejected. Interactive SSH then aborted during PTY ownership/login-record handling. sudo is unavailable, so the task cannot start a root-managed native sshd.
-
-Local interactive simulator behavior and the effective native deployment configuration passed independently. Access from another desktop and a root-managed SSH interactive session have not been verified. See deployment/SSH.md for the exact native recipe. Do not alter the managed Cloud system SSH service.
+The cloud environment previously authenticated a test SSH key and verified command/subsystem/forwarding rejection. Its unprivileged daemon could not allocate a full login session, and sudo was unavailable. The owner explicitly deferred this check. It is a deployment follow-up rather than a development blocker. The native OpenSSH ForceCommand recipe remains in deployment/SSH.md.
 
 ## Workspace
 
@@ -37,11 +35,11 @@ The owner-supplied specification is authoritative. No REST or real data plane. F
 
 simulator/cli contains grammar, binding, registry and local/replay shell. simulator/engine contains SQLite transactions, structural keys, saved revisions, checkpoint reset and dependency indices. simulator/modules/ltm contains bounded commands, views and synthetic runtime. simulator/rendering contains projection/formatter contracts. simulator/training contains minimal instructor preparation/reset. deployment contains the native OpenSSH fragment and recipe.
 
-Database format is 2, and current LTM profile is ltm-create-v3. Prior core/LTM profiles upgrade atomically. Legacy virtual records without address metadata preserve their earlier lifecycle. Reset restores running/saved records, runtime, RNG and pending events while advancing the target revision monotonically.
+Database format is 2, and current LTM profile is ltm-fidelity-v4. Prior core/LTM profiles upgrade atomically. Legacy virtual records without address metadata preserve their earlier lifecycle. Reset restores running/saved records, runtime, RNG and pending events while advancing the target revision monotonically.
 
 ## Verification and cleanup
 
-- 116 automated tests passed.
+- 131 automated tests passed after Phase 2. The previous Phase 1G baseline was 116.
 - Local PTY checks passed for prompt, creation/save, Tab, history, multiline recovery and exit.
 - A wheel built successfully and ran the exercise outside the checkout.
 - The OpenSSH fragment resolved correctly with sshd -T.
@@ -50,9 +48,17 @@ Database format is 2, and current LTM profile is ltm-create-v3. Prior core/LTM p
 - The isolated listener on port 22220 was stopped. Temporary private keys and the public-key file in /home/agent were removed. No live service needs to be preserved.
 - /tmp/f5trainer-wheels holds the built wheel. /tmp/f5-wheel-verify holds an isolated package installation and disposable exercise. These paths are temporary and are not project deliverables.
 
+## Phase 2 implementation map
+
+simulator/modules/ltm/objects.py defines schema-driven TCP/UDP/HTTP/client-SSL profiles, cookie persistence, SNAT/SNAT pools, string data groups, iRules and synthetic certificate/key metadata. References include inheritance, virtual profiles/persistence/SNAT/iRules, and SSL certificate/key chains. Namespace references protect partitions and folders.
+
+Structural blocks now retain their exact source text for stored iRules. No Tcl execution is present. The generic parser grammar/dispatcher routes remain object-independent. Context carries module and scope separately. Qualified names resolve through the shared key resolver.
+
+all-properties resolves known custom-parent fields. Unknown built-in defaults remain absent. non-default-properties conservatively displays stored fields. reset-stats uses per-object baselines so resetting a pool does not reset node totals. Synthetic workload updates reset-relative maxima. Detailed fidelity limits are in COMMAND_COVERAGE.md.
+
 ## Exact next actions
 
-1. If a native host with root-managed OpenSSH becomes available, install the wheel/venv and dedicated f5trainee account using deployment/SSH.md.
-2. Validate authentication, immediate simulator prompt, create/save, exit and reconnect/list from another desktop. Also verify command, file-transfer and forwarding rejection.
-3. Record results in TESTING.md, update this checkpoint and ROADMAP.md, then close the 1G gate.
-4. Wait at the Phase 2 model/section boundary after 1G completion.
+1. Confirm the Phase 3 handoff and model/reasoning setting before entering that section.
+2. Phase 3 should build scenario definitions, timed events, faults, snapshots, grading, review and synthetic diagnostics on the existing instructor/runtime contracts.
+3. Preserve current data and re-run python -m pytest -q when extending those contracts.
+4. SSH live deployment verification remains deferred and must retain automatic launch on login.

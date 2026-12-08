@@ -68,6 +68,7 @@ class Bound:
 @dataclass
 class Context:
     module: Path = ()
+    scope: Path = ("Common",)
 
 
 @dataclass(frozen=True)
@@ -92,6 +93,7 @@ class Operation:
 
 class Registry:
     def __init__(self) -> None:
+        self.scope_exists = None
         self.renderer = Renderer()
         self.operations: dict[Path, Operation] = {}
         self.modules: set[Path] = {()}

@@ -1,6 +1,6 @@
 # Validation and acceptance
 
-Phase 1G has 116 passing automated tests. The full test command is python -m pytest -q. Current resume state and the remaining SSH deployment gate are in [STATE.md](STATE.md).
+The full suite has 131 passing automated tests after Phase 2. Phase 1G was accepted with live SSH verification deferred. The full test command is python -m pytest -q. Current resume state and the deferred SSH deployment check are in [STATE.md](STATE.md).
 
 ## Automated coverage
 
@@ -29,7 +29,7 @@ Phase 1G has 116 passing automated tests. The full test command is python -m pyt
 | No simulated data-plane network or shell activity | Passed under network/process guards |
 | Build and installed package outside the checkout | Passed, including grammar resources and instructor entry point |
 | SSH authentication and prohibited access checks | Passed using an isolated loopback daemon |
-| Interactive SSH auto-launch/reconnect from another desktop | Blocked by cloud daemon privileges. Native deployment verification remains pending. |
+| Interactive SSH auto-launch/reconnect from another desktop | Deferred by owner. Native deployment verification remains pending. |
 
 ## SSH evidence
 
@@ -48,3 +48,12 @@ Simulated aggregation, probe timing and workload rules remain approximations pen
 ## Resume and rerun
 
 The tests create temporary databases and leave project exercise files untouched. Instructor prepare requires a new path. Checkpoint refuses to replace an existing file. Reset is an explicit full-world operation, restores running/saved state and runtime atomically, and advances the world revision monotonically. Use it while the trainee is disconnected. Further training authoring, diagnostics, grading and broader release fixtures retain their later roadmap gates.
+
+
+## Phase 2 regression
+
+tests/test_phase2.py adds 16 checks. They cover parent inheritance and cycles, custom profile/persistence/SNAT virtual references, partition/folder isolation, collection edits, stored iRule source, SSL metadata dependencies, save/load/reopen, scoped statistics reset, normal CLI migration, atomic invalid edits, no host/network execution, standalone SNAT and cross-partition address cleanup.
+
+One obsolete rejection case for fully qualified names was replaced by positive qualified-name and invalid-path coverage. The total grew from 116 to 131. Namespace tests also verify that node counters and virtual-address cleanup remain isolated when partitions reuse identical names and addresses.
+
+Known built-in defaults and exact F5 errors remain evidence gaps. Successful tests establish simulator contracts and persistence invariants, rather than full release fidelity.

@@ -3,6 +3,7 @@ from copy import deepcopy
 
 from simulator.engine.state import ObjectKey, StateError
 from .availability import member_status
+from .objects import key_for
 
 COUNTERS = ("Bits In", "Bits Out", "Packets In", "Packets Out", "Current Connections",
             "Maximum Connections", "Total Connections", "Total Requests", "Current Sessions")
@@ -44,7 +45,7 @@ def _traffic(view, key, member, recorded):
     return deepcopy(recorded.get("Traffic", {name: "0" for name in COUNTERS}))
 
 
-def observations(view, key):
+def _observations(view, key):
     props = view.get(key)
     recorded = view.runtime().facts.get("ltm-observations", {}).get(view.appliance, {}).get(key.pack(), {})
     if key.kind == "ltm.node":
@@ -62,7 +63,7 @@ def observations(view, key):
             if pool_key.kind != "ltm.pool":
                 continue
             for member, values in member_counters.items():
-                if member.rsplit(":", 1)[0] == key.name:
+                if key_for("ltm.node", member.rsplit(":", 1)[0], pool_key.scope) == key:
                     found = True
                     for field in COUNTERS:
                         node_totals[field] += values.get(field, 0)
@@ -74,7 +75,7 @@ def observations(view, key):
         for name, config in props["members"].value.items():
             baseline = recorded.get("members", {}).get(name, {})
             healthy = _health(view, key, name, baseline)
-            node = ObjectKey(key.scope, "ltm.node", name.rsplit(":", 1)[0])
+            node = key_for("ltm.node", name.rsplit(":", 1)[0], key.scope)
             node_overrides = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(node.pack(), {})
             if node_overrides.get("") is False:
                 healthy = False
@@ -114,12 +115,49 @@ def observations(view, key):
         if "pool" not in props:
             return {"Status": {"Availability": "unknown", "State": "enabled"},
                     "Traffic": _traffic(view, key, "", {})}
-        pool = ObjectKey(key.scope, "ltm.pool", props["pool"].value)
+        pool = key_for("ltm.pool", props["pool"].value, key.scope)
         dependent = observations(view, pool)
         return {"Status": {k: v for k, v in dependent["Status"].items()
                            if k in ("Availability", "State")},
                 "Traffic": _traffic(view, key, "", {})}
     raise StateError("no operational evaluator for this kind")
+
+
+def observations(view, key):
+    result = _observations(view, key)
+    baseline = view.runtime().facts.get("ltm-stat-resets", {}).get(view.appliance, {}).get(key.pack())
+    if baseline:
+        def apply(data, previous):
+            for section in ("Status", "Traffic"):
+                for field, old in previous.get(section, {}).items():
+                    if field in data.get(section, {}) and field in COUNTERS:
+                        if field in ("Current Connections", "Current Sessions"):
+                            continue
+                        if field == "Maximum Connections":
+                            data[section][field] = str(previous.get("peak", 0))
+                        else:
+                            data[section][field] = str(max(0, int(data[section][field]) - int(old)))
+            for member, values in data.get("members", {}).items():
+                if member in previous.get("members", {}):
+                    apply(values, previous["members"][member])
+        apply(result, baseline)
+    return result
+
+
+def reset_statistics(edit, key):
+    data = _observations(edit, key)
+    def validate(values):
+        for section in ("Status", "Traffic"):
+            for field, value in values.get(section, {}).items():
+                if field in COUNTERS and not value.isdigit():
+                    raise StateError("reset requires raw integer counters")
+        values["peak"] = int(values.get("Traffic", {}).get("Current Connections", "0"))
+        for member in values.get("members", {}).values():
+            validate(member)
+    validate(data)
+    state = edit.runtime()
+    state.facts.setdefault("ltm-stat-resets", {}).setdefault(edit.appliance, {})[key.pack()] = data
+    edit.set_runtime(state, changed=[key])
 
 
 def advance(edit, *, seconds, requests=0, pool=None):
@@ -154,6 +192,14 @@ def advance(edit, *, seconds, requests=0, pool=None):
             values["Maximum Connections"] = max(values["Maximum Connections"], 1)
             values["Total Connections"] += 1
             values["Total Requests"] += 1
+            resets = state.facts.get("ltm-stat-resets", {}).get(edit.appliance, {})
+            if pool.pack() in resets:
+                resets[pool.pack()]["peak"] = max(1, resets[pool.pack()].get("peak", 0))
+                if member in resets[pool.pack()].get("members", {}):
+                    resets[pool.pack()]["members"][member]["peak"] = 1
+            node = key_for("ltm.node", member.rsplit(":", 1)[0], pool.scope)
+            if node.pack() in resets:
+                resets[node.pack()]["peak"] = 1
     state.clock += seconds
     pending = []
     for event in state.pending:
@@ -185,7 +231,7 @@ def probe(edit, pool, member, response):
     props = edit.get(pool)
     if member not in props["members"].value:
         raise StateError("pool member does not exist")
-    monitor = ObjectKey(pool.scope, "ltm.monitor.https", props["monitor"].value)
+    monitor = key_for("ltm.monitor.https", props["monitor"].value, pool.scope)
     config = edit.get(monitor)
     timeout = int(config["timeout"].value)
     state = edit.runtime()

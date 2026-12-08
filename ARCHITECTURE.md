@@ -102,3 +102,12 @@ The instructor module prepares a fresh seeded exercise, creates independent chec
 The minimal exercise contains one scheduled health event. Instructor clock advancement applies due events for the selected appliance and consumes obsolete targets safely. The full scenario scheduler remains in Phase 3.
 
 Local and SSH shell entry use the same registry and database. The --ssh-login guard rejects remote commands and non-TTY sessions. Native deployment uses the supplied OpenSSH Match User fragment. The managed cloud system SSH service is independent of the simulator. Remote interactive deployment needs a native host with root-managed OpenSSH; the selected cloud container could authenticate but could not allocate a complete SSH login session.
+
+
+## Phase 2 schema provider
+
+The objects provider declares per-family routes and codecs. One shared CRUD/list implementation handles typed fields, collection operations and inherited properties. It registers trusted projections and normal Operation descriptors. References are indexed through the shared engine and use a versioned LTM profile.
+
+Module context and object scope are separate. A shared resolver maps explicit partition/folder paths to structural keys. Namespace lifetimes are protected by references. Adding a profile family using existing value shapes requires descriptor and relation entries, without grammar or dispatcher edits.
+
+Generic structural Group nodes retain original source text. Stored iRules consume this raw block so formatting is preserved without a Tcl interpreter. Synthetic SSL metadata is instructor-owned and cannot load host files. Statistics baselines are separate per-object runtime facts, preserving source counters and health while rendering reset-relative values.

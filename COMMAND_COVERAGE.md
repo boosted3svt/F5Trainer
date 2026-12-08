@@ -1,6 +1,6 @@
 # TMSH command coverage
 
-Phase 1G has validated the bounded forms below. They are partial TMOS compatibility. Unknown forms and properties fail explicitly. The host launches the local CLI with --database PATH. Interactive input omits the host tmsh prefix.
+Phase 2 extends the validated initial forms below. The Phase 2 table supersedes limits for those new subsets. They are partial TMOS compatibility. Unknown forms and properties fail explicitly. The host launches the local CLI with --database PATH. Interactive input omits the host tmsh prefix.
 
 | Family | Implemented subset | Limits |
 | --- | --- | --- |
@@ -39,3 +39,30 @@ The illustrative reference stores formatted counters. New exercises use raw inte
 Support claims remain bounded by the form and properties in this matrix. Add evidence and regression checks when expanding a row.
 
 Current execution checkpoint is maintained in [STATE.md](STATE.md). Phase 1G local acceptance has passed. Native interactive SSH validation remains blocked.
+
+
+## Phase 2 expansion
+
+All rows remain partial TMOS compatibility. Supported properties are deliberately explicit.
+
+| Family | Forms and properties | Limits |
+| --- | --- | --- |
+| profile tcp/udp | create/modify/list/delete; defaults-from, idle-timeout, description | Built-in default values remain unknown unless sourced |
+| profile http | defaults-from, description | Header processing and further properties pending |
+| profile client-ssl | defaults-from, description, cert-key-chain add/delete/replace-all-with with cert/key references | Synthetic metadata only; no TLS operation |
+| persistence cookie | defaults-from, method insert/rewrite/passive/hash, cookie-name | Configuration only |
+| snatpool | members add/delete/replace-all-with IPv4 collection, description | No address binding |
+| snat | translation IPv4, origins network/empty-block pairs, description | Translation-object auto-lifecycle and forwarding not modeled |
+| data-group internal | type string and records add/delete/replace-all-with data blocks | Other data-group types and external files unsupported |
+| rule | create/modify/list/delete with preserved body block | Structural validation only; full Tcl grammar and execution unsupported |
+| SSL files | list sys file ssl-cert/ssl-key NAME for instructor-supplied metadata | Output explicitly identifies simulator metadata. Real certificate/key imports unsupported |
+| virtual references | Custom profiles, persist add, rules collection, source-address-translation type snat pool NAME | Create-time associations; wider modify options remain unsupported |
+| namespace | create/list/delete auth partition and sys folder; cd absolute scope; qualified object names | Relative folder paths, RBAC and full navigation fidelity pending |
+| display | New descriptor-backed families accept one-line/all-properties/non-default-properties | all-properties resolves known custom inheritance. non-default conservatively shows stored fields. Unknown built-in defaults are never invented. |
+| reset-stats | node/pool/virtual counters reset independently through baselines | Requires raw integer counters. Shared current gauges remain current. Exact appliance reset nuances require validation. |
+
+Custom-parent cycles and deletion of referenced objects are rejected atomically. Explicit fields and inherited provenance are separate. Partition/folder references enforce namespace lifetime. Profile/SNAT/persistence/iRule/SSL dependencies survive save/load and checkpoint reopen. Core and earlier LTM profiles upgrade to ltm-fidelity-v4.
+
+Phase 2 implementation forms use F5-maintained module semantics and known TMSH structural conventions. Exact TMOS 17.x grammar for every combination and negative-message wording remains unverified. Errors retain simulator labels. These sources establish field/reference behavior without establishing a complete appliance-output fixture.
+
+Evidence includes F5Networks/f5-ansible at e3fa4ed40ba0f5b902913ae36b51440e36965cc6, modules bigip_profile_tcp, bigip_profile_udp, bigip_profile_http, bigip_profile_client_ssl, bigip_profile_persistence_cookie, bigip_snat_pool, bigip_snat_translation, bigip_data_group, bigip_irule and bigip_partition. [Pinned F5 source directory](https://github.com/F5Networks/f5-ansible/tree/e3fa4ed40ba0f5b902913ae36b51440e36965cc6/ansible_collections/f5networks/f5_modules/plugins/modules)

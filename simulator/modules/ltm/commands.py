@@ -6,14 +6,12 @@ from simulator.cli.parser import Atom, CommandError, Group
 from simulator.cli.registry import Arguments, Operation, Result, fields, keyword, word
 from simulator.engine.dependencies import DependencySchema, Influence, Relation
 from simulator.engine.repository import Repository
+from . import objects
 from simulator.engine.state import ObjectKey, Property, StateError
 
 
 def name(node):
-    value = word(node)
-    if not value or any(c.isspace() or c in '/{}"\\' for c in value):
-        raise CommandError("this slice supports unqualified object names")
-    return value
+    return objects.identity(node)
 
 
 def address(node):
@@ -60,18 +58,18 @@ def destination(node):
 def node_targets(source, properties):
     for member in properties.get("members", Property({})).value:
         host, _ = endpoint(member)
-        yield ObjectKey(source.scope, "ltm.node", host)
+        yield objects.key_for("ltm.node", host, source.scope)
 
 
 def pool_targets(source, properties):
     if "pool" in properties:
-        yield ObjectKey(source.scope, "ltm.pool", properties["pool"].value)
+        yield objects.key_for("ltm.pool", properties["pool"].value, source.scope)
 
 
 def monitor_targets(source, properties):
     value = properties.get("monitor", Property("http")).value
-    if value != "http":
-        yield ObjectKey(source.scope, "ltm.monitor.https", value)
+    if value not in ("http", "/Common/http"):
+        yield objects.key_for("ltm.monitor.https", value, source.scope)
 
 
 def virtual_address_targets(source, properties):
@@ -79,11 +77,52 @@ def virtual_address_targets(source, properties):
         yield ObjectKey(source.scope, "ltm.virtual-address", properties["virtual-address"].value)
 
 
-SCHEMA = DependencySchema("ltm-create-v3", (
+def snat_targets(source, props):
+    translation = props.get("source-address-translation", Property({})).value
+    if translation.get("type") == "snat":
+        yield objects.key_for("ltm.snatpool", translation["pool"], source.scope)
+
+
+def persistence_targets(source, props):
+    for value in props.get("persist", Property([])).value:
+        if value not in ("cookie", "/Common/cookie"):
+            yield objects.key_for("ltm.persistence.cookie", value, source.scope)
+
+
+def rule_targets(source, props):
+    for value in props.get("rules", Property([])).value:
+        yield objects.key_for("ltm.rule", value, source.scope)
+
+
+def partition_targets(source, props):
+    if source.scope[0] != "Common":
+        yield ObjectKey(("Common",), "auth.partition", source.scope[0])
+
+
+def folder_targets(source, props):
+    if len(source.scope) > 1:
+        yield ObjectKey(source.scope[:-1], "sys.folder", source.scope[-1])
+
+
+SCHEMA = DependencySchema("ltm-fidelity-v4", (
     Relation("ltm.pool", "member-node", "ltm.node", node_targets, Influence.TARGET_TO_SOURCE),
     Relation("ltm.pool", "monitor", "ltm.monitor.https", monitor_targets, Influence.TARGET_TO_SOURCE),
     Relation("ltm.virtual", "destination-address", "ltm.virtual-address", virtual_address_targets),
     Relation("ltm.virtual", "default-pool", "ltm.pool", pool_targets, Influence.TARGET_TO_SOURCE),
+    *(Relation("ltm.virtual", "profile-" + spec.kind, spec.kind,
+               lambda source, props, kind=spec.kind: (
+                   key for key in objects.profile_targets(source, props) if key.kind == kind),
+               Influence.TARGET_TO_SOURCE) for spec in objects.SPECS if spec.kind.startswith("ltm.profile.")),
+    Relation("ltm.virtual", "snat", "ltm.snatpool", snat_targets),
+    Relation("ltm.virtual", "persistence", "ltm.persistence.cookie", persistence_targets),
+    Relation("ltm.virtual", "rules", "ltm.rule", rule_targets),
+    *(Relation(kind, "partition", "auth.partition", partition_targets)
+      for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule",
+                   "sys.folder", "sys.file.ssl-cert", "sys.file.ssl-key", *(spec.kind for spec in objects.SPECS if spec.route[0] == "ltm"))),
+    *(Relation(kind, "folder", "sys.folder", folder_targets)
+      for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule",
+                   "sys.folder", "sys.file.ssl-cert", "sys.file.ssl-key", *(spec.kind for spec in objects.SPECS if spec.route[0] == "ltm"))),
+    *objects.RELATIONS,
 ))
 
 
@@ -105,13 +144,15 @@ SPECS = (
         "destination": (destination,),
         "profiles": (choice("add"), atom_group),
         "pool": (name,),
-        "source-address-translation": (fields(Arguments(options={"type": (choice("automap"),)})),),
+        "source-address-translation": (fields(Arguments(options={"type": (choice("automap", "snat"),), "pool": (objects.identity,)})),),
+        "persist": (choice("add"), atom_group),
+        "rules": (objects.collection,),
     }), ("destination", "profiles", "pool", "source-address-translation")),
 )
 
 
 def open_repository(path, *, seed=0):
-    return Repository(path, seed=seed, dependencies=SCHEMA, upgrade_from=("ltm-create-v1", "ltm-create-v2"))
+    return Repository(path, seed=seed, dependencies=SCHEMA, upgrade_from=("ltm-create-v1", "ltm-create-v2", "ltm-create-v3", "ltm-fidelity-v1", "ltm-fidelity-v2", "ltm-fidelity-v3"))
 
 
 def positive_integer(node):
@@ -164,7 +205,7 @@ def resolve_members(edit, entries, scope):
     members = {}
     for entry in entries:
         host, port = endpoint(entry)
-        node_key = ObjectKey(scope, "ltm.node", host)
+        node_key = objects.key_for("ltm.node", host, scope)
         try:
             ip = str(IPv4Address(host))
         except ValueError:
@@ -189,33 +230,50 @@ def invalidate_health(edit, pool):
 
 
 def register(registry, repository, *, appliance="appliance", scope=("Common",)):
+    objects.register(registry, repository, appliance)
     def create(spec):
         def run(_context, args):
+            target = objects.key_for("ltm." + spec.kind, args.positional[0], _context.scope)
+            scope = target.scope
             missing = set(spec.required) - args.options.keys()
             if missing:
                 raise CommandError("this slice requires " + ", ".join(sorted(missing)))
             props = {key: Property(values[0]) for key, values in args.options.items()}
             if spec.kind == "virtual":
                 profiles = args.options["profiles"][1]
-                if profiles not in (["tcp", "http"], ["tcp", "http", "clientssl"]):
-                    raise CommandError("supported profile sets: tcp http [clientssl]")
                 props["profiles"] = Property(profiles)
                 translation = args.options["source-address-translation"][0]
-                if translation.options != {"type": ("automap",)}:
-                    raise CommandError("this slice requires source-address-translation type automap")
-                props["source-address-translation"] = Property({"type": "automap"})
+                translation_type = translation.options.get("type", (None,))[0]
+                if translation_type == "automap" and set(translation.options) == {"type"}:
+                    props["source-address-translation"] = Property({"type": "automap"})
+                elif translation_type == "snat" and set(translation.options) == {"type", "pool"}:
+                    props["source-address-translation"] = Property({"type": "snat", "pool": translation.options["pool"][0]})
+                else:
+                    raise CommandError("translation requires automap or snat with pool")
+                if "persist" in args.options:
+                    props["persist"] = Property(args.options["persist"][1])
             try:
                 with repository.edit(appliance) as edit:
                     if spec.kind == "pool":
                         members = resolve_members(edit, args.options["members"][1], scope)
                         props["members"] = Property(members)
                     if spec.kind == "virtual":
+                        kinds = {}
+                        for profile in props["profiles"].value:
+                            if profile in objects.BUILTIN_PROFILES:
+                                continue
+                            candidates = [key for key in edit.keys() if key.kind.startswith("ltm.profile.")
+                                          and key == objects.key_for(key.kind, profile, scope)]
+                            if len(candidates) != 1:
+                                raise StateError(f"missing or ambiguous profile {profile}")
+                            kinds[profile] = candidates[0].kind
+                        props["profile-kinds"] = Property(kinds)
                         ip = props["destination"].value.rsplit(":", 1)[0]
                         address_key = ObjectKey(scope, "ltm.virtual-address", ip)
                         if address_key not in set(edit.keys()):
                             edit.create(address_key, {"address": Property(ip), "auto-delete": Property("true")})
                         props["virtual-address"] = Property(ip)
-                    edit.create(ObjectKey(scope, "ltm." + spec.kind, args.positional[0]), props)
+                    edit.create(target, props)
             except (StateError, KeyError) as error:
                 raise CommandError(str(error)) from error
             return Result()
@@ -225,12 +283,13 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
         registry.register(Operation("create", ("ltm", spec.kind), spec.arguments, create(spec)))
 
     def create_monitor(_context, args):
+        key = objects.key_for("ltm.monitor.https", args.positional[0], _context.scope)
         if args.options.keys() != MONITOR_ARGS.options.keys():
             raise CommandError("this slice requires defaults-from, interval, timeout, send and recv")
         try:
             with repository.edit(appliance) as edit:
                 props = {name: Property(values[0]) for name, values in args.options.items()}
-                edit.create(ObjectKey(scope, "ltm.monitor.https", args.positional[0]), props)
+                edit.create(key, props)
         except StateError as error:
             raise CommandError(str(error)) from error
         return Result()
@@ -240,7 +299,8 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
             raise CommandError("this slice requires monitor or members")
         try:
             with repository.edit(appliance) as edit:
-                key = ObjectKey(scope, "ltm.pool", args.positional[0])
+                key = objects.key_for("ltm.pool", args.positional[0], _context.scope)
+                scope = key.scope
                 props = edit.get(key)
                 if "monitor" in args.options:
                     props["monitor"] = Property(args.options["monitor"][0])
@@ -291,19 +351,19 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
         def run(_context, args):
             try:
                 with repository.edit(appliance) as edit:
-                    key = ObjectKey(scope, "ltm." + kind, args.positional[0])
+                    key = objects.key_for("ltm." + kind, args.positional[0], _context.scope)
                     props = edit.get(key)
                     edit.delete(key)
                     if kind == "virtual" and "virtual-address" in props:
                         ip = props["virtual-address"].value
                         others = [record for record, values in edit.records().items()
-                                  if record.kind == "ltm.virtual" and
+                                  if record.kind == "ltm.virtual" and record.scope == key.scope and
                                   values.get("virtual-address", Property(None)).value == ip]
-                        address_key = ObjectKey(scope, "ltm.virtual-address", ip)
+                        address_key = ObjectKey(key.scope, "ltm.virtual-address", ip)
                         if not others and edit.get(address_key).get("auto-delete", Property("true")).value == "true":
                             edit.delete(address_key)
                     state = edit.runtime()
-                    for bucket in ("ltm-observations", "ltm-health", "ltm-counters", "ltm-probe-failures"):
+                    for bucket in ("ltm-observations", "ltm-health", "ltm-counters", "ltm-probe-failures", "ltm-stat-resets"):
                         state.facts.get(bucket, {}).get(appliance, {}).pop(key.pack(), None)
                     edit.set_runtime(state)
             except StateError as error:
@@ -321,7 +381,7 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                 raise CommandError("at least one property required")
             try:
                 with repository.edit(appliance) as edit:
-                    key = ObjectKey(scope, "ltm." + kind, args.positional[0])
+                    key = objects.key_for("ltm." + kind, args.positional[0], _context.scope)
                     props = edit.get(key)
                     props.update({field: Property(value[0]) for field, value in args.options.items()})
                     edit.replace(key, props)
@@ -340,6 +400,20 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
     ):
         registry.register(Operation("modify", ("ltm", *kind.split(".")), schema,
                                     modify_fields(kind, schema)))
+
+    def reset_stats(kind):
+        def run(context, args):
+            from .runtime import reset_statistics
+            try:
+                with repository.edit(appliance) as edit:
+                    reset_statistics(edit, objects.key_for("ltm." + kind, args.positional[0], context.scope))
+            except (StateError, ValueError) as error:
+                raise CommandError(str(error)) from error
+            return Result()
+        return run
+
+    for kind in ("node", "pool", "virtual"):
+        registry.register(Operation("reset-stats", ("ltm", kind), Arguments((name,)), reset_stats(kind)))
 
     def save(_context, _args):
         repository.save(appliance)

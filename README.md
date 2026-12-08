@@ -75,3 +75,25 @@ Replay returns nonzero if any command fails. Detailed acceptance outcomes and li
 Register an Operation with a verb, resource route, Arguments schema and handler returning Result. Add typed Relation descriptors for object references and influence. Configuration, operational and diagnostic projections use registered formatter profiles. Both interactive and replay entry points share the same pipeline. Engine writes, dependency updates and runtime changes commit atomically.
 
 The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Full release fidelity, wider LTM features, networking, HA, GTM and full scenario authoring retain later roadmap sections.
+
+
+## Phase 2 configuration examples
+
+```text
+create ltm profile tcp web_tcp defaults-from tcp idle-timeout 60
+create ltm profile tcp child_tcp defaults-from web_tcp description training
+list ltm profile tcp child_tcp all-properties
+create ltm persistence cookie web_cookie defaults-from cookie method insert
+create ltm snatpool outbound members add { 192.0.2.20 192.0.2.21 }
+create ltm data-group internal names type string records add { one { data first } }
+create ltm rule audit { when HTTP_REQUEST { log local0. "training" } }
+create auth partition Tenant
+create sys folder /Tenant/app
+cd /Tenant/app
+create ltm node web address 192.0.2.30
+list ltm node /Tenant/app/web
+```
+
+Custom profiles, persistence and SNAT pools may be attached during virtual creation. iRules are stored and associated as text and never execute. Synthetic SSL metadata is installed only by instructor code using store_metadata from simulator.modules.ltm.objects, then referenced by a client-SSL cert-key-chain. It accepts sanitized subject/issuer/expiry/algorithm/bit-length metadata and has no file-import path.
+
+reset-stats ltm pool NAME resets that pool's counters without resetting node totals. Full reset nuances and exact output defaults remain validation-limited. Phase 2's descriptor-backed list forms accept one-line/all-properties/non-default-properties. See the coverage matrix for property-specific limits.

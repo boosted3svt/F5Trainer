@@ -86,8 +86,7 @@ def test_edit_and_observation_are_read_from_persistence(exercise):
 
 
 @pytest.mark.parametrize("command", ["show ltm node missing", "show ltm node web_node_01 members",
-                                     "list ltm pool web_app_pool members",
-                                     "list ltm node /Common/web_node_01"])
+                                     "list ltm pool web_app_pool members"])
 def test_unsupported_inputs_fail_without_mutation(exercise, command):
     repo, registry = exercise
     with repo.read("appliance") as view:

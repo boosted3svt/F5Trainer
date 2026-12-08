@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 1G local acceptance passed. Native interactive SSH deployment verification remains blocked.** All 116 automated checks pass. Local PTY, package build/install, reset/replay and saved restoration passed. Isolated SSH authentication and access restrictions passed. Interactive SSH could not run because the cloud daemon lacks PTY/login-record privileges and sudo is unavailable. Resume the outstanding SSH gate from STATE.md. Phase 2 remains unauthorized.
+**Current position · Phase 2 bounded LTM expansion complete. Next eligible section is Phase 3, training engine (Sol / Medium), pending the owner's handoff.** All 131 tests pass. Profiles/inheritance, cookie persistence, SNAT configuration, stored iRules/data groups, synthetic SSL metadata, partition/folder scope, display modes and scoped statistics reset are implemented for the coverage matrix's explicit subsets. Broader TMOS property/default/error fidelity remains validation-limited. Phase 1G is accepted with live SSH verification deferred to deployment.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |

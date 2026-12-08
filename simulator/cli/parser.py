@@ -28,6 +28,7 @@ class Atom:
 class Group:
     items: tuple["Node", ...]
     span: Span
+    raw: str = ""
 
 
 Node = Atom | Group
@@ -49,13 +50,13 @@ MAX_CHARS = 16384
 MAX_DEPTH = 64
 
 
-def _node(tree: Tree, depth: int) -> Node:
+def _node(tree: Tree, depth: int, source: str) -> Node:
     meta = tree.meta
     span = Span(meta.start_pos, meta.end_pos, meta.line, meta.column)
     if tree.data == "group":
         if depth >= MAX_DEPTH:
             raise CommandError("block nesting limit exceeded", span)
-        return Group(tuple(_node(child, depth + 1) for child in tree.children), span)
+        return Group(tuple(_node(child, depth + 1, source) for child in tree.children), span, source[span.start:span.end])
     raw = str(tree.children[0])
     # Keep escapes verbatim until a release-specific codec interprets them.
     value = raw[1:-1] if raw.startswith(("'", '"')) else raw
@@ -82,4 +83,4 @@ def parse(source: str) -> tuple[Node, ...]:
         if source[pos] in "\"'":
             raise Incomplete("unclosed quoted value", span) from None
         raise CommandError("unexpected character", span) from None
-    return tuple(_node(child, 0) for child in tree.children)
+    return tuple(_node(child, 0, source) for child in tree.children)
