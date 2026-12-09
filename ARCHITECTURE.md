@@ -101,7 +101,7 @@ The instructor module prepares a fresh seeded exercise, creates independent chec
 
 The minimal exercise contains one scheduled health event. Instructor clock advancement applies due events for the selected appliance and consumes obsolete targets safely. Phase 3 now provides event-ordered advancement and instructor scheduling for the supported health-event type.
 
-Local and SSH shell entry use the same registry and database. The --ssh-login guard rejects remote commands and non-TTY sessions. Native deployment uses the supplied OpenSSH Match User fragment. The managed cloud system SSH service is independent of the simulator. Remote interactive deployment needs a native host with root-managed OpenSSH; the selected cloud container could authenticate but could not allocate a complete SSH login session.
+Local and SSH shell entry use the same registry and database. The --ssh-login guard rejects remote commands and non-TTY sessions. Native deployment uses the supplied OpenSSH Match User fragment. The managed cloud system SSH service is independent of the simulator. The isolated cloud test authenticated but could not allocate a complete SSH login session. The Docker deployment will run OpenSSH inside the application container, with a separate HTTP port for the instructor GUI and a persistent volume for exercise state.
 
 
 ## Phase 2 schema provider

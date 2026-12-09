@@ -2,11 +2,11 @@
 
 ## Current position
 
-**Phase 5A is complete for the bounded output profile, Linux wheel, storage recovery and deployment documentation. The next eligible milestone is Phase 5B, regression, with Sol / High. Wait for the owner’s handoff.** A root-managed Linux SSH login and point-build TMOS output capture remain pending verification.
+**Phase 5A is complete for the bounded output profile, Linux wheel, storage recovery and deployment documentation. The next eligible milestone is Phase 5B, regression, with Sol / High. Wait for the owner’s handoff.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
 
 Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
-The instructor web GUI is a requested final-handoff deliverable with buttons, tabs and forms. It is separate from optional AI and must preserve the no-REST constraint. Current CLI flags remain an automation interface. The GUI is not implemented in 4A.
+The instructor web GUI is a requested final-handoff deliverable with buttons, tabs and forms. It is separate from optional AI and must preserve the no-REST constraint. Current CLI flags remain an automation interface. The Phase 6A handoff will ship a pullable Docker image exposing trainee SSH and instructor HTTP on separately mapped ports, with a persistent volume for the exercise database.
 
 ## Workspace and recovery
 
@@ -55,7 +55,7 @@ Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.jso
 
 Phase 5A verified the installed Linux wheel on Python 3.10.12, including recovery of an HA checkpoint into a fresh database and save/load after recovery. All 265 tests passed on Python 3.10.12 and 3.12.14. The registered command audit still covers 115 routes and 375 positions. The `ltm-tmos17-illustrative` profile uses the owner’s node, pool, member and HTTPS examples for display layout.
 
-The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. Use the root-managed host checklist when that host is available. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
+The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. The native checklist is an alternate deployment path. Run the final auto-launch and reconnect checks against the image’s bundled OpenSSH service. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
 
 1. Use the Phase 5A evidence in TESTING.md for the regression handoff.
 2. At the next handoff use Sol / High for Phase 5B. GTM/DNS simulation is outside project scope.

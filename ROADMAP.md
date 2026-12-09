@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 5A complete for the bounded TMOS output profile, wheel, recovery workflow and deployment guides. Next eligible section is Phase 5B, regression, Sol / High, pending owner handoff.** Exact appliance output and root-managed host SSH login remain verification items. The final instructor GUI retains its scheduled milestone.
+**Current position · Phase 5A complete for the bounded TMOS output profile, wheel, recovery workflow and deployment guides. Next eligible section is Phase 5B, regression, Sol / High, pending owner handoff.** Exact appliance output remains a verification item. End-to-end SSH deployment verification targets the Docker image in Phase 6A.
 
 The owner removed GTM/DNS simulation from project scope. It accounted for all of the former Phase 4C.
 
@@ -20,7 +20,7 @@ The owner removed GTM/DNS simulation from project scope. It accounted for all of
 | 5A · Output fidelity and deployment | Sol / Medium for templates | Expand verified release profiles, help, coverage and operator docs. Validate native CPU-only Linux packaging, persistent storage recovery and restricted SSH deployment documentation. |
 | 5B · Regression | Sol / High | Run cross-module regression, isolation, safety and release-specific golden suites. Tests also accompany each earlier section. |
 | 5C · Architectural review | Astra / Extra High | Audit extension contracts, evidence gaps, reproducibility, deployment limits and coverage claims. |
-| 6A · Instructor web GUI | Model/reasoning selection at handoff | Requested primary instructor interface with tabs/buttons/forms for scenario controls, authoring and review; no REST API. |
+| 6A · Instructor web GUI | Model/reasoning selection at handoff | Primary instructor interface with tabs, buttons and forms for scenario controls, authoring and review. Deliver a pullable Docker image with separate SSH and instructor HTTP port mappings and persistent storage. Verify SSH login directly into the simulator, web access and state after container replacement. No REST API. |
 | 6B · Optional AI instructor | Separate approval and model selection | Consider local Ollama for hints and feedback; independent from the required GUI. |
 
 The owner approved including small parts of later phases in the MVP. Include a minimal scenario baseline/reset harness and explicit save/restart coverage in Phase 1. Reserve full instructor workflows, detailed statistics and wider save/load fidelity for Phases 2–3.

@@ -1,6 +1,6 @@
 # Native Linux SSH deployment
 
-This recipe targets a Linux host with a root-managed OpenSSH service. The supplied fragment launches the simulator immediately after public-key authentication for the dedicated f5trainee account.
+This recipe is the native Linux deployment option and uses the host’s OpenSSH service. The planned Docker deployment bundles OpenSSH and the instructor HTTP service. [Roadmap](../ROADMAP.md) The supplied fragment launches the simulator immediately after public-key authentication for the dedicated f5trainee account.
 
 ## Host preparation
 
