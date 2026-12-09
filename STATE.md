@@ -2,7 +2,7 @@
 
 ## Current position
 
-**Phase 5B cross-module regression is complete. The next eligible milestone is Phase 5C, architectural review, with Astra / Extra High. Wait for the owner’s handoff.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
+**Phase 5C architectural review is complete. The next eligible milestone is Phase 6A, instructor GUI and Docker deployment. Wait for the owner’s handoff.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
 
 Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
@@ -58,7 +58,7 @@ Phase 5A verified the installed Linux wheel on Python 3.10.12, including recover
 The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. The native checklist is an alternate deployment path. Run the final auto-launch and reconnect checks against the image’s bundled OpenSSH service. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
 
 1. Review the Phase 5B evidence in TESTING.md. All 269 tests passed on Python 3.10.12 and 3.12.14.
-2. At the next handoff use Astra / Extra High for Phase 5C. GTM/DNS simulation is outside project scope.
+2. Read PHASE5C.md before the Phase 6A handoff. Astra / High is recommended for integration. GTM/DNS simulation is outside project scope.
 3. Preserve Python 3.10, legacy scenarios, atomic peer isolation and the final instructor GUI requirement.
 
 ## Latest owner validation correction
