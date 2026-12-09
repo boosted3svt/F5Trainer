@@ -2,9 +2,9 @@
 
 ## Current position
 
-Phase 4A is complete for the bounded topology/reachability and configuration archive scope in [PHASE4A.md](PHASE4A.md). It began with 187 tests; all 243 now pass on Python 3.10.12 and 3.12.14. A built wheel installed outside the checkout passed route repair, configuration backup/restore and grading on Python 3.10.12.
+**Phase 4B is complete for the two-peer manual HA workflow. The next eligible milestone is Phase 4C, GTM/DNS, with Sol / High. Wait for the owner’s model and section handoff.** Phases 1 through 4A retain their earlier bounded coverage. Live SSH deployment verification remains deferred.
 
-Phases 1, 2 and 3 remain complete for their documented subsets. Next eligible section is **Phase 4B — HA/config-sync, Astra / High**, pending owner handoff. Do not begin it automatically. Broader networking/system/RBAC coverage remains deferred; this checkpoint does not claim full Phase 4 appliance coverage.
+Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
 The instructor web GUI is a requested final-handoff deliverable with buttons, tabs and forms. It is separate from optional AI and must preserve the no-REST constraint. Current CLI flags remain an automation interface. The GUI is not implemented in 4A.
 
@@ -55,14 +55,13 @@ Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.jso
 
 SSH login must automatically launch the simulator for the designated Linux username via ForceCommand. Owner deferred actual SSH deployment verification. The earlier isolated daemon authenticated and rejected forbidden commands/subsystems/forwarding but could not complete PTY login in the unprivileged container. Host SSH was preserved and temporary keys/test daemon removed. Follow deployment/SSH.md for native verification.
 
-1. Let the owner validate the Phase 4A walkthrough if desired.
-2. Wait for the Phase 4B handoff/model setting (Astra / High).
-3. Preserve Python 3.10, JSON v1/v2, atomic state, module composition and no-host-execution boundaries.
-4. Keep the GUI requirement and broader object backlog visible; do not silently mark them implemented.
+1. Use the Phase 4B walkthrough to validate sync, conflict handling and ownership.
+2. At the next handoff use Sol / High for Phase 4C.
+3. Preserve Python 3.10, legacy scenarios, atomic peer isolation and the final instructor GUI requirement.
 
 ## Latest owner validation correction
 
-Nested member creation now accepts the owner's exact IP:port { address IP } command. Add/replace support nested address/session/state blocks and mixed endpoint forms. Missing load-balancing mode defaults to sourced round-robin with default provenance; missing monitor remains unspecified. Action-specific completion suggests braces/member properties and preserves session/state-only modify suggestions. Invalid/conflicting additions roll back implicit nodes and the pool. Existing v1 configuration archives remain restore-compatible after the profile upgrade to v2. HA/model handoff remains pending.
+Nested member creation now accepts the owner's exact IP:port { address IP } command. Add/replace support nested address/session/state blocks and mixed endpoint forms. Missing load-balancing mode defaults to sourced round-robin with default provenance; missing monitor remains unspecified. Action-specific completion suggests braces/member properties and preserves session/state-only modify suggestions. Invalid/conflicting additions roll back implicit nodes and the pool. Existing v1 configuration archives remain restore-compatible after the profile upgrade to v2. This preceded the Phase 4B handoff.
 
 ## Whole-surface completion correction
 
@@ -70,4 +69,4 @@ The owner re-stressed completion at every route/word/nest/module and approved la
 
 A real Python 3.10.12 PTY displayed all three pools at the reported reference position, completed a unique partial reference and executed the change. A built wheel outside the checkout verified live pool reference completion and its packaged offline catalog. New test descriptors get typed nested/reference completion without parser/dispatcher edits.
 
-The reference inventory includes all 139 resource paths extracted from 22 pinned F5-maintained SDK modules. It is not verified as ALL TMOS 17.x commands/properties: CloudDocs redirect/503 and TechDocs 404 prevented the official full-reference comparison. LTM_COMMAND_INVENTORY.md records scope and gaps. Unsupported entries show explicit labels and never execute; unknown property grammars are not invented. Regenerate COMPLETION_COVERAGE.json via python -m simulator.cli.completion_audit after descriptor changes. Phase 4B remains unstarted pending handoff.
+The reference inventory includes all 139 resource paths extracted from 22 pinned F5-maintained SDK modules. It is not verified as ALL TMOS 17.x commands/properties: CloudDocs redirect/503 and TechDocs 404 prevented the official full-reference comparison. LTM_COMMAND_INVENTORY.md records scope and gaps. Unsupported entries show explicit labels and never execute; unknown property grammars are not invented. Regenerate COMPLETION_COVERAGE.json via python -m simulator.cli.completion_audit after descriptor changes. This was the last checkpoint before Phase 4B.

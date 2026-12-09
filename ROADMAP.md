@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 4A complete for the bounded topology/reachability and configuration archive scope in PHASE4A.md. Next eligible section: Phase 4B, HA/config-sync (Astra / High), pending owner handoff.** All 243 tests pass on Python 3.10.12 and 3.12.14, with installed-wheel route repair/backup/restore/grading acceptance. Full network/system/RBAC coverage remains deferred. Instructor web GUI is requested for final handoff. SSH deployment verification remains deferred.
+**Current position · Phase 4B complete. Next eligible section is Phase 4C, GTM/DNS, Sol / High, pending owner handoff.** The [Phase 4B walkthrough](PHASE4B.md) demonstrates divergence, sync and manual failover across persistent peers. Wider networking/system/RBAC coverage, SSH host verification and the final instructor GUI retain their prior roadmap positions.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |
@@ -49,3 +49,5 @@ Phase 4A exit: module composition, schema-driven network configuration, opt-in s
 Owner validation follow-up after 4A adds nested pool-member creation, optional pool mode/monitor, schema-driven collection completion and prior archive compatibility. This is an LTM correction; Phase 4B remains unstarted pending handoff.
 
 Whole-surface completion follow-up audits all registered routes/options/nested values across modules and adds typed live references plus a labeled offline reference catalog. Current generated coverage is 104 command routes / 366 schema positions; 139 F5-maintained resource paths are reference-only where unsupported. Complete TMOS 17.x grammar remains unverified because official reference retrieval is unavailable. This correction does not begin Phase 4B.
+
+Phase 4B exit covers two independently stored peers, manual directional sync with dependency validation, conflict protection, trust/link exercises, one movable traffic group, restart/checkpoint isolation and peer-aware shell completion. See [Phase 4B](PHASE4B.md).

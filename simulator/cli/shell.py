@@ -82,12 +82,14 @@ def diagnostic(error: CommandError, registry: Registry) -> str:
     return registry.renderer.render(view).text
 
 
-def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO) -> int:
+def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO, *, peers=None) -> int:
     context = Context()
     pending = ""
     failed = False
     incomplete = None
     for line in lines:
+        if peers:
+            registry = peers.registry
         pending += line.rstrip("\r\n")
         nodes = None
         try:
@@ -119,7 +121,7 @@ def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO) -
     return int(failed)
 
 
-def interactive(registry: Registry) -> int:
+def interactive(registry: Registry, *, peers=None) -> int:
     context = Context()
     keys = KeyBindings()
 
@@ -158,7 +160,11 @@ def interactive(registry: Registry) -> int:
         nodes = None
         source = ""
         try:
-            source = session.prompt(f"trainee@(bigip-sim)({location(context.module)})(tmos)# ")
+            hostname = "bigip-sim"
+            if peers:
+                registry = completer.registry = peers.registry
+                hostname = peers.hostname
+            source = session.prompt(f"trainee@({hostname})({location(context.module)})(tmos)# ")
             nodes = parse(source)
             result = registry.execute(nodes, context)
             rendered = output(result, registry)
@@ -180,27 +186,26 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="F5Trainer local simulation")
     parser.add_argument("--database", type=Path, help="host-selected persistent exercise database")
     parser.add_argument("--ssh-login", action="store_true", help="require interactive SSH shell login")
+    parser.add_argument("--peer", help="starting device in a paired exercise")
     args = parser.parse_args()
+    if args.peer and not args.database:
+        parser.error("--peer requires --database")
     if args.ssh_login and (os.environ.get("SSH_ORIGINAL_COMMAND") or
                            not sys.stdin.isatty() or not sys.stdout.isatty()):
         print("Simulator SSH access requires an interactive shell login.", file=sys.stderr)
         return 1
     registry = build_registry()
+    peers = None
     if args.database:
-        from simulator.modules.ltm.commands import open_repository, register as register_commands
+        from simulator.appliance import open_repository
         from simulator.engine.state import StateError
-        from simulator.modules.ltm.views import register
+        from .peers import TraineeSession
         try:
-            repository = open_repository(args.database)
-            register(registry, repository)
-            register_commands(registry, repository)
-            from simulator.training.tracking import install
-            install(registry, repository)
-            from simulator.diagnostics.commands import register as register_diagnostics
-            register_diagnostics(registry, repository)
+            peers = TraineeSession(open_repository(args.database), args.peer)
+            registry = peers.registry
         except StateError as error:
             print(f"Simulator error: {error}", file=sys.stderr)
             return 1
     if sys.stdin.isatty() and sys.stdout.isatty():
-        return interactive(registry)
-    return replay(sys.stdin, registry, sys.stdout, sys.stderr)
+        return interactive(registry, peers=peers)
+    return replay(sys.stdin, registry, sys.stdout, sys.stderr, peers=peers)

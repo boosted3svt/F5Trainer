@@ -74,7 +74,7 @@ Replay returns nonzero if any command fails. Detailed acceptance outcomes and li
 
 Register an Operation with a verb, resource route, Arguments schema and handler returning Result. Add typed Relation descriptors for object references and influence. Configuration, operational and diagnostic projections use registered formatter profiles. Both interactive and replay entry points share the same pipeline. Engine writes, dependency updates and runtime changes commit atomically.
 
-The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Full release fidelity, wider LTM/network/system features, HA and GTM retain later roadmap sections. Versioned scenario authoring and grading are now available in the training engine.
+The initial slice supports IPv4, unqualified names and selected properties. It includes node/pool/member/HTTPS-monitor/standard-virtual configuration and shared virtual addresses. It uses simulator diagnostics for unverified errors. Later milestones extend this initial slice. Current coverage includes a bounded HA pair. Versioned scenario authoring and grading are now available in the training engine.
 
 
 ## Phase 2 configuration examples
@@ -202,3 +202,7 @@ Tab completion continues through collection openers and member properties. Omitt
 Tab uses live inventory for reference values as well as object names. For example, `modify ltm virtual training_vip pool ` followed by Tab lists every configured pool; a partial name filters the choices. The same mechanism covers monitor/profile/persistence/SNAT/rule and nested certificate/key references, with qualified names for other scopes. Collections and nested properties use schema metadata. Free-input positions show hints that do not insert fabricated addresses, numbers or text.
 
 At the owner's request, unimplemented LTM reference resources also appear with an explicit **reference only — not implemented** label. They remain unsupported commands. The offline [LTM inventory](LTM_COMMAND_INVENTORY.md) contains 139 paths from F5-maintained sources; it does not claim complete TMOS 17.x verb/property coverage. The [completion audit](COMPLETION_COVERAGE.json) records every registered command/schema position. New descriptors must supply completion metadata and pass the whole-surface regressions.
+
+## Try the two-device HA exercise
+
+Prepare a fresh database with `python -m simulator.training --database ha.sqlite prepare --scenario scenarios/ha-web.json`, then run `python -m simulator --database ha.sqlite`. You can edit a node on one peer, inspect the other peer, synchronize them and transfer traffic-group ownership in one shell. [Commands and expected results](PHASE4B.md)

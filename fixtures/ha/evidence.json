@@ -1,0 +1,22 @@
+{
+  "target": "TMOS 17.x",
+  "capture": "No appliance transcript. Command forms are bounded and HA operational views use simulator labels.",
+  "repository": "https://github.com/F5Networks/f5-ansible",
+  "revision": "e3fa4ed40ba0f5b902913ae36b51440e36965cc6",
+  "directory": "ansible_collections/f5networks/f5_modules/plugins/modules",
+  "files": {
+    "bigip_configsync_action.py": {
+      "sha256": "21d27e603ad4f312c3d5cd380b2096199892f31734e4c01e7457bfc962b1e735",
+      "supports": "Manual push/pull direction, group operand, trailing force-full-load-push, In Sync / Changes Pending / Disconnected status names."
+    },
+    "bigip_device_group.py": {
+      "sha256": "f4f990b6428881102c8f892719dae175a0710d92a7531f0e88342fc34f8ca18a",
+      "supports": "Device membership and sync-failover group type."
+    },
+    "bigip_device_info.py": {
+      "sha256": "1bf901294245b168f26fac7220e708d6ebfae5a3c1f23b98ba6bc5f03003adfb",
+      "supports": "Device and traffic-group resources and traffic-group statistics."
+    }
+  },
+  "validation_gap": "CloudDocs v17 URLs redirected to a landing page. Latest URLs for cm config-sync, sync-status, traffic-group, device and sys failover redirected to 17.0.0 pages that returned 503. Exact 17.x displays, failover transcript, overwrite conflict and save semantics require validation. Sync eligibility, guard conditions and the single-owner workload rule are simulator policies."
+}

@@ -108,3 +108,7 @@ Follow the route-repair walkthrough in the project README. The instructor's adva
 `save sys ucs NAME` captures actual configuration; `load sys ucs NAME` restores it and its dependencies. `list sys ucs` enumerates archives and `delete sys ucs NAME` removes one. Archive names are not host filenames. Backups live in the database, include no host files, and are separate from full-world instructor checkpoints. Instructor progress and observations remain current after load; operational observations deleted along with objects are not recovered from a configuration archive.
 
 The owner requested a primary instructor web GUI with intuitive tabs/buttons/forms at final handoff. It will cover scenario selection/authoring, faults, time/workload, snapshots and grading/review. The current flags remain an automation interface while that later milestone is pending.
+
+## Manual HA pair
+
+`ha-web.json` seeds two independent devices with a common VIP and pool. The optional version-2 `ha` block configures the pair, starting viewpoint, group and owner. Use `peer_setup` for device-specific edits or health after the common baseline. [JSON fields and walkthrough](../PHASE4B.md)

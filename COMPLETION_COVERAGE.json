@@ -174,6 +174,18 @@
       "object_kind": "auth.partition"
     },
     {
+      "command": "list cm device",
+      "object_kind": null
+    },
+    {
+      "command": "list cm device-group",
+      "object_kind": null
+    },
+    {
+      "command": "list cm traffic-group",
+      "object_kind": null
+    },
+    {
       "command": "list ltm data-group internal",
       "object_kind": "ltm.data-group.internal"
     },
@@ -370,6 +382,18 @@
       "object_kind": null
     },
     {
+      "command": "run cm config-sync from-group",
+      "object_kind": null
+    },
+    {
+      "command": "run cm config-sync to-group",
+      "object_kind": null
+    },
+    {
+      "command": "run sys failover standby",
+      "object_kind": null
+    },
+    {
       "command": "run util curl",
       "object_kind": null
     },
@@ -384,6 +408,18 @@
     {
       "command": "save sys ucs",
       "object_kind": "sys.ucs"
+    },
+    {
+      "command": "show cm device",
+      "object_kind": null
+    },
+    {
+      "command": "show cm sync-status",
+      "object_kind": null
+    },
+    {
+      "command": "show cm traffic-group",
+      "object_kind": null
     },
     {
       "command": "show ltm monitor https",
@@ -410,11 +446,19 @@
       "object_kind": "net.route"
     },
     {
+      "command": "show sys failover",
+      "object_kind": null
+    },
+    {
       "command": "show sys log audit",
       "object_kind": null
     },
     {
       "command": "show sys log ltm",
+      "object_kind": null
+    },
+    {
+      "command": "simulator peer",
       "object_kind": null
     }
   ],
@@ -1527,6 +1571,33 @@
     {
       "position": "list auth partition non-default-properties",
       "category": "keyword"
+    },
+    {
+      "position": "list cm device [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.device"
+      ],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list cm device-group [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.device-group"
+      ],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "list cm traffic-group [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.traffic-group"
+      ],
+      "choices": [],
+      "hint": "text"
     },
     {
       "position": "list ltm data-group internal [argument 1]",
@@ -2699,6 +2770,28 @@
       "hint": "object name"
     },
     {
+      "position": "run cm config-sync from-group [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.device-group"
+      ],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "run cm config-sync to-group [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.device-group"
+      ],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "run cm config-sync to-group force-full-load-push",
+      "category": "keyword"
+    },
+    {
       "position": "run util curl [argument 1]",
       "category": "free input",
       "references": [],
@@ -2718,6 +2811,24 @@
       "references": [],
       "choices": [],
       "hint": "value"
+    },
+    {
+      "position": "show cm device [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.device"
+      ],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "show cm traffic-group [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.traffic-group"
+      ],
+      "choices": [],
+      "hint": "text"
     },
     {
       "position": "show ltm monitor https [argument 1]",
@@ -2757,6 +2868,15 @@
       "references": [],
       "choices": [],
       "hint": "object name"
+    },
+    {
+      "position": "simulator peer [argument 1]",
+      "category": "reference",
+      "references": [
+        "cm.device"
+      ],
+      "choices": [],
+      "hint": "text"
     }
   ],
   "reference_resources": 139

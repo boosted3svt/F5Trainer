@@ -13,8 +13,8 @@ def described(codec, *, hint=None, **metadata):
     return convert
 
 
-def reference(codec, *kinds, builtins=(), hint=None):
-    return described(codec, hint=hint, reference_kinds=kinds, choices=tuple(builtins))
+def reference(codec, *kinds, builtins=(), hint=None, fixed_scope=None):
+    return described(codec, hint=hint, reference_kinds=kinds, choices=tuple(builtins), fixed_scope=fixed_scope)
 
 
 def sequence(codec, entry):

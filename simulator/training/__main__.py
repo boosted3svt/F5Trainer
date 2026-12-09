@@ -43,16 +43,22 @@ def prepare(path):
 def main():
     parser = argparse.ArgumentParser(description="F5Trainer instructor controls")
     parser.add_argument("--database", required=True, type=Path)
-    parser.add_argument("action", choices=("prepare", "checkpoint", "reset", "advance", "fault", "recover", "probe", "status", "grade", "review"))
+    parser.add_argument("action", choices=("prepare", "checkpoint", "reset", "advance", "fault", "recover", "probe", "status", "grade", "review", "ha-link", "ha-trust"))
     parser.add_argument("--checkpoint", type=Path)
-    parser.add_argument("--scenario", type=Path, help="version-1 JSON exercise for prepare")
+    parser.add_argument("--scenario", type=Path, help="version-1 or version-2 JSON exercise for prepare")
     parser.add_argument("--seconds", type=int, default=0)
     parser.add_argument("--requests", type=int, default=0)
     parser.add_argument("--pool")
     parser.add_argument("--member")
     parser.add_argument("--at", type=int)
     parser.add_argument("--response", help="synthetic probe response; omission represents failure")
+    parser.add_argument("condition", nargs="?", choices=("up", "down"), help="ha-link or ha-trust condition")
+    parser.add_argument("--peer", help="device name for peer-local instructor controls")
     args = parser.parse_args()
+    if (args.action in ("ha-link", "ha-trust")) != (args.condition is not None):
+        parser.error("ha-link and ha-trust require up or down")
+    if args.peer and args.action not in ("advance", "fault", "recover", "probe", "status", "grade", "review"):
+        parser.error("--peer applies to peer-local instructor controls")
     if args.scenario and args.action != "prepare":
         parser.error("--scenario is only valid with prepare")
     if args.action in ("checkpoint", "reset") and not args.checkpoint:
@@ -65,26 +71,31 @@ def main():
             repo = load_scenario(args.database, args.scenario)
         else:
             repo = prepare(args.database) if args.action == "prepare" else open_repository(args.database)
-        if args.action == "checkpoint":
+        from simulator.modules.cm.pair import resolve, set_condition
+        appliance = resolve(repo, args.peer)
+        if args.action in ("ha-link", "ha-trust"):
+            field = "connected" if args.action == "ha-link" else "trusted"
+            set_condition(repo, field, args.condition == "up")
+        elif args.action == "checkpoint":
             repo.checkpoint(args.checkpoint)
         elif args.action == "reset":
             repo.restore_checkpoint(args.checkpoint)
         elif args.action == "advance":
             from .control import step
-            step(repo, seconds=args.seconds, requests=args.requests, pool=args.pool)
+            step(repo, seconds=args.seconds, requests=args.requests, pool=args.pool, appliance=appliance)
         elif args.action in ("fault", "recover"):
             if not args.pool or not args.member:
                 raise StateError("fault/recover require --pool and --member")
             from .control import inject
-            inject(repo, pool=args.pool, member=args.member, healthy=args.action == "recover", at=args.at)
+            inject(repo, pool=args.pool, member=args.member, healthy=args.action == "recover", at=args.at, appliance=appliance)
         elif args.action == "probe":
             if not args.pool or not args.member:
                 raise StateError("probe requires --pool and --member")
             from .control import probe_response
-            probe_response(repo, pool=args.pool, member=args.member, response=args.response)
+            probe_response(repo, pool=args.pool, member=args.member, response=args.response, appliance=appliance)
         elif args.action in ("status", "grade", "review"):
             from .control import report
-            print(json.dumps(report(repo, args.action), indent=2, sort_keys=True))
+            print(json.dumps(report(repo, args.action, appliance), indent=2, sort_keys=True))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Instructor error: {error}\n")
 

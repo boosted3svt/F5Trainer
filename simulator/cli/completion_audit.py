@@ -34,16 +34,14 @@ def inventory(registry):
 def report():
     from pathlib import Path
     from tempfile import TemporaryDirectory
-    from simulator.appliance import open_repository, register_commands
-    from simulator.cli.shell import build_registry
-    from simulator.modules.ltm.views import register as views
-    from simulator.diagnostics.commands import register as diagnostics
+    from simulator.appliance import open_repository
+    from simulator.cli.peers import TraineeSession
+    from simulator.modules.cm.pair import initialize
     with TemporaryDirectory(prefix="f5-completion-audit-") as folder:
-        registry = build_registry()
         repo = open_repository(Path(folder) / "world")
-        register_commands(registry, repo)
-        views(registry, repo)
-        diagnostics(registry, repo)
+        initialize(repo, {"devices": ["a", "b"], "device_group": "dg", "traffic_group": "tg",
+                          "owner": "a", "start_peer": "a"})
+        registry = TraineeSession(repo).registry
         return {
             "scope": "Registered executable schemas; reference-only catalog is not executable grammar.",
             "commands": [{"command": " ".join(path), "object_kind": op.object_kind}

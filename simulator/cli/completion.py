@@ -52,6 +52,9 @@ class ShellCompleter(Completer):
 
         def suggest(codec, partial, *, identity=False):
             choices = values(codec)
+            scope = getattr(codec, "fixed_scope", None)
+            if scope and partial.startswith("/"):
+                choices = {f"/{scope}/{name}" for name in choices}
             if identity and operation.object_kind and self.registry.object_names:
                 if operation.verb not in ("create", "save"):
                     choices.update(self.registry.object_names(operation.object_kind, self.context))

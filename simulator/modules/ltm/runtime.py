@@ -279,30 +279,35 @@ def _advance_step(edit, *, seconds, requests=0, pool=None):
     edit.set_runtime(state)
 
 
-def advance(edit, *, seconds, requests=0, pool=None):
+def advance(edit, *, seconds, requests=0, pool=None, peers=()):
     """Advance in event/deadline order, distributing completed workload over time."""
     if type(seconds) is not int or seconds < 0 or type(requests) is not int or requests < 0:
         raise StateError("nonnegative integer seconds and request count required")
     if requests and (not seconds or pool is None):
         raise StateError("workload requires positive time and a pool")
-    sample(edit)
-    start = edit.runtime().clock
-    end = start + seconds
+    for device in (edit, *peers):
+        sample(device)
     state = edit.runtime()
+    start = state.clock
+    end = start + seconds
     boundaries = {end}
+    devices = {device.appliance for device in (edit, *peers)}
     for event in state.pending:
-        if event.get("type") == "health" and event.get("appliance", edit.appliance) == edit.appliance:
+        if event.get("type") == "health" and event.get("appliance", edit.appliance) in devices:
             if start <= event["at"] <= end:
                 boundaries.add(event["at"])
-    for members in state.facts.get("ltm-probe-failures", {}).get(edit.appliance, {}).values():
-        for failure in members.values():
-            deadline = failure["since"] + failure["timeout"]
-            if start <= deadline <= end:
-                boundaries.add(deadline)
+    for appliance in devices:
+        for members in state.facts.get("ltm-probe-failures", {}).get(appliance, {}).values():
+            for failure in members.values():
+                deadline = failure["since"] + failure["timeout"]
+                if start <= deadline <= end:
+                    boundaries.add(deadline)
     allocated = 0
     for boundary in sorted(boundaries):
         count = (requests * (boundary - start) // seconds) if seconds else 0
         _advance_step(edit, seconds=boundary-edit.runtime().clock, requests=count-allocated, pool=pool)
+        for device in peers:
+            _advance_step(device, seconds=0)
         allocated = count
 
 
@@ -332,3 +337,32 @@ def probe(edit, pool, member, response):
         observe(edit, pool, member=member, healthy=True)
     elif state.clock - failures[member]["since"] >= timeout:
         observe(edit, pool, member=member, healthy=False)
+
+
+def reconcile_synced_objects(state, target, old, new, changed):
+    observation_buckets = ("ltm-health", "ltm-probe-failures", "ltm-observations", "network-probes")
+    all_buckets = (*observation_buckets, "ltm-counters", "ltm-stat-resets")
+    for key in set(old) | set(new):
+        packed = key.pack()
+        def discard(buckets):
+            for bucket in buckets:
+                state.facts.get(bucket, {}).get(target, {}).pop(packed, None)
+        if key in changed and (key not in old or key not in new or (
+            key.kind == "ltm.node" and old[key].get("address") != new[key].get("address")
+        )):
+            discard(all_buckets)
+        elif key.kind == "ltm.pool" and key in new and key in old:
+            before, after = old[key], new[key]
+            monitor = after.get("monitor")
+            if before.get("monitor") != monitor or (
+                monitor and key_for("ltm.monitor.https", monitor.value, key.scope) in changed
+            ):
+                discard(observation_buckets)
+            old_members, new_members = before["members"].value, after["members"].value
+            removed = {member for member in old_members
+                       if member not in new_members or old_members[member]["address"] != new_members[member]["address"]}
+            for member in removed:
+                for bucket in ("ltm-health", "network-probes", "ltm-probe-failures", "ltm-counters"):
+                    state.facts.get(bucket, {}).get(target, {}).get(packed, {}).pop(member, None)
+                for bucket in ("ltm-stat-resets", "ltm-observations"):
+                    state.facts.get(bucket, {}).get(target, {}).get(packed, {}).get("members", {}).pop(member, None)

@@ -114,3 +114,13 @@ The generated COMPLETION_COVERAGE.json contains 104 registered command routes an
 Actual Python 3.10.12 PTY validation showed all three pools at modify ltm virtual training_vip pool Tab, completed training_se to training_second_pool and committed the selected reference. A newly built wheel installed outside the checkout verified live pool-reference completion and all 139 packaged reference paths on Python 3.10.12. Existing UCS/profile regression remains green; no state/dependency profile change was needed.
 
 Catalog coverage is source-bounded: all resource paths extracted from 22 pinned F5-maintained SDK modules, not a verified exhaustive TMOS 17.x grammar. CloudDocs redirect/503 and TechDocs 404 retrieval failures are recorded in LTM_COMMAND_INVENTORY.md. Unimplemented verbs/resources are labeled and rejected; unsupported property syntax is deliberately not fabricated.
+
+## Phase 4B validation
+
+All 260 tests passed on CPython 3.10.12 and 3.12.14. The 17 cases in `tests/test_phase4b.py` exercise both viewpoints, push/pull, independent edits and explicit overwrite, preservation of destination-local objects and saves, graph-validation rollback, disconnected and untrusted pairs, checkpoint/reopen, single-owner workload, per-peer health deadlines on one clock, stale member observation removal, scenario validation, peer-specific startup, completion and ordinary CLI entry points.
+
+The generated paired-shell audit covers 115 routes and 375 schema positions. Route-word tests walk the HA surface. Name tests cover group, device and traffic-group values, prefix matching, qualified group names and the optional full-push flag.
+
+An offline wheel build and install were exercised outside the checkout on Python 3.10.12. A real PTY showed the group-name Tab menu, completed a partial group name, submitted the push, transferred ownership and switched peers. A new shell process opened B and read the synchronized node description, In Sync status and B’s active ownership. An initial install used a read-only default uv cache. Selecting the writable build cache completed installation.
+
+Exact TMOS 17.x output still requires an appliance capture. The comparison, rollback and ownership tests validate simulator behavior. [Scope and reproduction](PHASE4B.md)

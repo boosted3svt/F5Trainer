@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "id": "manual-web-failover",
+  "description": "Compare the web configuration on both devices, synchronize a change and move the traffic group.",
+  "commands": [
+    "create ltm node web01 address 192.0.2.10",
+    "create ltm pool web_pool monitor http members add { web01:80 }",
+    "create ltm virtual web_vip destination 198.51.100.10:80 profiles add { tcp http } pool web_pool source-address-translation { type automap }"
+  ],
+  "health": [{"pool": "web_pool", "member": "web01:80", "healthy": true}],
+  "ha": {
+    "devices": ["bigip-a", "bigip-b"],
+    "device_group": "web-ha",
+    "traffic_group": "traffic-group-1",
+    "owner": "bigip-a",
+    "start_peer": "bigip-a"
+  }
+}

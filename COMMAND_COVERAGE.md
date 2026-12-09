@@ -137,3 +137,18 @@ The owner requested completion at every command and word, including unimplemente
 The reported `modify ltm virtual NAME pool [Tab]` enumerates all live pools and qualifies names outside the current scope. Unique partial references complete and execute; deletions/restores are reflected without cached names. Existing blank-name singleton menus remain supported.
 
 [LTM_COMMAND_INVENTORY.md](LTM_COMMAND_INVENTORY.md) lists every resource path recovered from the pinned F5-maintained SDK modules, including the supported verb subset. [COMPLETION_COVERAGE.json](COMPLETION_COVERAGE.json) records executable schema positions. The catalog has 139 resource paths and is **not a verified exhaustive TMOS 17.x command/property reference**. Official CloudDocs requests redirected/returned HTTP 503 and the attempted TechDocs reference returned 404. Unsupported catalog choices are labeled “reference only — not implemented; verb/version requires validation”; no unsupported property grammar or handler is invented.
+
+## Phase 4B · Paired exercises
+
+| Supported form | Scope |
+| --- | --- |
+| `list cm device [NAME]`, `show cm device [NAME]` | Pair inventory and synthetic role, trust and link status |
+| `list cm device-group [NAME]` | One preconfigured manual sync-failover group |
+| `list cm traffic-group [NAME]`, `show cm traffic-group [NAME]` | One configured floating group and current owner |
+| `show cm sync-status` | Live comparison and direction of pending changes on connected peers |
+| `run cm config-sync to-group GROUP [force-full-load-push]` | Atomic local-to-peer replacement of eligible objects |
+| `run cm config-sync from-group GROUP` | Pull from the other device in the two-peer pair, subject to destination conflict checks |
+| `show sys failover`, `run sys failover standby` | Local role and manual ownership transfer from the active peer |
+| `simulator peer NAME` | Simulator-only viewpoint switch, with live device-name completion |
+
+Names accept simple and /Common-qualified forms. [Behavior and limits](PHASE4B.md) · [Source evidence](fixtures/ha/evidence.json)
