@@ -138,3 +138,11 @@ Built the pure Python wheel on Linux and installed it with its dependencies in a
 OpenSSH 10.0p2 accepted the shipped fragment and resolved the expected per-user ForceCommand. An isolated loopback instance authenticated an ephemeral key and rejected remote command execution, SFTP and forwarding. The installed ForceCommand invocation launched directly in a local PTY, completed a command with Tab and exited cleanly. Over SSH the unprivileged daemon authenticated but aborted before invoking the simulator, reporting a PTY ownership error and inability to write login records. Interactive SSH launch and reconnect remain to be verified on a root-managed host. [SSH checks](deployment/SSH.md)
 
 F5’s online 17.0.0 pool and HTTPS monitor reference endpoints returned HTTP 503. The LTM templates use the owner’s illustrative 17.x fixtures. Exact point-build text, defaults and additional monitor fields require a validated reference. [Coverage and evidence](COMMAND_COVERAGE.md)
+
+## Phase 5B cross-module regression
+
+All 269 tests passed on Python 3.10.12 and 3.12.14 via `python -m pytest -q`. The completion audit matched the checked-in inventory of 115 executable routes and 375 schema positions. The existing illustrative TMOS 17.x output, parser, dependency, atomicity, and host/network isolation tests ran in both suites.
+
+Four tests in `tests/test_phase5b.py` use the normal trainee registry and instructor controls together. The paired exercise combines a missing backend route, manual config sync and failover, peer-local fault injection, synthetic workload, grading and deterministic checkpoint replay after reopen. Repeated runs produce identical trainee output, histories, events and grades. Both configuration restore commands are checked against a replaced HTTPS monitor. They retire observations tied to the replaced configuration on the selected peer while preserving the clock and pending health events. Diagnostics are checked with the same VIP address in two partitions and unknown health on the selected VIP.
+
+The new restore and diagnostic tests reproduced the bugs before the fixes. Exact point-build appliance output still needs a validated capture. End-to-end SSH launch, instructor web access and persistence across Docker container replacement remain Phase 6A checks.

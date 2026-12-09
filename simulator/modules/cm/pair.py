@@ -6,7 +6,7 @@ import re
 from simulator.engine.events import record
 from simulator.engine.state import StateError, pack_properties
 from simulator.modules.ltm.objects import SPECS
-from simulator.modules.ltm.runtime import reconcile_synced_objects
+from simulator.modules.ltm.runtime import reconcile_configuration
 
 PRIMARY = "appliance"
 SECONDARY = "peer"
@@ -130,11 +130,12 @@ def synchronize(repo, source, group, *, force=False):
             raise StateError("destination has independent changes; inspect both peers before an explicit full push")
         if differences:
             local_only = {key: props for key, props in target_records.items() if key.kind not in SHARED_KINDS}
-            repo.replace_configuration(target, {**local_only, **shared})
+            incoming = {**local_only, **shared}
+            repo.replace_configuration(target, incoming)
         with repo.edit(target) as edit:
             state = edit.runtime()
-            # Retire observations for removed endpoints and changed probes.
-            reconcile_synced_objects(state, target, target_records, shared, differences)
+            if differences:
+                reconcile_configuration(state, target, target_records, incoming)
             state.facts["ha"]["baseline"] = digest(shared)
             names = {device: name for name, device in peer_ids(config).items()}
             event_on_both(state, "config-sync", source=names[source], destination=names[target],

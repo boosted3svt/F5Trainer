@@ -18,7 +18,7 @@ Phase 2 extends the validated initial forms below. The Phase 2 table supersedes 
 | list/show ltm virtual NAME | Configuration and availability derived from default pool | Detailed appliance counters/reasons and profile execution unsupported |
 | virtual address | Implicit creation by destination IP, shared ownership, auto-delete after last associated virtual deletion, list by IP | Direct create/modify and non-default auto-delete unsupported |
 | delete ltm TYPE NAME | node, pool, virtual, virtual-address, monitor https | References are enforced with simulator diagnostics |
-| save/load sys config | Save latest configuration revision and explicitly restore it after process restart | Load preserves runtime. Appliance reboot policy and message wording need release validation |
+| save/load sys config | Save latest configuration revision and explicitly restore it after process restart | Load preserves the exercise timeline and retires runtime observations invalidated by the restored configuration. Appliance reboot policy and message wording need release validation |
 | cd, pwd, help, ?, exit, quit | Module navigation, route inventory, session exit | Partition/folder semantics and appliance topic help pending |
 
 ## Runtime and fidelity boundaries
@@ -82,7 +82,7 @@ Post-object completion now follows supported argument schemas, including nested 
 | Surface | Implemented forms | Limits |
 | --- | --- | --- |
 | Trainee synthetic logs | show sys log ltm / show sys log audit | Simulator event JSON, not exact F5 syslog text |
-| Trainee diagnostics | run util ping ADDRESS, run util curl URL | State lookup only. No host processes, probes, DNS, TLS or packet simulation |
+| Trainee diagnostics | run util ping ADDRESS, run util curl URL | Synthetic lookup on the current peer and partition/folder. Unknown VIP health reports unknown. No host processes, probes, DNS, TLS or packet simulation |
 | Instructor setup | prepare --scenario FILE | JSON versions 1 and 2, new database only |
 | Instructor time/workload | advance --seconds N [--requests N --pool NAME] | Explicit time; completed synthetic pool requests |
 | Instructor health | fault/recover --pool NAME --member ENDPOINT [--at TIME] | Immediate or absolute-time health events |
@@ -118,7 +118,7 @@ Owner-supplied reference leads (not captured appliance fixtures): [K000161866](h
 
 Opt-in `network` is a version-2 scenario field with explicit enabled boolean and interface inventory. Without it, all prior scenarios retain their behavior. Synthetic route/link reachability is sampled at initialization, explicit probe and the start of instructor advancement. Even advance --seconds 0 can sample; read-only trainee commands never do. Missing routes therefore affect monitored pool/VIP health on the next sample. A direct diagnostic path query reflects current configuration immediately. Monitors/application observations and administrative intent remain distinct. A route repair does not clear an independent application fault.
 
-UCS-style load restores running objects/dependencies and updates the saved configuration for the selected appliance. Time, hidden faults, counters, pending events, grading/history and peers are retained; a normal trainee trace and synthetic archive event can be appended. Deleted objects may need fresh operational observations after restoration. Archives themselves are retained and travel with full-world instructor checkpoints. Unsupported/broken-reference archives fail atomically.
+UCS-style load restores running objects/dependencies and updates the saved configuration for the selected appliance. Time, hidden faults, counters, pending events, grading/history and peers are retained; a normal trainee trace and synthetic archive event can be appended. Restored endpoints and changed monitor definitions may need fresh operational observations after config-only restore. Archives themselves are retained and travel with full-world instructor checkpoints. Unsupported/broken-reference archives fail atomically.
 
 NET-SYS-001 source revision, hashes, validation gaps and URLs are recorded in [fixtures/network/evidence-001.json](fixtures/network/evidence-001.json). F5-maintained sources establish properties and some UCS forms; they do not establish exact 17.x output. All new operational views/errors remain explicitly simulator-labeled. Trunks, route domains, ARP, platform metrics/services, user/RBAC expansion and HA were outside Phase 4A.
 

@@ -33,6 +33,8 @@ def register(registry, repo, appliance="appliance"):
                 if topology_enabled(view):
                     topology = reachability(view, host, context.scope)
                 for key, props in view.records().items():
+                    if key.scope != context.scope:
+                        continue
                     if key.kind == "ltm.node" and props.get("address") and props["address"].value == host:
                         matches.append((key, observations(view, key)))
                     if key.kind == "ltm.virtual":
@@ -44,8 +46,13 @@ def register(registry, repo, appliance="appliance"):
                             matches.append((key, observations(view, key)))
             status = [{"object": "/"+"/".join((*key.scope, key.name)),
                        "availability": data["Status"]["Availability"]} for key, data in matches]
-            result = "unknown" if not matches else "available" if any(
-                item["availability"] == "available" for item in status) else "unavailable"
+            availability = {item["availability"] for item in status}
+            if "available" in availability:
+                result = "available"
+            elif not availability or "unknown" in availability:
+                result = "unknown"
+            else:
+                result = "unavailable"
             # Outbound path lookup is independent of a VIP's default-pool status.
             if topology is not None and not any(key.kind == "ltm.virtual" for key, _ in matches):
                 if topology["reachable"] is False:

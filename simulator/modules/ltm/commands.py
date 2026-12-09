@@ -474,8 +474,17 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
         return Result()
 
     def load(_context, _args):
+        from .runtime import reconcile_configuration
+
         try:
-            repository.load(appliance)
+            with repository.command():
+                with repository.read(appliance) as view:
+                    previous = view.records()
+                repository.load(appliance)
+                with repository.edit(appliance) as edit:
+                    state = edit.runtime()
+                    reconcile_configuration(state, appliance, previous, edit.records())
+                    edit.set_runtime(state, changed=[])
         except StateError as error:
             raise CommandError(str(error)) from error
         return Result()

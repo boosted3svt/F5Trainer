@@ -4,6 +4,7 @@ from simulator.cli.registry import Arguments, Operation, Result, word
 from simulator.cli.parser import CommandError
 from simulator.engine.state import ObjectKey, StateError, pack_properties, unpack_properties
 from simulator.engine.events import record
+from simulator.modules.ltm.runtime import reconcile_configuration
 
 
 def archive_name(node):
@@ -38,6 +39,7 @@ def register(registry, repo, appliance="appliance"):
                     if verb == "load":
                         with repo.read(appliance) as view:
                             archive = view.runtime().facts.get("configuration-archives", {}).get(appliance, {}).get(name)
+                            previous = view.records()
                         if archive is None:
                             raise StateError("configuration archive does not exist")
                         if archive.get("format") != 1 or archive.get("profile") not in (repo.schema.profile, "appliance-network-v1"):
@@ -51,7 +53,9 @@ def register(registry, repo, appliance="appliance"):
                     with repo.edit(appliance) as edit:
                         state = edit.runtime()
                         catalog = state.facts.setdefault("configuration-archives", {}).setdefault(appliance, {})
-                        if verb == "save":
+                        if verb == "load":
+                            reconcile_configuration(state, appliance, previous, records)
+                        elif verb == "save":
                             if name in catalog:
                                 raise StateError("archive already exists; delete it explicitly before replacing")
                             catalog[name] = {"format": 1, "profile": repo.schema.profile,

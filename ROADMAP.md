@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 5A complete for the bounded TMOS output profile, wheel, recovery workflow and deployment guides. Next eligible section is Phase 5B, regression, Sol / High, pending owner handoff.** Exact appliance output remains a verification item. End-to-end SSH deployment verification targets the Docker image in Phase 6A.
+**Current position · Phase 5B cross-module regression complete. Next eligible section is Phase 5C, architectural review, Astra / Extra High, pending owner handoff.** Exact appliance output remains a verification item. End-to-end SSH deployment verification targets the Docker image in Phase 6A.
 
 The owner removed GTM/DNS simulation from project scope. It accounted for all of the former Phase 4C.
 
@@ -54,3 +54,5 @@ Whole-surface completion follow-up audits all registered routes/options/nested v
 Phase 4B exit covers two independently stored peers, manual directional sync with dependency validation, conflict protection, trust/link exercises, one movable traffic group, restart/checkpoint isolation and peer-aware shell completion. See [Phase 4B](PHASE4B.md).
 
 Phase 5A exit covers the illustrative LTM output profile, registry-generated help, Python 3.10 Linux wheel, checkpoint recovery and packaged ForceCommand validation. The cloud daemon’s PTY limitation and release evidence gaps are recorded in [TESTING.md](TESTING.md).
+
+Phase 5B exit covers combined HA and topology replay, peer-local fault and workload isolation, config-only restore and diagnostic scope. All 269 tests pass on Python 3.10.12 and 3.12.14. [Checks and evidence](TESTING.md#phase-5b-cross-module-regression)

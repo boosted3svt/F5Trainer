@@ -339,14 +339,17 @@ def probe(edit, pool, member, response):
         observe(edit, pool, member=member, healthy=False)
 
 
-def reconcile_synced_objects(state, target, old, new, changed):
+def reconcile_configuration(state, appliance, old, new):
+    """Keep per-appliance observations only while their configuration is valid."""
+    keys = old.keys() | new.keys()
+    changed = {key for key in keys if old.get(key) != new.get(key)}
     observation_buckets = ("ltm-health", "ltm-probe-failures", "ltm-observations", "network-probes")
     all_buckets = (*observation_buckets, "ltm-counters", "ltm-stat-resets")
-    for key in set(old) | set(new):
+    for key in keys:
         packed = key.pack()
         def discard(buckets):
             for bucket in buckets:
-                state.facts.get(bucket, {}).get(target, {}).pop(packed, None)
+                state.facts.get(bucket, {}).get(appliance, {}).pop(packed, None)
         if key in changed and (key not in old or key not in new or (
             key.kind == "ltm.node" and old[key].get("address") != new[key].get("address")
         )):
@@ -363,6 +366,6 @@ def reconcile_synced_objects(state, target, old, new, changed):
                        if member not in new_members or old_members[member]["address"] != new_members[member]["address"]}
             for member in removed:
                 for bucket in ("ltm-health", "network-probes", "ltm-probe-failures", "ltm-counters"):
-                    state.facts.get(bucket, {}).get(target, {}).get(packed, {}).pop(member, None)
+                    state.facts.get(bucket, {}).get(appliance, {}).get(packed, {}).pop(member, None)
                 for bucket in ("ltm-stat-resets", "ltm-observations"):
-                    state.facts.get(bucket, {}).get(target, {}).get(packed, {}).get("members", {}).pop(member, None)
+                    state.facts.get(bucket, {}).get(appliance, {}).get(packed, {}).get("members", {}).pop(member, None)

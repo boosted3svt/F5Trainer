@@ -2,7 +2,7 @@
 
 ## Current position
 
-**Phase 5A is complete for the bounded output profile, Linux wheel, storage recovery and deployment documentation. The next eligible milestone is Phase 5B, regression, with Sol / High. Wait for the owner’s handoff.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
+**Phase 5B cross-module regression is complete. The next eligible milestone is Phase 5C, architectural review, with Astra / Extra High. Wait for the owner’s handoff.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
 
 Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
@@ -47,7 +47,7 @@ Topology is sampled at scenario initialization, explicit probes and the start of
 
 list ltm pool always shows member-owned administrative values, with user-enabled/user-up defaults. Parent state never decorates list properties. show derives inherited parent failure/forced-offline status and preserves monitor results separately from administration. Empty/all-ineligible pools yield unavailable default-pool VIPs while VIP State remains enabled. Synthetic reasons/logs are explicitly labeled; exact release wording requires validation.
 
-Configuration archives restore the selected appliance's actual running objects, provenance and dependency graph and update its saved configuration. Instructor clock, faults, counters, pending events, rubric/history, archive catalog and peers remain current. Restore appends an event and normal trainee history. Operational observations removed by intervening object deletion need fresh health inputs; configuration archives do not rewind runtime. Full-world checkpoint/reset is the exact-replay mechanism. Invalid archive restore rolls back atomically. Names cannot become host paths.
+Configuration archives restore the selected appliance's actual running objects, provenance and dependency graph and update its saved configuration. Instructor clock, faults, counters, pending events, rubric/history, archive catalog and peers remain current. Restore appends an event and normal trainee history. Changed monitor definitions and restored endpoints may need fresh health inputs; configuration archives do not rewind runtime. Full-world checkpoint/reset is the exact-replay mechanism. Invalid archive restore rolls back atomically. Names cannot become host paths.
 
 Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.json. CloudDocs v17 requests returned a landing page and latest requests returned HTTP 503; these were not treated as appliance command/output evidence. Full defaults, errors, output wording and UCS side effects remain validation-limited.
 
@@ -57,8 +57,8 @@ Phase 5A verified the installed Linux wheel on Python 3.10.12, including recover
 
 The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. The native checklist is an alternate deployment path. Run the final auto-launch and reconnect checks against the image’s bundled OpenSSH service. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
 
-1. Use the Phase 5A evidence in TESTING.md for the regression handoff.
-2. At the next handoff use Sol / High for Phase 5B. GTM/DNS simulation is outside project scope.
+1. Review the Phase 5B evidence in TESTING.md. All 269 tests passed on Python 3.10.12 and 3.12.14.
+2. At the next handoff use Astra / Extra High for Phase 5C. GTM/DNS simulation is outside project scope.
 3. Preserve Python 3.10, legacy scenarios, atomic peer isolation and the final instructor GUI requirement.
 
 ## Latest owner validation correction

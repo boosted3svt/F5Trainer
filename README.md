@@ -41,7 +41,7 @@ load sys config
 quit
 ```
 
-Process resume retains running configuration. save records an explicit configuration revision. load restores the latest saved configuration while preserving runtime. Simulated appliance reboot fidelity remains unverified.
+Process resume retains running configuration. save records an explicit configuration revision. load restores the latest saved configuration and keeps the exercise clock and pending events. A changed monitor definition needs a fresh observation. Simulated appliance reboot fidelity remains unverified.
 
 ## Instructor runtime
 
