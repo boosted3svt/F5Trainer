@@ -214,3 +214,25 @@ with db.edit("one") as edit:
         assert view.records() == {KEY: PROPS}
         assert view.runtime().clock == 0
         assert view.revision == 1
+
+
+def test_restore_newer_checkpoint_then_save_load_selects_new_revision(repo, tmp_path):
+    with repo.edit("one") as edit:
+        edit.create(KEY, PROPS)
+    for _ in range(6):
+        with repo.edit("one") as edit:
+            advance(edit)
+    old_save = repo.save("one")
+    checkpoint = tmp_path / "newer.sqlite"
+    repo.checkpoint(checkpoint)
+
+    recovered = Repository(tmp_path / "recovered.sqlite")
+    recovered.restore_checkpoint(checkpoint)
+    with recovered.edit("one") as edit:
+        edit.replace(KEY, {"description": Property("recovered change")})
+    assert recovered.save("one") > old_save
+    with recovered.edit("one") as edit:
+        edit.delete(KEY)
+    recovered.load("one")
+    with recovered.read("one") as view:
+        assert view.get(KEY) == {"description": Property("recovered change")}

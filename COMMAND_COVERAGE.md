@@ -152,3 +152,14 @@ The reported `modify ltm virtual NAME pool [Tab]` enumerates all live pools and 
 | `simulator peer NAME` | Simulator-only viewpoint switch, with live device-name completion |
 
 Names accept simple and /Common-qualified forms. [Behavior and limits](PHASE4B.md) · [Source evidence](fixtures/ha/evidence.json)
+
+## Phase 5A output and help
+
+| Form | Reference-backed display coverage |
+| --- | --- |
+| `show ltm node NAME`, `show ltm pool NAME [members]` | Illustrative TMOS 17.x status field order, ServerSide traffic heading and member traffic placement |
+| `show ltm monitor https NAME` | Qualified identity and configured subset in the owner example’s order. Adaptive, TLS, destination and other default-expanded fields require validation. |
+| `list ltm TYPE NAME` for core resources | Displays qualified identities outside Common. HTTPS monitor strings preserve literal CRLF escape sequences and supported quoting. |
+| `help`, `?` | Registry-generated command usage and compact route list, respectively. Tab offers live values and labeled reference entries. |
+
+The [node/pool fixture](fixtures/ltm/owner-example-001.json) and [HTTPS monitor fixture](fixtures/ltm/owner-https-example-003.json) are illustrative 17.x references with no point build. The official online reference returned HTTP 503 during Phase 5A. Exact appliance output, defaults and error text remain validation gaps.

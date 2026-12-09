@@ -128,3 +128,13 @@ Exact TMOS 17.x output still requires an appliance capture. The comparison, roll
 ## GTM/DNS scope removal
 
 After removing the GTM navigation placeholder, all 260 tests passed on Python 3.10.12. The generated completion audit still matches the checked-in executable command inventory.
+
+## Phase 5A output fidelity and deployment
+
+All 265 tests passed on Python 3.10.12 and 3.12.14. Five new checks cover node/pool/member template structure, the HTTPS illustrative reference, resolved scope and quoted monitor strings, registry-derived help, and save/load after recovering a higher-revision checkpoint into a fresh database. The command completion audit matched the checked-in inventory of 115 routes and 375 positions.
+
+Built the pure Python wheel on Linux and installed it with its dependencies in a clean Python 3.10.12 virtual environment. Ran the installed console command and isolated module invocation outside the checkout. Prepared the paired scenario, synchronized a change, transferred ownership, created a checkpoint and ran SQLite `quick_check`. Restored into a fresh database, reopened B to verify its synchronized configuration and active role, then saved and loaded a newer configuration successfully.
+
+OpenSSH 10.0p2 accepted the shipped fragment and resolved the expected per-user ForceCommand. An isolated loopback instance authenticated an ephemeral key and rejected remote command execution, SFTP and forwarding. The installed ForceCommand invocation launched directly in a local PTY, completed a command with Tab and exited cleanly. Over SSH the unprivileged daemon authenticated but aborted before invoking the simulator, reporting a PTY ownership error and inability to write login records. Interactive SSH launch and reconnect remain to be verified on a root-managed host. [SSH checks](deployment/SSH.md)
+
+F5’s online 17.0.0 pool and HTTPS monitor reference endpoints returned HTTP 503. The LTM templates use the owner’s illustrative 17.x fixtures. Exact point-build text, defaults and additional monitor fields require a validated reference. [Coverage and evidence](COMMAND_COVERAGE.md)

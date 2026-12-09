@@ -302,7 +302,9 @@ class Repository:
                 if not ((source_profile == "core-v1" and source_signature == "[]")
                         or source_profile in self._upgrade_from):
                     raise StateError("checkpoint dependency profile is incompatible")
-            runtime = RuntimeState.unpack(snapshot.execute("SELECT runtime FROM world WHERE id=1").fetchone()[0])
+            snapshot_revision, packed_runtime = snapshot.execute(
+                "SELECT revision, runtime FROM world WHERE id=1").fetchone()
+            runtime = RuntimeState.unpack(packed_runtime)
             tables = {}
             for table in ("objects", "saves", "saved_objects"):
                 tables[table] = snapshot.execute(f"SELECT * FROM {table}").fetchall()
@@ -324,7 +326,11 @@ class Repository:
                     edit = Edit(db, appliance, self.schema)
                     edit._changed.update(edit.keys())
                     finalize(edit, self.schema, allow_implicit=False)
-                db.execute("UPDATE world SET runtime=?, revision=revision+1 WHERE id=1", (runtime.pack(),))
+                latest_saved = max((revision for _, revision in tables["saves"]), default=0)
+                # A new save must sort after every imported save, including
+                # snapshots produced by older releases with a stale revision.
+                db.execute("UPDATE world SET runtime=?, revision=max(revision, ?, ?)+1 WHERE id=1",
+                           (runtime.pack(), snapshot_revision, latest_saved))
 
     def checkpoint(self, destination: Path) -> None:
         """Publish an independent, consistent database image at a new path."""

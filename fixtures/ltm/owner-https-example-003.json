@@ -1,0 +1,31 @@
+{
+  "source": "Owner-supplied illustrative TMOS 17.x show ltm monitor https example",
+  "build": null,
+  "fidelity": "Heading, labels and field order for the configured subset. Whitespace and field separators are flexible.",
+  "heading": "Ltm::Monitor::HTTPS /Common/HTTPS_HEALTH_MON",
+  "fields": {
+    "Defaults From": "/Common/https",
+    "Interval": "5",
+    "Receive String": "200 OK",
+    "Send String": "GET /health HTTP/1.1\\r\\nHost: app.example.com\\r\\nConnection: close\\r\\n\\r\\n",
+    "Timeout": "16"
+  },
+  "unmodeled_fields": [
+    "Adaptive",
+    "Adaptive Divergence Type",
+    "Adaptive Divergence Value",
+    "Adaptive Limit",
+    "Adaptive Sampling Timespan",
+    "Cipherlist",
+    "Compatibility",
+    "Destination",
+    "IP DSCP",
+    "Manual Resume",
+    "Receive Disable String",
+    "Reverse",
+    "SSL Profile",
+    "Time Until Up",
+    "Transparent",
+    "Up Interval"
+  ]
+}

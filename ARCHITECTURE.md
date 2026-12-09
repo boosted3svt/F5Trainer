@@ -166,3 +166,9 @@ A version-2 scenario may bind two device names to distinct appliance IDs. Config
 The CM module compares eligible running records by identity and property value. A canonical digest of the last common configuration identifies independent changes. A sync transaction overlays source records on destination-local configuration, validates dependencies with implicit repair disabled, reconciles obsolete destination observations, updates the common baseline and records events. A rejected operation leaves configuration, ownership and baseline intact. The initiating peer retains its normal success/failure trace.
 
 Group membership, trust, link condition and ownership live in the exercise envelope. Checks and changes to each operation run in one repository transaction. Instructor advancement samples both peers and honors events and monitor deadlines in time order on one shared clock. Only the owner accepts synthetic workload. Sync eligibility, saved revisions and conflict policy are described in [Phase 4B](PHASE4B.md).
+
+## Phase 5A output profile and recovery
+
+LTM node, pool, member, virtual and HTTPS monitor views use the `ltm-tmos17-illustrative` profile. Display templates in `simulator/modules/ltm/tmos17.py` receive projected fields and apply layout and field ordering. Output profiles are independent of the dependency profile and SQLite schema. The command help view derives its syntax from the executing registry, which also supplies Tab completion.
+
+Checkpoint restore sets the new world revision above the current revision, the checkpoint revision and all imported save revisions. The next `save sys config` therefore sorts after the imported saves when recovering into a fresh world. Backup and recovery use the same CLI and SQLite transactions as instructor reset.

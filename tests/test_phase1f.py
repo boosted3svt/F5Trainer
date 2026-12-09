@@ -104,3 +104,15 @@ def test_missing_observations_report_unknown(exercise):
         edit.set_runtime(state)
     status, out, err = run(registry, ["show ltm node web_node_01", "pwd"])
     assert status == 0 and "Availability : unknown" in out and not err
+
+
+def test_tmos17_template_orders_status_and_labels_server_side_traffic(exercise):
+    _, registry = exercise
+    status, out, err = run(registry, ["show ltm pool web_app_pool members"])
+    assert status == 0 and not err
+    pool, member = out.split("Ltm::Pool Member:", 1)
+    assert "Traffic                    ServerSide" in pool
+    assert pool.index("Current Active Members : 2") < pool.index("Available Members : 2")
+    assert pool.index("Total Requests : 225.1K") < pool.index("Traffic")
+    assert member.index("Status") < member.index("Monitor Status : up") < member.index("Traffic")
+    assert member.index("Traffic") < member.index("Total Requests : 112.5K")

@@ -2,7 +2,7 @@
 
 ## Current position
 
-**Phase 4B is complete for the two-peer manual HA workflow. The next eligible milestone is Phase 5A, output fidelity and deployment, with Sol / Medium for templates. Wait for the owner’s model and section handoff.** Phases 1 through 4A retain their earlier bounded coverage. Live SSH deployment verification remains deferred.
+**Phase 5A is complete for the bounded output profile, Linux wheel, storage recovery and deployment documentation. The next eligible milestone is Phase 5B, regression, with Sol / High. Wait for the owner’s handoff.** A root-managed Linux SSH login and point-build TMOS output capture remain pending verification.
 
 Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
@@ -53,10 +53,12 @@ Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.jso
 
 ## Deployment and next actions
 
-SSH login must automatically launch the simulator for the designated Linux username via ForceCommand. Owner deferred actual SSH deployment verification. The earlier isolated daemon authenticated and rejected forbidden commands/subsystems/forwarding but could not complete PTY login in the unprivileged container. Host SSH was preserved and temporary keys/test daemon removed. Follow deployment/SSH.md for native verification.
+Phase 5A verified the installed Linux wheel on Python 3.10.12, including recovery of an HA checkpoint into a fresh database and save/load after recovery. All 265 tests passed on Python 3.10.12 and 3.12.14. The registered command audit still covers 115 routes and 375 positions. The `ltm-tmos17-illustrative` profile uses the owner’s node, pool, member and HTTPS examples for display layout.
 
-1. Use the Phase 4B walkthrough to validate sync, conflict handling and ownership.
-2. At the next handoff use Sol / Medium for Phase 5A template work. GTM/DNS simulation is outside project scope.
+The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. Use the root-managed host checklist when that host is available. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
+
+1. Use the Phase 5A evidence in TESTING.md for the regression handoff.
+2. At the next handoff use Sol / High for Phase 5B. GTM/DNS simulation is outside project scope.
 3. Preserve Python 3.10, legacy scenarios, atomic peer isolation and the final instructor GUI requirement.
 
 ## Latest owner validation correction

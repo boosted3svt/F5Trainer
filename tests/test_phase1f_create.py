@@ -1,7 +1,9 @@
+import json
 import sqlite3
 import subprocess
 import sys
 from io import StringIO
+from pathlib import Path
 
 import pytest
 
@@ -199,3 +201,37 @@ def test_attachment_discards_old_observation_and_reopen(repo):
     assert shell(repo, ["modify ltm pool HTTP_POOL monitor custom_https_mon"])[0] == 0
     with open_repository(repo.path).read("appliance") as view:
         assert pool.pack() not in view.runtime().facts["ltm-observations"]["appliance"]
+
+
+def test_https_output_uses_resolved_scope_and_preserves_literal_escapes(repo):
+    monitor = (r"""create ltm monitor https /Tenant/app/health defaults-from https interval 5 timeout 16 """
+               r"""send 'GET /health HTTP/1.1\r\nX-Example: "quoted"\r\n\r\n' recv "200 OK" """)
+    code, out, err = shell(repo, [
+        "create auth partition Tenant", "create sys folder /Tenant/app", monitor,
+        "cd /Tenant/app", "show ltm monitor https health",
+    ])
+    assert code == 0, err
+    assert out.splitlines() == [
+        "Ltm::Monitor::HTTPS /Tenant/app/health",
+        "  Defaults From : /Common/https",
+        "  Interval : 5",
+        "  Receive String : 200 OK",
+        r'  Send String : GET /health HTTP/1.1\r\nX-Example: "quoted"\r\n\r\n',
+        "  Timeout : 16",
+    ]
+    code, config, err = shell(repo, ["list ltm monitor https /Tenant/app/health"])
+    assert code == 0, err
+    assert config.startswith("ltm monitor https /Tenant/app/health {")
+    assert r"""send 'GET /health HTTP/1.1\r\nX-Example: "quoted"\r\n\r\n'""" in config
+
+
+def test_https_show_matches_illustrative_supported_fields(repo):
+    source = Path(__file__).parents[1] / "fixtures/ltm/owner-https-example-003.json"
+    fixture = json.loads(source.read_text())
+    fields = fixture["fields"]
+    create = (f"create ltm monitor https HTTPS_HEALTH_MON defaults-from https "
+              f"interval {fields['Interval']} timeout {fields['Timeout']} "
+              f"""send '{fields["Send String"]}' recv '{fields["Receive String"]}'""")
+    code, out, err = shell(repo, [create, "show ltm monitor https HTTPS_HEALTH_MON"])
+    assert code == 0, err
+    assert out.splitlines() == [fixture["heading"], *(f"  {key} : {value}" for key, value in fields.items())]

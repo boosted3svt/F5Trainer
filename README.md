@@ -13,7 +13,7 @@ python -m pip install -e '.[test]'
 python -m simulator --database exercise.sqlite
 ```
 
-A new database starts empty. The prompt identifies the simulated appliance. Use help or ? to see registered forms, cd /ltm to navigate, Tab for route completion, and the up arrow for session history. An open quote or brace continues on another line. Ctrl-C cancels input. exit or quit ends the session.
+A new database starts empty. The prompt identifies the simulated appliance. Use `help` for arguments and options or `?` for command names. Use `cd /ltm` to navigate, Tab for completion, and the up arrow for session history. An open quote or brace continues on another line. Ctrl-C cancels input. exit or quit ends the session.
 
 ## Prepare and reset the acceptance exercise
 
@@ -68,7 +68,7 @@ python -m pip wheel --no-deps -w /tmp/f5trainer-wheels .
 printf '%s\n' 'show ltm pool training_pool members' 'quit' | python -m simulator --database training.sqlite
 ```
 
-Replay returns nonzero if any command fails. Detailed acceptance outcomes and limitations are in [TESTING.md](TESTING.md). Native SSH deployment is described in [deployment/SSH.md](deployment/SSH.md).
+Replay returns nonzero if any command fails. Detailed acceptance outcomes and limitations are in [TESTING.md](TESTING.md). See [native Linux installation and SSH](deployment/SSH.md) and [exercise database recovery](deployment/RECOVERY.md).
 
 ## Extend
 

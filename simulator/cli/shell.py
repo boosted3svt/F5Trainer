@@ -13,6 +13,7 @@ from simulator.rendering.results import Diagnostic, Text
 from simulator.rendering.renderer import Rendered, RenderError
 
 from .completion import ShellCompleter
+from .help import usage
 from .parser import Atom, CommandError, Incomplete, parse
 from .registry import Arguments, Bound, Context, Operation, Registry, Result, word
 
@@ -54,6 +55,10 @@ def build_registry() -> Registry:
         return Result(location(context.module or (() if context.scope == ("Common",) else context.scope)))
 
     def help_text(context: Context, args: Bound) -> Result:
+        lines = sorted({usage(path, operation) for path, operation in registry.routes(context)})
+        return Result("Simulator command usage (Tab shows available values)\n" + "\n".join(lines))
+
+    def commands(context: Context, args: Bound) -> Result:
         paths = sorted({" ".join(path) for path, _ in registry.routes(context)})
         return Result("\n".join(paths))
 
@@ -61,7 +66,7 @@ def build_registry() -> Registry:
         return Result(exit_requested=True)
 
     registry.register(Operation("cd", (), Arguments((word,)), cd))
-    for name, handler in (("pwd", pwd), ("help", help_text), ("?", help_text),
+    for name, handler in (("pwd", pwd), ("help", help_text), ("?", commands),
                           ("exit", leave), ("quit", leave)):
         registry.register(Operation(name, (), Arguments(), handler))
     return registry

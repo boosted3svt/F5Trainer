@@ -147,3 +147,14 @@ def test_recovery_and_eof_diagnostic():
     status = replay(["}", "cd /ltm", "pwd", "edit {"], build_registry(), out, err)
     assert status == 1 and out.getvalue() == "/ltm\n"
     assert "at 1:1" in err.getvalue() and "unclosed block" in err.getvalue()
+
+
+def test_help_includes_available_options_and_context():
+    registry = build_registry()
+    registry.register(Operation("show", ("lab", "fixture"), Arguments(
+        (word,), {"details": ()}, optional_positional=1), lambda *_: Result()))
+    context = Context(("lab",))
+    text = registry.execute(parse("help"), context).text
+    assert "show fixture [<text>] — options details" in text
+    assert "show lab fixture [<text>] — options details" in text
+    assert "show fixture" in registry.execute(parse("?"), context).text.splitlines()

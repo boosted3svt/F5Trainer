@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 4B complete. Next eligible section is Phase 5A, output fidelity and deployment, Sol / Medium for templates, pending owner handoff.** The [Phase 4B walkthrough](PHASE4B.md) demonstrates divergence, sync and manual failover across persistent peers. Wider networking/system/RBAC coverage, SSH host verification and the final instructor GUI retain their prior roadmap positions.
+**Current position · Phase 5A complete for the bounded TMOS output profile, wheel, recovery workflow and deployment guides. Next eligible section is Phase 5B, regression, Sol / High, pending owner handoff.** Exact appliance output and root-managed host SSH login remain verification items. The final instructor GUI retains its scheduled milestone.
 
 The owner removed GTM/DNS simulation from project scope. It accounted for all of the former Phase 4C.
 
@@ -52,3 +52,5 @@ Owner validation follow-up after 4A adds nested pool-member creation, optional p
 Whole-surface completion follow-up audits all registered routes/options/nested values across modules and adds typed live references plus a labeled offline reference catalog. Current generated coverage is 104 command routes / 366 schema positions; 139 F5-maintained resource paths are reference-only where unsupported. Complete TMOS 17.x grammar remains unverified because official reference retrieval is unavailable. This correction does not begin Phase 4B.
 
 Phase 4B exit covers two independently stored peers, manual directional sync with dependency validation, conflict protection, trust/link exercises, one movable traffic group, restart/checkpoint isolation and peer-aware shell completion. See [Phase 4B](PHASE4B.md).
+
+Phase 5A exit covers the illustrative LTM output profile, registry-generated help, Python 3.10 Linux wheel, checkpoint recovery and packaged ForceCommand validation. The cloud daemon’s PTY limitation and release evidence gaps are recorded in [TESTING.md](TESTING.md).

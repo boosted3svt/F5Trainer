@@ -1,14 +1,14 @@
 """Bounded read views based on owner examples. Unverified defaults stay absent."""
 from dataclasses import dataclass
 import json
+import re
 
 from simulator.cli.parser import CommandError
 from simulator.cli.registry import Arguments, Bound, Operation, Result, word
-from simulator.engine.state import ObjectKey, StateError
+from simulator.engine.state import StateError
 from .runtime import observations, member_configuration
 from .objects import key_for
-
-PROFILE = "ltm-owner-example-001"
+from .tmos17 import PROFILE, render_block, render_config, render_monitor
 
 
 @dataclass(frozen=True)
@@ -42,6 +42,28 @@ class ConfigView:
     fields: tuple[tuple[str, str], ...]
 
 
+@dataclass(frozen=True)
+class HTTPSMonitorView:
+    name: str
+    fields: tuple[tuple[str, str], ...]
+
+
+def display_name(key, *, qualified=False):
+    if qualified or key.scope != ("Common",):
+        return "/" + "/".join((*key.scope, key.name))
+    return key.name
+
+
+def _monitor_string(value):
+    # The parser stores escape sequences verbatim. Pick a delimiter that
+    # preserves the stored value when a list line is used in another command.
+    for quote in ('"', "'"):
+        pattern = r"(?:[^" + quote + r"\\]|\\[\s\S])*"
+        if re.fullmatch(pattern, value):
+            return quote + value + quote
+    return json.dumps(value)
+
+
 def _atom(value):
     if not isinstance(value, str) or not value or any(c.isspace() or c in '{}"\\' for c in value):
         raise StateError("reference view requires a single unescaped atom")
@@ -68,31 +90,11 @@ def config_view(resource, key, properties):
         elif name == "source-address-translation":
             rendered = "{ type " + _atom(value["type"]) + (" pool " + _atom(value["pool"]) if "pool" in value else "") + " }"
         elif name in resource.quoted:
-            rendered = json.dumps(value)
-            if resource == MONITOR:
-                rendered = '"' + value + '"'
+            rendered = _monitor_string(value) if resource == MONITOR else json.dumps(value)
         else:
             rendered = _atom(value)
         fields.append((name, rendered))
-    return ConfigView(resource, _atom(key.name), tuple(fields))
-
-
-def render_config(view):
-    body = "\n".join(f"    {name} {value}" for name, value in view.fields)
-    return f"ltm {view.resource.kind} {view.name} {{\n{body}\n}}"
-
-
-def render_block(view):
-    rule = "-" * 68
-    lines = [rule, view.title, rule]
-    for heading, fields in view.sections:
-        lines.append(heading)
-        lines.extend(f"  {label} : {value}" for label, value in fields)
-        lines.append("")
-    for child in view.children:
-        lines.extend("  | " + line for line in render_block(child).splitlines())
-        lines.append("")
-    return "\n".join(lines).rstrip()
+    return ConfigView(resource, _atom(display_name(key)), tuple(fields))
 
 
 def section(data, name):
@@ -104,7 +106,7 @@ def section(data, name):
 
 
 def operational_view(resource, key, properties, data, include_members):
-    title = f"Ltm::{resource.heading}: {key.name}"
+    title = f"Ltm::{resource.heading}: {display_name(key)}"
     if resource == NODE:
         title += f" ({properties['address'].value})"
     children = []
@@ -114,15 +116,22 @@ def operational_view(resource, key, properties, data, include_members):
             address = props["address"]
             port = name.rsplit(":", 1)[1]
             children.append(Block(f"Ltm::Pool Member: {name} ({address}:{port})",
-                                  tuple(section(observed, h) for h in ("Status", "Traffic"))))
-    return Block(title, tuple(section(data, h) for h in ("Status", "Traffic")), tuple(children))
+                                  sections(observed, server_side=True)))
+    return Block(title, sections(data, server_side=resource in (NODE, POOL)), tuple(children))
+
+
+def sections(data, *, server_side):
+    status = section(data, "Status")
+    heading, traffic = section(data, "Traffic")
+    return status, (heading + "                    ServerSide" if server_side else heading, traffic)
 
 
 def register(registry, repository, *, appliance="appliance", scope=("Common",)):
-    """Install read forms. Scope is supplied by the host until path rules are verified."""
+    """Install the illustrative profile and its scoped read forms."""
     register_monitor_inventory(registry)
     registry.renderer.register(PROFILE, ConfigView, render_config)
     registry.renderer.register(PROFILE, Block, render_block)
+    registry.renderer.register(PROFILE, HTTPSMonitorView, render_monitor)
 
     def handler(resource, show):
         def run(_context, args):
@@ -133,11 +142,10 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                 with repository.read(appliance) as view:
                     props = view.get(key)
                     if show and resource == MONITOR:
-                        labels = {"defaults-from": "Defaults From", "interval": "Interval",
-                                  "timeout": "Timeout", "send": "Send String", "recv": "Receive String"}
-                        pairs = tuple((labels[prop], str(props[prop].value))
-                                      for prop in resource.properties if prop in props)
-                        result = Block(f"Ltm::Monitor::HTTPS /{'/'.join(scope)}/{name}", (("", pairs),))
+                        fields = {name: str(props[name].value) for name in resource.properties if name in props}
+                        if fields.get("defaults-from") == "https":
+                            fields["defaults-from"] = "/Common/https"
+                        result = HTTPSMonitorView(display_name(key, qualified=True), tuple(fields.items()))
                     elif show:
                         data = observations(view, key)
                         result = operational_view(resource, key, props, data, "members" in args.options)
