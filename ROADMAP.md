@@ -1,6 +1,8 @@
 # Implementation roadmap
 
-**Current position · Phase 4B complete. Next eligible section is Phase 4C, GTM/DNS, Sol / High, pending owner handoff.** The [Phase 4B walkthrough](PHASE4B.md) demonstrates divergence, sync and manual failover across persistent peers. Wider networking/system/RBAC coverage, SSH host verification and the final instructor GUI retain their prior roadmap positions.
+**Current position · Phase 4B complete. Next eligible section is Phase 5A, output fidelity and deployment, Sol / Medium for templates, pending owner handoff.** The [Phase 4B walkthrough](PHASE4B.md) demonstrates divergence, sync and manual failover across persistent peers. Wider networking/system/RBAC coverage, SSH host verification and the final instructor GUI retain their prior roadmap positions.
+
+The owner removed GTM/DNS simulation from project scope. It accounted for all of the former Phase 4C.
 
 | Section | Model and reasoning | Deliverable and exit check |
 | --- | --- | --- |
@@ -15,7 +17,6 @@
 | 3 · Training | Sol / Medium | Scenario schema, timed faults, workloads, snapshots, grading, review and virtual diagnostics. Reproduce runs by seed and accept equivalent solutions. |
 | 4A · Network, system and administration | Sol / High | Bounded topology/reachability and configuration backup/restore; broader resource and administration coverage deferred. See PHASE4A.md. |
 | 4B · HA/config-sync | Astra / High | Model peer divergence, sync eligibility, ownership and failover. Validate peer-local effects across a restart. |
-| 4C · GTM/DNS | Sol / High | Model data centers, servers, virtual servers, monitors, pools, Wide IPs and synthetic answers. Show an availability change propagating to the answer. |
 | 5A · Output fidelity and deployment | Sol / Medium for templates | Expand verified release profiles, help, coverage and operator docs. Validate native CPU-only Linux packaging, persistent storage recovery and restricted SSH deployment documentation. |
 | 5B · Regression | Sol / High | Run cross-module regression, isolation, safety and release-specific golden suites. Tests also accompany each earlier section. |
 | 5C · Architectural review | Astra / Extra High | Audit extension contracts, evidence gaps, reproducibility, deployment limits and coverage claims. |

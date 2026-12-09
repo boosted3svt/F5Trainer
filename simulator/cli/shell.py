@@ -24,7 +24,7 @@ def location(parts: tuple[str, ...]) -> str:
 def build_registry() -> Registry:
     registry = Registry()
     # Module navigation only. These names do not advertise any object operations.
-    for name in ("ltm", "net", "sys", "auth", "cm", "gtm"):
+    for name in ("ltm", "net", "sys", "auth", "cm"):
         registry.register_module((name,))
 
     def cd(context: Context, args: Bound) -> Result:

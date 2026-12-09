@@ -2,7 +2,7 @@
 
 ## Current position
 
-**Phase 4B is complete for the two-peer manual HA workflow. The next eligible milestone is Phase 4C, GTM/DNS, with Sol / High. Wait for the owner’s model and section handoff.** Phases 1 through 4A retain their earlier bounded coverage. Live SSH deployment verification remains deferred.
+**Phase 4B is complete for the two-peer manual HA workflow. The next eligible milestone is Phase 5A, output fidelity and deployment, with Sol / Medium for templates. Wait for the owner’s model and section handoff.** Phases 1 through 4A retain their earlier bounded coverage. Live SSH deployment verification remains deferred.
 
 Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
@@ -56,7 +56,7 @@ Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.jso
 SSH login must automatically launch the simulator for the designated Linux username via ForceCommand. Owner deferred actual SSH deployment verification. The earlier isolated daemon authenticated and rejected forbidden commands/subsystems/forwarding but could not complete PTY login in the unprivileged container. Host SSH was preserved and temporary keys/test daemon removed. Follow deployment/SSH.md for native verification.
 
 1. Use the Phase 4B walkthrough to validate sync, conflict handling and ownership.
-2. At the next handoff use Sol / High for Phase 4C.
+2. At the next handoff use Sol / Medium for Phase 5A template work. GTM/DNS simulation is outside project scope.
 3. Preserve Python 3.10, legacy scenarios, atomic peer isolation and the final instructor GUI requirement.
 
 ## Latest owner validation correction

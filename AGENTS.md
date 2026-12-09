@@ -15,14 +15,14 @@ Read ARCHITECTURE.md, ROADMAP.md, COMMAND_COVERAGE.md and TESTING.md before chan
 - Research routine F5 syntax and semantics directly using official documentation and F5-maintained sources. Pin retrieved source revisions in the evidence record. Use existing knowledge to guide searches and label unverified details. Ask the owner for expertise when a significant ambiguity remains after research, or for appliance-only observations that available references cannot establish.
 
 
-- The owner accepted Phase 1G with live SSH verification deferred to deployment and authorized Phase 2, which is now complete for the coverage matrix subsets. Phase 3 is complete for the documented bounded training engine. Phase 4A is complete for PHASE4A.md; Phase 4B is complete for PHASE4B.md. Next is Phase 4C / Sol / High, pending owner handoff. Retain ForceCommand auto-launch for the designated username. Keep STATE.md, ROADMAP.md and TESTING.md synchronized after any meaningful progress or blocker.
+- The owner accepted Phase 1G with live SSH verification deferred to deployment and authorized Phase 2, which is now complete for the coverage matrix subsets. Phase 3 is complete for the documented bounded training engine. Phase 4A is complete for PHASE4A.md; Phase 4B is complete for PHASE4B.md. Next is Phase 5A, output fidelity and deployment, pending owner handoff. Use Sol / Medium for template work. Retain ForceCommand auto-launch for the designated username. Keep STATE.md, ROADMAP.md and TESTING.md synchronized after any meaningful progress or blocker.
 - The project has a local checkpoint commit. Preserve subsequent working-tree changes. Do not clean/reset them. Do not assume temporary virtual environments, keys or processes persist. Recreate dependencies from pyproject.toml if needed.
 
 - Pool-member list output must show administrative session/state consistently: user-enabled/user-up defaults, user-disabled for graceful disable, user-down for forced offline. The owner clarified that live monitor health belongs in show. Preserve monitor health independently when changing administration.
 
 - Availability must propagate node → member → pool → default-pool VIP. Empty/all-ineligible pools make the VIP unavailable while its administration remains enabled. Node failures project disabled(parent) only in show Session Status; list retains member-owned configuration and preserve their own overrides for recovery.
 
-- Phase 4A topology is opt-in per scenario. Configuration archives exclude instructor runtime/progress and are not appliance-compatible UCS files. Instructor GUI is required at final handoff, separate from optional AI; preserve no REST. Do not enter HA/GTM from 4A.
+- Phase 4A topology is opt-in per scenario. Configuration archives exclude instructor runtime/progress and are not appliance-compatible UCS files. Instructor GUI is required at final handoff, separate from optional AI; preserve no REST. GTM/DNS simulation is outside project scope by owner decision.
 
 - Pool-member creation/add/replace must accept endpoint atoms and nested property blocks. Do not require explicit pool mode/monitor; round-robin has sourced default provenance, and an unspecified monitor stays absent. Preserve v1 configuration archive restore compatibility under appliance-network-v2.
 

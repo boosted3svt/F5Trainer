@@ -124,3 +124,7 @@ The generated paired-shell audit covers 115 routes and 375 schema positions. Rou
 An offline wheel build and install were exercised outside the checkout on Python 3.10.12. A real PTY showed the group-name Tab menu, completed a partial group name, submitted the push, transferred ownership and switched peers. A new shell process opened B and read the synchronized node description, In Sync status and B’s active ownership. An initial install used a read-only default uv cache. Selecting the writable build cache completed installation.
 
 Exact TMOS 17.x output still requires an appliance capture. The comparison, rollback and ownership tests validate simulator behavior. [Scope and reproduction](PHASE4B.md)
+
+## GTM/DNS scope removal
+
+After removing the GTM navigation placeholder, all 260 tests passed on Python 3.10.12. The generated completion audit still matches the checked-in executable command inventory.

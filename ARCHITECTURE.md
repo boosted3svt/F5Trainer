@@ -14,7 +14,7 @@ The uploaded BIG-IP TMSH Training Simulator project specification governs scope.
 
 ## Extension contract
 
-Use explicit registration at startup, from trusted Python packages under simulator/modules. Group descriptors by ltm, net, sys, auth, cm and gtm. A release profile selects the available descriptors and fixture set. Validate the registry before opening a session. Reject duplicate routes, unresolved type declarations, invalid operation/property combinations and missing rendering contracts.
+Use explicit registration at startup, from trusted Python packages under simulator/modules. Group descriptors by ltm, net, sys, auth and cm. A release profile selects the available descriptors and fixture set. Validate the registry before opening a session. Reject duplicate routes, unresolved type declarations, invalid operation/property combinations and missing rendering contracts.
 
 | Descriptor section | Responsibility |
 | --- | --- |
@@ -71,7 +71,7 @@ Trusted Python formatters are sufficient for this foundation. The provisional fo
 ## Growth boundaries
 
 - Network and system providers expose logical topology, route domains, virtual tables, services and resource counters. Administration contributes partition/folder visibility and role checks before reads, completion and writes.
-- HA models peer devices, explicit synchronization of eligible configuration, divergence, and traffic-group ownership as separate state. Failover changes ownership via events. Sync scope and conflict handling need validation. GTM providers can reference scoped objects and evaluate synthetic answers from availability.
+- HA models peer devices, explicit synchronization of eligible configuration, divergence, and traffic-group ownership as separate state. Failover changes ownership via events. Sync scope and conflict handling need validation.
 - Instructor controls load versioned declarative scenarios, inject events, snapshot/reset worlds and grade state plus recorded observations. An observation records what a trainee viewed. Hidden faults and grading data stay outside trainee projections. Optional AI may consume instructor-facing summaries in a later phase.
 - Use trusted packaged templates and schemas, safe YAML/JSON parsing and bounded input. Diagnostic names select allowlisted simulator handlers. Host command execution, real network clients, host path traversal, simulated address binding, Tcl execution, REST and real data-plane operations are outside the design. Local storage access is limited to simulator-owned data. SSH terminates at the Linux management service. Simulated addresses remain data.
 

@@ -88,7 +88,7 @@ All objectives must pass for a graded exercise to pass. An empty objective list 
 
 The trainee can inspect show sys log ltm and use the allowlisted run util ping ADDRESS and run util curl URL forms. Output is explicitly marked synthetic. Diagnostics search only simulated nodes/virtuals and project their current status. Unknown targets return unknown. Arbitrary flags, shell commands, pipelines, host files and other diagnostic tools are unsupported.
 
-Logs are simulator event records, not a claim of byte-for-byte TMOS syslog fidelity. These diagnostics do not evaluate real routing, DNS, TLS or packet flow. Networking, HA and GTM scenarios can be added in their appliance-expansion phases.
+Logs are simulator event records, not a claim of byte-for-byte TMOS syslog fidelity. These diagnostics do not evaluate real routing, DNS, TLS or packet flow.
 
 ## Opt-in topology (version 2)
 

@@ -27,7 +27,7 @@ Instructor Python functions observe, probe and advance in simulator.modules.ltm.
 
 These aggregation and timeout policies are simulator approximations requiring TMOS 17.x behavioral validation. Probe timing is controlled explicitly by the instructor. The full scheduler and richer workloads belong to the training phase. No configured addresses are contacted. Unknown health remains unknown. Administrative reasons use an explicit Simulator: prefix where exact wording is unverified. No inherited defaults are invented.
 
-The illustrative reference stores formatted counters. New exercises use raw integer counters. Workload simulation rejects abbreviated counter snapshots rather than guessing their original values. Counter rendering currently uses raw integers. reset-stats, display switches, qualified paths, IPv6, other LTM families, broader networking/administration, HA and GTM remain unimplemented.
+The illustrative reference stores formatted counters. New exercises use raw integer counters. Workload simulation rejects abbreviated counter snapshots rather than guessing their original values. Counter rendering currently uses raw integers. reset-stats, display switches, qualified paths, IPv6, other LTM families, broader networking/administration and HA were outside the initial slice.
 
 ## Evidence
 
@@ -120,7 +120,7 @@ Opt-in `network` is a version-2 scenario field with explicit enabled boolean and
 
 UCS-style load restores running objects/dependencies and updates the saved configuration for the selected appliance. Time, hidden faults, counters, pending events, grading/history and peers are retained; a normal trainee trace and synthetic archive event can be appended. Deleted objects may need fresh operational observations after restoration. Archives themselves are retained and travel with full-world instructor checkpoints. Unsupported/broken-reference archives fail atomically.
 
-NET-SYS-001 source revision, hashes, validation gaps and URLs are recorded in [fixtures/network/evidence-001.json](fixtures/network/evidence-001.json). F5-maintained sources establish properties and some UCS forms; they do not establish exact 17.x output. All new operational views/errors remain explicitly simulator-labeled. Trunks, route domains, ARP, platform metrics/services, user/RBAC expansion, HA and GTM remain unimplemented.
+NET-SYS-001 source revision, hashes, validation gaps and URLs are recorded in [fixtures/network/evidence-001.json](fixtures/network/evidence-001.json). F5-maintained sources establish properties and some UCS forms; they do not establish exact 17.x output. All new operational views/errors remain explicitly simulator-labeled. Trunks, route domains, ARP, platform metrics/services, user/RBAC expansion and HA were outside Phase 4A.
 
 ## Nested pool-member creation correction
 
