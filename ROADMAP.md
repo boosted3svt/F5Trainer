@@ -66,4 +66,4 @@ The authorized runtime follow-up adds VIP workload attribution and shared-pool a
 The live dashboard redesign is proposed in deployment/LIVE_DASHBOARD.md, with an interactive preview in deployment/dashboard-preview.html. Approval of the live runtime behavior is the next boundary. Admin/admin credentials and missing-VIP browser validation are the immediate production follow-up.
 
 
-The owner approved live dashboard implementation. Production now includes continuous scheduling, persistent per-VIP generators, node/member health overlays, cycling and contextual controls. Release gates are the full regression suites, browser workflow, background container checks and image publication. Optional AI remains a separate decision.
+The owner approved live dashboard implementation. Production now includes continuous scheduling, persistent per-VIP generators, node/member health overlays, cycling and contextual controls. Release gates passed with 290 tests on Python 3.10/3.12, browser workflow checks, background container acceptance and image publication. Optional AI remains a separate decision.
