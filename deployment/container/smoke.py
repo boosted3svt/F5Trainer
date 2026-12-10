@@ -123,6 +123,13 @@ def smoke(lab):
         command(trainee, "list ltm node ssh_check", b"address 192.0.2.75")
         assert lab.act("/exercise", action="advance", seconds="7", requests="6", virtual="/Common/training_vip")[0] == 303
         command(trainee, "show ltm virtual training_vip", b"Packets In : 6")
+        command(trainee, "run util bash", b"Simulator bash environment")
+        command(trainee, "pi\t -c 1 web01", b'"result": "available"')
+        command(trainee, "curl http://192.0.2.10", b'"result": "available"')
+        command(trainee, "cat /var/log/l\t", b"status-transition")
+        command(trainee, "tail -n 2 /var/log/audit", b"Simulator synthetic event log")
+        command(trainee, "tmsh show ltm virtual training_vip", b"Packets In : 6")
+        command(trainee, "exit", b"(tmos)#")
         command(trainee, "exit", b"closed")
     assert "ssh_check" in lab.http("/review", True)[1]
     auth = lab.auth
@@ -177,6 +184,18 @@ def live_smoke(lab):
     assert live_summary(lab) == paused
     assert lab.act("/exercise", action="stop-fault",id="1")[0] == 303
     assert live_summary(lab)["monitor"] == "up"
+    assert lab.act("/exercise", action="failure", kind="node",node="/Common/web01",behavior="down")[0] == 303
+    with lab.connect(known=True) as trainee:
+        until(trainee,b"(tmos)#")
+        command(trainee,"run util bash",b"Simulator bash environment")
+        command(trainee,"ping web01",b'"result": "unavailable"')
+        command(trainee,"curl http://192.0.2.10",b'"result": "unavailable"')
+        assert lab.act("/exercise",action="stop-fault",id="2")[0] == 303
+        command(trainee,"ping web01",b'"result": "available"')
+        command(trainee,"curl http://192.0.2.10",b'"result": "available"')
+        command(trainee,"cat /var/log/ltm",b"status-transition")
+        command(trainee,"exit",b"(tmos)#")
+        command(trainee,"exit",b"closed")
     persisted = live_summary(lab)
     run("docker","rm","-f",lab.name)
     lab.start()

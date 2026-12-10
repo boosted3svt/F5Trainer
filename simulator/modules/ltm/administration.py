@@ -38,3 +38,5 @@ def record_changes(edit, key, before, after):
                     record(state, edit.appliance, "parent-administrative-state-change",
                            object=pool.pack(), member=member, parent=key.pack())
     edit.set_runtime(state, changed=[key])
+    from simulator.diagnostics.transitions import log_transitions
+    log_transitions(edit)

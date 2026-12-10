@@ -75,6 +75,7 @@ class Bound:
 class Context:
     module: Path = ()
     scope: Path = ("Common",)
+    shell: str = "tmsh"
 
 
 @dataclass(frozen=True)

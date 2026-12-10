@@ -177,3 +177,11 @@ All 290 tests passed on Python 3.10.12 and 3.12.14. The live-runtime regressions
 Headless Chromium exercised real authenticated HTML forms, guided selectors, rate configuration, cycling, automatic HTML panel refresh, preserved unfinished inputs, and a 390px viewport. The container acceptance test verified continuous progression without an open browser or SSH session, freezing under Pause, persisted generator/fault state and counters after replacement, plus the existing SSH/web/password-only Compose checks. A duplicate scheduler is rejected by its singleton lock. Runtime UI refresh is two seconds and scheduler resolution is one second.
 
 The publication workflow passed all three container acceptance groups, including rejection of a duplicate scheduler, and an anonymous pull retrieved the released digest. [Release workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48649084638)
+
+## Simulated bash and fault-aware diagnostics
+
+All 308 tests passed on Python 3.10.12 and 3.12.14. Added regressions cover shell-mode entry/exit, one-shot TMSH quoting, bounded echo summaries, virtual cat/tail, diagnostics during node/member failures and recovery, dependent status transitions, persisted logs, read-only diagnostics and completion across shell commands, log paths, known targets and nested TMSH syntax. The administrative invariant test now excludes the derived operational-log cache alongside logs/audit metadata while continuing to assert unchanged health/counters.
+
+Negative tests forbid host process/network calls and reject arbitrary file paths, pipelines, redirects, expansion, unsupported tools and file URLs. The completion contract suite passed and the regenerated audit covers 116 registered routes and 375 schema positions. The LTM reference catalog remains 139 paths.
+
+Real SSH acceptance passed simulated-bash Tab completion, log reads, one-shot tmsh and return to TMSH. An instructor node fault made both ping and curl report unavailable. Stopping it made both available again. The same container checks also verified continuous background operation, pause/persistence, host identity and password-only Compose login. Exact TMOS 17.x utility output and syslog wording remain validation-limited in fixtures/diagnostics/evidence-001.json.

@@ -58,7 +58,7 @@ def render(repo, device, form, field, select):
         traffic_form = form("Traffic generator", traffic, [("traffic", "Start / apply rate")])
         fault = (
             '<p>Choose the fault type and target to reveal its controls.</p>' +
-            select("Fault type", "kind", [("", "Choose a fault type…"), ("member", "Pool member health failure"), ("node", "Node health failure")]) +
+            select("Fault type", "kind", [("", "Choose a fault type…"), ("member", "Pool member health failure"), ("node", "Node health / reachability failure")]) +
             '<div data-pool-step hidden>' + select("Pool", "pool", [("", "Choose a pool…"), *((p,p) for p in sorted(pools))]) + '</div>' +
             '<div data-member-step hidden>' + select("Pool member", "member", [("", "Choose a member…")]) + '</div>' +
             '<div data-node-step hidden>' + select("Node", "node", [("", "Choose a node…"), *((n,n) for n in nodes)]) + '</div>' +

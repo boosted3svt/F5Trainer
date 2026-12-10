@@ -44,7 +44,9 @@ def command(properties, member="web_node_01:443"):
 def test_disable_offline_enable_and_reopen(exercise):
     repo = exercise
     with repo.read("appliance") as view:
-        original = view.runtime().pack()
+        initial = view.runtime()
+        initial.facts.pop("ltm-status-cache", None)
+        original = initial.pack()
     for properties, expected, available in [
         ("session user-disabled", "disabled", "available"),
         ("state user-down session user-disabled", "forced-offline", "offline"),
@@ -63,6 +65,7 @@ def test_disable_offline_enable_and_reopen(exercise):
             state = view.runtime()
             state.facts.pop("audit-log", None)
             state.facts.pop("ltm-log", None)
+            state.facts.pop("ltm-status-cache", None)
             assert state.pack() == original
     _, out, _ = run(repo, "list ltm pool web_app_pool")
     assert "session user-enabled" in out and "state user-up" in out

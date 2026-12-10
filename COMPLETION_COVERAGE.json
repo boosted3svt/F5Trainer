@@ -394,6 +394,10 @@
       "object_kind": null
     },
     {
+      "command": "run util bash",
+      "object_kind": null
+    },
+    {
       "command": "run util curl",
       "object_kind": null
     },
@@ -2793,17 +2797,23 @@
     },
     {
       "position": "run util curl [argument 1]",
-      "category": "free input",
-      "references": [],
+      "category": "reference",
+      "references": [
+        "ltm.node",
+        "ltm.virtual"
+      ],
       "choices": [],
-      "hint": "text"
+      "hint": "node, VIP, IP address or HTTP(S) URL"
     },
     {
       "position": "run util ping [argument 1]",
-      "category": "free input",
-      "references": [],
+      "category": "reference",
+      "references": [
+        "ltm.node",
+        "ltm.virtual"
+      ],
       "choices": [],
-      "hint": "text"
+      "hint": "node, VIP, IP address or HTTP(S) URL"
     },
     {
       "position": "save sys ucs [argument 1]",

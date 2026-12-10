@@ -193,3 +193,11 @@ The container owns one scheduler process guarded by a persistent singleton lock.
 Version-1 instructor-live facts persist pause state, an anchor generation, per-device generators, fault definitions and cycle origins. Older runtime snapshots gain empty defaults. Independent VIP generators use the shared deterministic workload path and active-owner policy. The clock advances once for the entire world. Invalid stream inputs stop the affected generator with a displayed error while the exercise continues. Removed targets are deactivated on the next tick.
 
 Faults are a derived health overlay over existing observations and topology. Stopped faults remove their contribution, and healthy intervals expose underlying inputs. Node overlays propagate through the existing hierarchy. Administrative mitigation preserves the injected fault. Checkpoints include all live definitions and phase data. HTML polling refreshes read-only panels while retaining unsaved controls. No command parser or dispatcher changes were required.
+
+## Simulated diagnostic shell and operational logs
+
+Session context carries a local shell mode. The registered util bash entry changes that mode. An allowlisted adapter maps virtual log reads and diagnostics to the same registered handlers used by TMSH. One-shot tmsh commands retain the original structural input and current scope. Bash completion delegates nested TMSH input to the schema-driven completer. Session mode does not modify appliance configuration or the dispatcher.
+
+Virtual /var/log/ltm and /var/log/audit read selected-appliance event buckets from the repository. A derived-status cache records status transitions during health/admin/fault mutations and time advancement. The cache uses one immutable status projection per scan and stores no traffic counters. Reads remain observational. Checkpoints include events and their transition baseline so replay and reconnect remain consistent.
+
+The owner approved node faults as host unreachability and member faults as service failure. Diagnostics apply topology, effective health and service-port observations, keeping administrative maintenance separate from backend host/service responsiveness. Configured-node reachability is a documented training assumption. Synthetic structured output preserves evidence limits without asserting point-build syslog or native ping/curl wording.

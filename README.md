@@ -19,6 +19,10 @@ python -m simulator --database exercise.sqlite
 
 A new database starts empty. The prompt identifies the simulated appliance. Use `help` for arguments and options or `?` for command names. Use `cd /ltm` to navigate, Tab for completion, and the up arrow for session history. An open quote or brace continues on another line. Ctrl-C cancels input. exit or quit ends the session.
 
+## Trainee troubleshooting
+
+Use `show sys log ltm` and `show sys log audit` from TMSH. Enter `run util bash` for virtual `cat /var/log/ltm`, `tail -n 20 /var/log/ltm`, `ping`, `curl` and one-shot `tmsh` commands. Use `help` for the supported simulated shell forms and `exit` to return to TMSH. Diagnostic results reflect current injected faults and topology. [Troubleshooting walkthrough](deployment/DOCKER.md#trainee-logs-and-simulated-bash)
+
 ## Prepare and reset the acceptance exercise
 
 These commands are instructor controls outside the trainee shell. prepare requires a new database filename and preserves existing files.

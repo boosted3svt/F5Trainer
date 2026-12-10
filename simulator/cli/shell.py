@@ -13,6 +13,7 @@ from simulator.rendering.results import Diagnostic, Text
 from simulator.rendering.renderer import Rendered, RenderError
 
 from .completion import ShellCompleter
+from . import bash
 from .help import usage
 from .parser import Atom, CommandError, Incomplete, parse
 from .registry import Arguments, Bound, Context, Operation, Registry, Result, word
@@ -87,6 +88,14 @@ def diagnostic(error: CommandError, registry: Registry) -> str:
     return registry.renderer.render(view).text
 
 
+class SessionCompleter(ShellCompleter):
+    def get_completions(self, document, complete_event):
+        if self.context.shell == "bash":
+            yield from bash.completions(document,self.registry,self.context,complete_event)
+        else:
+            yield from super().get_completions(document,complete_event)
+
+
 def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO, *, peers=None) -> int:
     context = Context()
     pending = ""
@@ -98,8 +107,12 @@ def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO, *
         pending += line.rstrip("\r\n")
         nodes = None
         try:
-            nodes = parse(pending)
-            result = registry.execute(nodes, context)
+            if context.shell == "bash":
+                nodes = ()
+                result = bash.execute(pending,registry,context)
+            else:
+                nodes = parse(pending)
+                result = registry.execute(nodes,context)
         except Incomplete as error:
             incomplete = error
             pending += "\n"
@@ -142,7 +155,7 @@ def interactive(registry: Registry, *, peers=None) -> int:
             pass  # Submit to the common execution path for the diagnostic.
         buffer.validate_and_handle()
 
-    completer = ShellCompleter(registry, context)
+    completer = SessionCompleter(registry, context)
 
     @keys.add("tab")
     def tab(event):
@@ -169,9 +182,15 @@ def interactive(registry: Registry, *, peers=None) -> int:
             if peers:
                 registry = completer.registry = peers.registry
                 hostname = peers.hostname
-            source = session.prompt(f"trainee@({hostname})({location(context.module)})(tmos)# ")
-            nodes = parse(source)
-            result = registry.execute(nodes, context)
+            prompt = (f"[trainee@{hostname}] ~ $ " if context.shell == "bash" else
+                      f"trainee@({hostname})({location(context.module)})(tmos)# ")
+            source = session.prompt(prompt)
+            if context.shell == "bash":
+                nodes = ()
+                result = bash.execute(source,registry,context)
+            else:
+                nodes = parse(source)
+                result = registry.execute(nodes,context)
             rendered = output(result, registry)
             if rendered.text:
                 print(rendered.text, file=sys.stderr if rendered.error else sys.stdout)
@@ -184,6 +203,9 @@ def interactive(registry: Registry, *, peers=None) -> int:
         except KeyboardInterrupt:
             continue
         except EOFError:
+            if context.shell == "bash":
+                context.shell = "tmsh"
+                continue
             return 0
 
 

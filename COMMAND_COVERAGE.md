@@ -172,3 +172,17 @@ Synthetic workload now increments VIP counters alongside pool members, with shar
 
 
 Live instructor scheduling updates existing show counters/health through the shared state engine. Pause/Resume, VIP rate controls and node/member fault lifecycle controls are instructor HTML forms. Existing trainee commands and completion schemas are unchanged. Instructor manual advance requires Pause when live scheduling is configured.
+
+## Simulated bash and log diagnostics
+
+| Entry or command | Supported form |
+| --- | --- |
+| run util bash | Enter the simulated diagnostic shell |
+| cat | /var/log/ltm or /var/log/audit |
+| tail | [-n COUNT] followed by either virtual log path |
+| ping | [-c COUNT] followed by a configured node name or IP |
+| curl | One HTTP(S) URL, with optional service port |
+| tmsh | Return to TMSH, or execute one registered TMSH command |
+| help / exit | Supported diagnostic usage / return to TMSH |
+
+Logs use selected-device repository state. Node reachability faults and matching service faults affect diagnostics according to the owner-approved contract. Structured log entries include dependent node/member/pool/VIP transitions. Shell expansions, pipelines, redirection, arbitrary paths and other Linux utilities remain unsupported. Ping/curl return synthetic state snapshots. Exact appliance log wording, native utility output and point-build shell presentation require validation. The completion audit now contains 116 registered TMSH routes and 375 schema positions. Bash-specific command/path/target and nested TMSH completion have separate regressions.

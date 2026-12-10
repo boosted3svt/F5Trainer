@@ -18,6 +18,8 @@ def observe(edit, key, *, member=None, healthy):
     props = edit.get(key)
     if member is not None and member not in props["members"].value:
         raise StateError("pool member does not exist")
+    from simulator.diagnostics.transitions import log_transitions
+    log_transitions(edit)
     state = edit.runtime()
     health = state.facts.setdefault("ltm-health", {}).setdefault(edit.appliance, {})
     health.setdefault(key.pack(), {})[member or ""] = healthy
@@ -26,6 +28,7 @@ def observe(edit, key, *, member=None, healthy):
     state.event_cursor += 1
     record(state, edit.appliance, "health", object=key.pack(), member=member, healthy=healthy)
     edit.set_runtime(state, changed=[key])
+    log_transitions(edit)
 
 
 def _status(healthy):
@@ -251,6 +254,8 @@ def _advance_step(edit, *, seconds, requests=0, pool=None, virtual=None):
         raise StateError("nonnegative integer seconds and request count required")
     if requests and pool is None:
         raise StateError("workload requires positive time and a pool")
+    from simulator.diagnostics.transitions import log_transitions
+    log_transitions(edit)
     state = edit.runtime()
     if pool is not None:
         data = _observations(edit, pool)
@@ -322,6 +327,7 @@ def _advance_step(edit, *, seconds, requests=0, pool=None, virtual=None):
                 health.setdefault(packed, {})[member] = False
     state.event_cursor += 1
     edit.set_runtime(state)
+    log_transitions(edit)
 
 
 def advance(edit, *, seconds, requests=0, pool=None, virtual=None, peers=()):

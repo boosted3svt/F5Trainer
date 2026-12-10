@@ -4,6 +4,7 @@ from copy import deepcopy
 import fcntl
 
 from simulator.engine.events import record
+from simulator.diagnostics.transitions import log_transitions
 from simulator.engine.state import ObjectKey, StateError
 from simulator.modules.cm import pair
 from simulator.modules.ltm.objects import key_for
@@ -41,6 +42,7 @@ def target_exists(view, key, member):
 def configure(repo, device, data):
     action = data["action"]
     with repo.edit(device) as edit:
+        log_transitions(edit)
         state = edit.runtime()
         cfg = settings(state)
         if action in ("pause", "resume"):
@@ -104,6 +106,7 @@ def configure(repo, device, data):
             raise StateError("Unknown live control.")
         record(state, device, "instructor-" + action, target=data.get("member") or data.get("node") or data.get("virtual") or data.get("id", ""))
         edit.set_runtime(state)
+        log_transitions(edit)
 
 
 def tick(repo):

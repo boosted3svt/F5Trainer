@@ -103,3 +103,33 @@ The container runs the exercise continuously, even when the trainee disconnects 
 - Checkpoints include generator settings, faults, cycle phase and pause state. Restoring or starting an exercise coordinates with the scheduler and still requires the trainee to disconnect. Container replacement resumes logical progress without generating traffic or replaying cycles for container downtime. A new scenario starts fresh with no live generators or injected live faults.
 
 The instructor CLI remains available for automation. Pause the live exercise before manually advancing time. Running the native Python shell/CLI alone retains deterministic manual stepping. The background scheduler is launched by the container entry point.
+
+## Trainee logs and simulated bash
+
+From the trainee TMSH prompt, use:
+
+```text
+show sys log ltm
+show sys log audit
+run util bash
+```
+
+At the simulated bash prompt, try:
+
+```text
+cat /var/log/ltm
+tail -n 20 /var/log/ltm
+cat /var/log/audit
+ping -c 4 192.0.2.10
+curl http://192.0.2.10:80/
+tmsh show ltm pool training_pool members
+exit
+```
+
+Exit returns to TMSH. A subsequent TMSH exit disconnects SSH. Tab completes the supported shell commands, virtual log paths and current diagnostic targets. Prefixing a command with tmsh delegates to the existing TMSH parser and completion engine. Quoted TMSH property values survive this delegation.
+
+The LTM virtual log includes timestamped synthetic health inputs and derived node, pool-member, pool and VIP status transitions. Administrative changes remain visible in the audit virtual log. Each device in an HA exercise has its own logs. Log contents persist in the exercise database and checkpoints.
+
+The owner-approved diagnostic model treats a configured node as reachable unless node health or topology contradicts it. A Node health / reachability failure blocks ping and direct curl. A pool-member failure affects the matching service port and can leave ping working. Direct curl uses service health independently of administrative disable, while a VIP diagnostic derives default-pool eligibility. Unconfigured endpoints, unsupported service ports and conflicting service observations return unknown. Reads do not advance the clock or send traffic.
+
+Responses are synthetic structured snapshots, with a bounded echo count for ping. Log lines and prompt formatting remain simulator output. The source/evidence limits are in fixtures/diagnostics/evidence-001.json.
