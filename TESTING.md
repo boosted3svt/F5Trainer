@@ -167,3 +167,5 @@ The image publication run passed both SSH/web and password-only Compose smoke ch
 
 
 Instructor design follow-up checks cover browser-side VIP requirements, authenticated script delivery, default admin/admin credentials and rejection of the old instructor username. Headless Chromium exercised the standalone preview's guided selectors, traffic start, cyclic health transitions, stop/delete actions, mobile overflow and JavaScript errors. The preview uses sample objects and does not drive the production repository.
+
+All seven instructor-form tests passed on Python 3.10.12. The admin/admin image passed local and GitHub Actions container smoke checks, including SSH/web and password-only Compose deployment.
