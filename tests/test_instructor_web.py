@@ -56,3 +56,55 @@ def test_peer_controls(console):
     assert request(console, query="peer=unknown")[0] == 400
     assert request(console, data={"action": "connected", "condition": "down"}, query="peer=bigip-b")[0] == 303
     assert "Current condition: down" in request(console, query="peer=bigip-a")[1]
+
+
+def test_launch_resets_clock_and_rearms_events(console):
+    import json
+    from simulator.appliance import open_repository
+    from simulator.modules.ltm.objects import key_for
+    from simulator.modules.ltm.runtime import observations
+
+    document = json.loads((console.library / "basic-web.json").read_text())
+    document["events"][0]["at"] = 15
+    assert request(console, data={"action": "author", "name": "timed",
+                                 "document": json.dumps(document)})[0] == 303
+    assert request(console, data={"action": "advance", "seconds": 60, "requests": 0, "pool": ""})[0] == 303
+    assert request(console, "/scenarios", {"action": "launch", "scenario": "timed"})[0] == 303
+    assert "0s</strong>" in request(console)[1]
+    assert "At 15s" in request(console)[1]
+    repo = open_repository(console.db)
+    with repo.read("appliance") as view:
+        assert view.runtime().clock == 0
+        assert len(view.runtime().pending) == 1
+    assert request(console, data={"action": "advance", "seconds": 14, "requests": 0, "pool": ""})[0] == 303
+    assert "At 15s" in request(console)[1]
+    pool = key_for("ltm.pool", "training_pool", ("Common",))
+    with repo.read("appliance") as view:
+        assert observations(view, pool)["members"]["web02:80"]["Status"]["Monitor Status"] == "up"
+    assert request(console, data={"action": "advance", "seconds": 1, "requests": 0, "pool": ""})[0] == 303
+    assert "No pending events" in request(console)[1]
+
+    with repo.read("appliance") as view:
+        assert observations(view, pool)["members"]["web02:80"]["Status"]["Monitor Status"] == "down"
+    assert request(console, "/scenarios", {"action": "launch", "scenario": "timed"})[0] == 303
+    with repo.read("appliance") as view:
+        assert view.runtime().clock == 0
+        assert len(view.runtime().pending) == 1
+        assert observations(view, pool)["members"]["web02:80"]["Status"]["Monitor Status"] == "up"
+
+
+def test_blocked_start_preserves_selection_for_retry(console):
+    import fcntl
+    from simulator.appliance import open_repository
+
+    assert request(console, data={"action": "advance", "seconds": 60, "requests": 0, "pool": ""})[0] == 303
+    with (console.db.parent / "session.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        status, body = request(console, "/scenarios", {"action": "launch", "scenario": "ha-web"})
+        assert status == 400
+        assert "Refreshing this page does not apply the change" in body
+        assert '<option value="ha-web" selected>' in body
+    assert "60s</strong>" in request(console)[1]
+    assert request(console, "/scenarios", {"action": "launch", "scenario": "ha-web"})[0] == 303
+    with open_repository(console.db).read("appliance") as view:
+        assert view.runtime().clock == 0

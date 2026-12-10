@@ -50,7 +50,7 @@ def replace_world(root):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
-            raise StateError("End the trainee SSH session, then try again.") from error
+            raise StateError("End the trainee SSH session, then click Start scenario or Restore checkpoint again. Refreshing this page does not apply the change.") from error
         yield
 
 
@@ -80,7 +80,7 @@ class Instructor:
                     with TemporaryDirectory(dir=self.custom) as tmp:
                         staged = load_scenario(Path(tmp) / "world", self.scenarios()[data["scenario"]])
                         repo.restore_checkpoint(staged.path)
-            return "Exercise restored" if action == "restore" else "Scenario started"
+            return "Exercise restored" if action == "restore" else "Scenario started at 0s with its initial health and scheduled events restored"
         if action == "author":
             name = data["name"]
             target = named_file(self.custom, name, ".json")
@@ -162,9 +162,9 @@ class Instructor:
             catalog = self.scenarios()
             choice = query.get("template","basic-web")
             body.append(form("Start an exercise", select("Scenario","scenario",[(n,n) for n in catalog],choice) +
-                             '<p>Replaces the current exercise. Save a checkpoint to return to it.</p>', [("launch","Start scenario")]))
+                             '<p>Select a scenario, then click Start scenario to begin at 0s. Disconnect the trainee first. Save a checkpoint to return to the current exercise.</p>', [("launch","Start scenario")]))
             templates = " ".join(f'<a href="{url(page,template=n)}">{esc(n)}</a>' for n in catalog)
-            body.append(form("Author a scenario", f'<p>Start from {templates}</p>' + field("New scenario name","name",required=True) +
+            body.append(form("Author a scenario", f'<p>Load an editing template {templates}</p>' + field("New scenario name","name",required=True) +
                              f'<label>Scenario JSON<textarea name="document" rows="18">{esc(catalog[choice].read_text())}</textarea></label>',
                              [("author","Validate and save")]))
         elif page == "Checkpoints":
@@ -209,8 +209,16 @@ class Instructor:
                 data = {k:v[-1] for k,v in parse_qs(env["wsgi.input"].read(length).decode(), keep_blank_values=True,max_num_fields=16).items()}
                 if not secrets.compare_digest(data.get("csrf","").encode(), self.csrf.encode()):
                     return reply("403 Forbidden","Reload the page before submitting")
-                message = self.act(repo,data,device)
-                location = "/" + page.lower() + "?" + urlencode({"message":message,
+                try:
+                    message = self.act(repo,data,device)
+                except StateError as error:
+                    if data["action"] not in ("launch", "restore"):
+                        raise
+                    if data["action"] == "launch" and data.get("scenario") in self.scenarios():
+                        query["template"] = data["scenario"]
+                    return reply("400 Bad Request", self.page(repo,page,peer,device,query,str(error)))
+                destination = "exercise" if data["action"] in ("launch", "restore") else page.lower()
+                location = "/" + destination + "?" + urlencode({"message":message,
                     "peer":"" if data["action"] in ("launch","restore") else peer})
                 return reply("303 See Other",extra=[("Location",location)])
             if env["REQUEST_METHOD"] != "GET":

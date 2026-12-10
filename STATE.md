@@ -74,3 +74,9 @@ The reference inventory includes all 139 resource paths extracted from 22 pinned
 ## Phase 6A deployment checkpoint
 
 The owner authorized the instructor GUI, two-port Docker deployment and GHCR publication through GitHub Actions. Implementation and local acceptance are complete. All 272 tests passed on Python 3.10.12 and 3.12.14. Real SSH login and instructor HTTP passed on Docker, including the paired-to-single restore guard, host-key verification and volume reuse. See deployment/DOCKER.md for the server walkthrough. The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48474278282) published image revision `9c32628`. The initial key-only release digest was `sha256:d5bb76b8fc2fc0d0ba4e4d3898cec5d891d0f596f39ca2d3aa3d3bef17267b17`. Phase 6B is optional and requires a separate handoff.
+
+## Instructor scenario restart follow-up
+
+The owner observed a retained 60-second clock after a start was blocked by a connected trainee, followed by disconnect and refresh. A blocked start performs no replacement. The GUI now preserves the selected scenario on the retry form and explicitly requires another Start scenario click. Successful start/reset returns to Exercise, with a fresh-start confirmation. Regression tests verify a 60-second prior exercise resets to zero, a failure at 15 seconds remains pending until then, starting the same scenario rearms health/events, and blocked starts preserve the old world and selected scenario.
+
+Pending owner-requested traffic change: synthetic VIP counters must reflect attributed workload, and shared pools aggregate workload across VIPs. Pool-targeted requests need explicit VIP attribution when the pool has multiple VIPs. This remains queued for the next change.
