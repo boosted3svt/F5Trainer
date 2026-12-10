@@ -185,3 +185,5 @@ All 308 tests passed on Python 3.10.12 and 3.12.14. Added regressions cover shel
 Negative tests forbid host process/network calls and reject arbitrary file paths, pipelines, redirects, expansion, unsupported tools and file URLs. The completion contract suite passed and the regenerated audit covers 116 registered routes and 375 schema positions. The LTM reference catalog remains 139 paths.
 
 Real SSH acceptance passed simulated-bash Tab completion, log reads, one-shot tmsh and return to TMSH. An instructor node fault made both ping and curl report unavailable. Stopping it made both available again. The same container checks also verified continuous background operation, pause/persistence, host identity and password-only Compose login. Exact TMOS 17.x utility output and syslog wording remain validation-limited in fixtures/diagnostics/evidence-001.json.
+
+The simulated-bash release passed the GitHub Actions container checks and an anonymous pull verified the published image. [Publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48656018627)
