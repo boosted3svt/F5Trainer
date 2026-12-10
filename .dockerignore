@@ -1,0 +1,11 @@
+*
+!simulator/
+!simulator/**
+!scenarios/
+!scenarios/**
+!pyproject.toml
+!deployment/
+!deployment/container/
+!deployment/container/**
+**/__pycache__
+deployment/container/smoke.py

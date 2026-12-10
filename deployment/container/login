@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+umask 007
+exec flock --shared /data/world/session.lock /usr/local/bin/python -I -m simulator --database /data/world/exercise.sqlite --ssh-login

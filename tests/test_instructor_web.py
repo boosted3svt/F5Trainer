@@ -1,0 +1,58 @@
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import urlencode
+
+import pytest
+
+from simulator.instructor.app import Instructor
+from simulator.training.scenario import load_scenario
+
+
+@pytest.fixture
+def console(tmp_path):
+    library = Path(__file__).resolve().parents[1] / "scenarios"
+    (tmp_path / "world").mkdir()
+    app = Instructor(tmp_path, library, "testing")
+    load_scenario(app.db, library / "failed-web-member.json")
+    return app
+
+
+def request(app, path="/", data=None, query=""):
+    encoded = urlencode(dict(data, csrf=app.csrf)).encode() if data else b""
+    response = []
+    body = app({"PATH_INFO": path, "QUERY_STRING": query, "HTTP_AUTHORIZATION": app.auth.decode(),
+                "REQUEST_METHOD": "POST" if data else "GET", "CONTENT_LENGTH": str(len(encoded)),
+                "wsgi.input": BytesIO(encoded)}, lambda status, headers: response.append(status))
+    return int(response[0][:3]), body[0].decode()
+
+
+def test_author_and_launch(console):
+    data = {"action": "author", "name": "custom", "document": '{"version":1,"commands":[]}'}
+    assert request(console, data=dict(data, document='{"version":17}'))[0] == 400
+    assert request(console, data=dict(data, name="../custom"))[0] == 400
+    assert not console.scenarios().get("custom")
+    assert request(console, data=data)[0] == 303
+    assert request(console, data=data)[0] == 400
+    assert "failed-web-member" in request(console)[1]
+    assert request(console, data={"action": "launch", "scenario": "custom"})[0] == 303
+    assert "training_pool" not in request(console)[1]
+    assert "no grading rubric" in request(console, "/review")[1]
+
+
+def test_scheduled_fault_and_checkpoint(console):
+    target = '["/Common/training_pool", "web01:80"]'
+    assert request(console, data={"action": "fault", "target": target, "at": 7})[0] == 303
+    assert "At 7s · training_pool / web01:80 · unhealthy" in request(console)[1]
+    assert request(console, data={"action": "checkpoint", "name": "before"})[0] == 303
+    assert request(console, data={"action": "advance", "seconds": 9, "requests": 0, "pool": ""})[0] == 303
+    assert "No pending events" in request(console)[1]
+    assert request(console, data={"action": "restore", "checkpoint": "before"})[0] == 303
+    assert "At 7s" in request(console)[1]
+    assert request(console, data={"action": "restore", "checkpoint": "../world/exercise"})[0] == 400
+
+
+def test_peer_controls(console):
+    assert request(console, data={"action": "launch", "scenario": "ha-web"})[0] == 303
+    assert request(console, query="peer=unknown")[0] == 400
+    assert request(console, data={"action": "connected", "condition": "down"}, query="peer=bigip-b")[0] == 303
+    assert "Current condition: down" in request(console, query="peer=bigip-a")[1]

@@ -163,3 +163,6 @@ Names accept simple and /Common-qualified forms. [Behavior and limits](PHASE4B.m
 | `help`, `?` | Registry-generated command usage and compact route list, respectively. Tab offers live values and labeled reference entries. |
 
 The [node/pool fixture](fixtures/ltm/owner-example-001.json) and [HTTPS monitor fixture](fixtures/ltm/owner-https-example-003.json) are illustrative 17.x references with no point build. The official online reference returned HTTP 503 during Phase 5A. Exact appliance output, defaults and error text remain validation gaps.
+
+
+Phase 6A adds instructor forms and deploys the existing trainee command registry over SSH. The command inventory and its TMOS fidelity limits also apply inside the image.

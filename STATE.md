@@ -2,7 +2,7 @@
 
 ## Current position
 
-**Phase 5C architectural review is complete. The next eligible milestone is Phase 6A, instructor GUI and Docker deployment. Wait for the owner’s handoff.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
+**Phase 6A is authorized. The GUI and Docker deployment are implemented. Verify GHCR publication before marking distribution complete.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
 
 Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
 
@@ -72,3 +72,7 @@ The owner re-stressed completion at every route/word/nest/module and approved la
 A real Python 3.10.12 PTY displayed all three pools at the reported reference position, completed a unique partial reference and executed the change. A built wheel outside the checkout verified live pool reference completion and its packaged offline catalog. New test descriptors get typed nested/reference completion without parser/dispatcher edits.
 
 The reference inventory includes all 139 resource paths extracted from 22 pinned F5-maintained SDK modules. It is not verified as ALL TMOS 17.x commands/properties: CloudDocs redirect/503 and TechDocs 404 prevented the official full-reference comparison. LTM_COMMAND_INVENTORY.md records scope and gaps. Unsupported entries show explicit labels and never execute; unknown property grammars are not invented. Regenerate COMPLETION_COVERAGE.json via python -m simulator.cli.completion_audit after descriptor changes. This was the last checkpoint before Phase 4B.
+
+## Phase 6A deployment checkpoint
+
+The owner authorized the instructor GUI, two-port Docker deployment and GHCR publication through GitHub Actions. Implementation and local acceptance are complete. All 272 tests passed on Python 3.10.12 and 3.12.14. Real SSH login and instructor HTTP passed on Docker, including the paired-to-single restore guard, host-key verification and volume reuse. See deployment/DOCKER.md for the server walkthrough. Check the image workflow and GHCR tag for distribution status before advancing. Phase 6B is optional and requires a separate handoff.

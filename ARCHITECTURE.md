@@ -172,3 +172,10 @@ Group membership, trust, link condition and ownership live in the exercise envel
 LTM node, pool, member, virtual and HTTPS monitor views use the `ltm-tmos17-illustrative` profile. Display templates in `simulator/modules/ltm/tmos17.py` receive projected fields and apply layout and field ordering. Output profiles are independent of the dependency profile and SQLite schema. The command help view derives its syntax from the executing registry, which also supplies Tab completion.
 
 Checkpoint restore sets the new world revision above the current revision, the checkpoint revision and all imported save revisions. The next `save sys config` therefore sorts after the imported saves when recovering into a fresh world. Backup and recovery use the same CLI and SQLite transactions as instructor reset.
+
+
+## Instructor and trainee deployment
+
+OpenSSH forces an interactive session into the existing simulator. A separate Linux account runs one Gunicorn worker serving authenticated HTML forms. Scenario preparation, runtime controls, peer resolution, grading and checkpoint recovery call the same Python services as the instructor CLI. The console stores authored scenario files and checkpoints in an instructor-only directory. It stages and validates a scenario before publishing or replacing the exercise.
+
+The trainee session holds a shared file lock across peer selection and command execution. Starting an exercise or restoring a full checkpoint requires the exclusive lock and reports a connected trainee immediately. SQLite transactions coordinate ordinary commands and instructor operations during a session. Startup seeds a new volume once and retains SSH identity, exercise contents and instructor credentials on replacement. The recommended mapping restricts HTTP to loopback and uses the host's SSH tunnel or a TLS reverse proxy for remote access. [Deployment](deployment/DOCKER.md)

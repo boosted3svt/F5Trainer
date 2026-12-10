@@ -1,0 +1,28 @@
+#!/bin/bash
+set -eu
+umask 077
+install -d -m 0750 -o root -g trainer /data
+install -d -m 0700 /data/ssh
+install -d -m 0700 -o instructor /data/instructor
+install -d -m 2770 -g trainer /data/world
+install -m 0644 /run/secrets/trainee.pub /etc/ssh/trainee.pub
+ssh-keygen -lf /etc/ssh/trainee.pub >/dev/null
+if [ ! -s /data/ssh/host ]; then ssh-keygen -q -t ed25519 -N '' -f /data/ssh/host; fi
+if [ ! -s /data/instructor/password ]; then
+    python -c 'import secrets;print(secrets.token_urlsafe(24))' > /data/instructor/password
+fi
+chown instructor /data/instructor/password
+touch /data/world/session.lock
+chgrp trainer /data/world/session.lock
+chmod 0660 /data/world/session.lock
+if [ ! -e /data/world/exercise.sqlite ]; then
+    runuser -u instructor -- python -I -m simulator.training --database /data/world/exercise.sqlite prepare --scenario scenarios/failed-web-member.json
+fi
+chmod 0660 /data/world/exercise.sqlite
+/usr/sbin/sshd -t -f container/sshd_config
+/usr/sbin/sshd -D -e -f /opt/f5trainer/container/sshd_config &
+ssh_pid=$!
+setpriv --reuid=instructor --regid=instructor --init-groups gunicorn --no-control-socket --workers 1 --bind 0.0.0.0:8080 --timeout 120 'simulator.instructor.app:create_app()' &
+web_pid=$!
+trap 'kill "$ssh_pid" "$web_pid" 2>/dev/null || true' TERM INT EXIT
+wait -n "$ssh_pid" "$web_pid"

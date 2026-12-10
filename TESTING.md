@@ -148,3 +148,7 @@ Four tests in `tests/test_phase5b.py` use the normal trainee registry and instru
 The new restore and diagnostic tests reproduced the bugs before the fixes. Exact point-build appliance output still needs a validated capture. End-to-end SSH launch, instructor web access and persistence across Docker container replacement remain Phase 6A checks.
 
 Phase 5C review reproduced stale peer selection across a live checkpoint reset and confirmed 269 passing tests on Python 3.10.12. [Findings and Phase 6A acceptance criteria](PHASE5C.md)
+
+## Phase 6A deployment acceptance
+
+All 272 tests passed on Python 3.10.12 and 3.12.14. Form regressions cover scenario validation and atomic publication, scheduled member failures, full-exercise restore, scoped file names and peer selection. The container smoke test builds on real OpenSSH and localhost HTTP. It checks authentication, CSRF rejection, connected-peer restore refusal, trainee writes visible in Review, an instructor advance while connected, reconnect and replacement with retained host identity, credentials and exercise state. It passed locally using the Docker image. Run it before each GHCR publication. [Smoke test](deployment/container/smoke.py) · [Deployment](deployment/DOCKER.md)

@@ -2,7 +2,11 @@
 
 Native Python management-plane training simulator for a single trainee using bounded TMOS 17.x command forms. Current execution status and exact resume actions are in [STATE.md](STATE.md). Supported forms and validation limits are in [COMMAND_COVERAGE.md](COMMAND_COVERAGE.md).
 
-## Install and launch
+## Deploy on your server
+
+Use the Docker image for direct trainee SSH login and the browser-based instructor console. Both services share a persistent exercise. The deployment guide includes the public key mount, port mappings, sign-in and container replacement commands. [Docker deployment](deployment/DOCKER.md)
+
+## Install and launch with Python
 
 Use Python 3.10 or newer. Run from the repository root.
 

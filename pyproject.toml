@@ -21,3 +21,4 @@ include = ["simulator*"]
 "simulator.cli" = ["grammar.lark"]
 
 "simulator.reference" = ["*.json"]
+"simulator.instructor" = ["*.css"]

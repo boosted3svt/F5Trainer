@@ -1,0 +1,14 @@
+Port 22
+HostKey /data/ssh/host
+AllowUsers f5trainee
+AuthenticationMethods publickey
+AuthorizedKeysFile /etc/ssh/trainee.pub
+PasswordAuthentication no
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+UsePAM no
+DisableForwarding yes
+PermitUserRC no
+PermitTTY yes
+ForceCommand /opt/f5trainer/container/login

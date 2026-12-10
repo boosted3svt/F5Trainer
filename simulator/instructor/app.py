@@ -1,0 +1,224 @@
+"""Server-rendered instructor forms for a single local training installation."""
+import base64
+import fcntl
+import html
+import json
+import os
+import re
+import secrets
+from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, urlencode
+
+from simulator.appliance import open_repository
+from simulator.cli.parser import CommandError
+from simulator.engine.state import ObjectKey, StateError
+from simulator.modules.cm import pair
+from simulator.training import control
+from simulator.training.scenario import load_scenario, unique_keys
+
+PAGES = ("Exercise", "Scenarios", "Checkpoints", "Review")
+LIMIT = 1024 * 1024
+STYLE = Path(__file__).with_name("style.css").read_text()
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def named_file(directory, name, suffix):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", name):
+        raise ValueError("Use up to 64 letters, digits, hyphens or underscores for the name.")
+    return directory / (name + suffix)
+
+
+def select(label, name, values, selected=None):
+    options = "".join(f'<option value="{esc(k)}" {"selected" if k == selected else ""}>{esc(v)}</option>'
+                      for k, v in values)
+    return f'<label>{esc(label)}<select name="{name}">{options}</select></label>'
+
+
+def field(label, name, kind="text", value="", required=False):
+    return (f'<label>{esc(label)}<input type="{kind}" name="{name}" value="{esc(value)}" '
+            f'{"required" if required else ""}></label>')
+
+
+@contextmanager
+def replace_world(root):
+    with (root / "session.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise StateError("End the trainee SSH session, then try again.") from error
+        yield
+
+
+class Instructor:
+    def __init__(self, root, library, password):
+        self.root, self.library = Path(root), Path(library)
+        if not password:
+            raise ValueError("Instructor password required")
+        self.auth = b"Basic " + base64.b64encode(("instructor:" + password).encode())
+        self.csrf = secrets.token_urlsafe(32)
+        self.db = self.root / "world/exercise.sqlite"
+        self.custom = self.root / "instructor/scenarios"
+        self.checkpoints = self.root / "instructor/checkpoints"
+        for folder in (self.custom, self.checkpoints):
+            folder.mkdir(parents=True, exist_ok=True)
+
+    def scenarios(self):
+        return {p.stem: p for folder in (self.library, self.custom) for p in sorted(folder.glob("*.json"))}
+
+    def act(self, repo, data, device):
+        action = data["action"]
+        if action in ("launch", "restore"):
+            with replace_world(self.db.parent):
+                if action == "restore":
+                    repo.restore_checkpoint(named_file(self.checkpoints, data["checkpoint"], ".sqlite"))
+                else:
+                    with TemporaryDirectory(dir=self.custom) as tmp:
+                        staged = load_scenario(Path(tmp) / "world", self.scenarios()[data["scenario"]])
+                        repo.restore_checkpoint(staged.path)
+            return "Exercise restored" if action == "restore" else "Scenario started"
+        if action == "author":
+            name = data["name"]
+            target = named_file(self.custom, name, ".json")
+            if name in self.scenarios():
+                raise ValueError("Choose a new scenario name.")
+            document = json.loads(data["document"], object_pairs_hook=unique_keys)
+            with TemporaryDirectory(dir=self.custom) as tmp:
+                draft = Path(tmp) / "draft.json"
+                draft.write_text(json.dumps(document, indent=2))
+                load_scenario(Path(tmp) / "verify.sqlite", draft)
+                os.link(draft, target)
+            return "Validated and saved scenario"
+        if action == "checkpoint":
+            repo.checkpoint(named_file(self.checkpoints, data["name"], ".sqlite"))
+            return "Checkpoint saved"
+        if action == "advance":
+            seconds, requests = int(data["seconds"]), int(data["requests"])
+            if requests > 100000:
+                raise ValueError("Use at most 100000 requests per advance.")
+            control.step(repo, seconds=seconds, requests=requests, pool=data["pool"] or None, appliance=device)
+        elif action in ("fault", "recover", "probe"):
+            pool, member = json.loads(data["target"])
+            if action == "probe":
+                control.probe_response(repo, pool=pool, member=member, response=data["response"] or None, appliance=device)
+            else:
+                control.inject(repo, pool=pool, member=member, healthy=action == "recover",
+                               at=int(data["at"]) if data.get("at") else None, appliance=device)
+        elif action in ("trusted", "connected") and data["condition"] in ("up", "down"):
+            pair.set_condition(repo, action, data["condition"] == "up")
+        else:
+            raise ValueError("Unknown instructor action")
+        return "Applied " + action
+
+    def page(self, repo, page, peer, device, query, message):
+        with repo.read(device) as view:
+            state = view.runtime()
+            training = state.facts.get("training", {}).get(device, {})
+            cfg = state.facts.get("ha")
+            pools = {"/" + "/".join((*k.scope, k.name)): v
+                     for k, v in view.records().items() if k.kind == "ltm.pool"}
+        def url(tab, **params):
+            return "/" + tab.lower() + "?" + esc(urlencode({"peer": peer, **params}))
+        def form(title, content, buttons):
+            actions = "".join(f'<button name="action" value="{k}">{v}</button>' for k, v in buttons)
+            return (f'<form method="post" action="{url(page)}"><h2>{title}</h2>'
+                    f'<input type="hidden" name="csrf" value="{self.csrf}">{content}<footer>{actions}</footer></form>')
+        nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{tab}</a>' for tab in PAGES)
+        summary = f'<div class="summary"><b>{esc(training.get("id", "Training exercise"))}</b><span>Simulation time <strong>{state.clock}s</strong></span></div>'
+        body = []
+        if cfg:
+            links = " ".join(f'<a href="/{page.lower()}?{esc(urlencode({"peer": n}))}" aria-current="{str(pair.peer_ids(cfg)[n] == device).lower()}">{esc(n)}</a>' for n in cfg["devices"])
+            body.append(f'<div class="peers">Device {links}</div>')
+        if page == "Exercise":
+            if training.get("description"):
+                body.append('<p class="description">' + esc(training["description"]) + '</p>')
+            body.append(form("Advance time", field("Seconds","seconds","number",5,True) +
+                             field("Synthetic requests","requests","number",0,True) +
+                             select("Pool","pool",[("", "Clock only"), *((p,p) for p in pools)]),
+                             [("advance","Advance")]))
+            targets = [(json.dumps([p,m]), f"{p} · {m}") for p in pools for m in pools[p]["members"].value]
+            if targets:
+                body.append(form("Member health", select("Pool member","target",targets) +
+                                 field("At simulation second (blank for now)","at","number"),
+                                 [("fault","Fail member"),("recover","Recover member")]))
+            probe_targets = [(value, label) for value, label in targets
+                             if (monitor := pools[json.loads(value)[0]].get("monitor"))
+                             and monitor.value not in ("http", "/Common/http", "none")]
+            if probe_targets:
+                body.append(form("HTTPS probe", select("Pool member","target",probe_targets) +
+                                 field("Synthetic response (blank for failure)","response"), [("probe","Apply response")]))
+            if cfg:
+                for key, title in (("connected","Peer link"),("trusted","Device trust")):
+                    body.append(form(title, f'<p>Current condition: {"up" if cfg[key] else "down"}</p>' +
+                                     select("Condition","condition",[("up","Up"),("down","Down")]), [(key,"Apply")]))
+            pending = [e for e in state.pending if e.get("appliance") == device]
+            body.append('<section><h2>Scheduled events</h2>' + ("".join(
+                f'<p>At {esc(e["at"])}s · {esc(ObjectKey.unpack(e["pool"]).name)} / {esc(e["member"])} · {"healthy" if e["healthy"] else "unhealthy" if e["healthy"] is False else "unknown"}</p>' for e in pending) or '<p>No pending events</p>')+'</section>')
+        elif page == "Scenarios":
+            catalog = self.scenarios()
+            choice = query.get("template","basic-web")
+            body.append(form("Start an exercise", select("Scenario","scenario",[(n,n) for n in catalog],choice) +
+                             '<p>Replaces the current exercise. Save a checkpoint to return to it.</p>', [("launch","Start scenario")]))
+            templates = " ".join(f'<a href="{url(page,template=n)}">{esc(n)}</a>' for n in catalog)
+            body.append(form("Author a scenario", f'<p>Start from {templates}</p>' + field("New scenario name","name",required=True) +
+                             f'<label>Scenario JSON<textarea name="document" rows="18">{esc(catalog[choice].read_text())}</textarea></label>',
+                             [("author","Validate and save")]))
+        elif page == "Checkpoints":
+            body.append(form("Save exercise",field("Checkpoint name","name",required=True),[("checkpoint","Save checkpoint")]))
+            files = sorted(p.stem for p in self.checkpoints.glob("*.sqlite"))
+            if files:
+                body.append(form("Restore exercise",select("Checkpoint","checkpoint",[(n,n) for n in files]) +
+                                 '<p>Restores both configuration and instructor progress.</p>',[("restore","Restore checkpoint")]))
+        elif training:
+            review = control.report(repo,"review",device)
+            objectives = review["grade"]["objectives"]
+            body.append("<section><h2>Objectives</h2>" + ("".join(f'<p>{esc(o["id"])} · {"Passed" if o["passed"] else "Pending"}</p>' for o in objectives) or "<p>Ungraded exercise</p>")+"</section>")
+            body.append("<section><h2>Command history</h2>" + ("".join(f'<p><small>{e["clock"]}s · {"OK" if e["success"] else "Rejected"}</small><br><code>{esc(e["command"])}</code></p>' for e in reversed(review["history"])) or "<p>No commands recorded</p>")+"</section>")
+            body.append("<section><h2>Exercise events</h2>"+ "".join(f'<p>{esc(e["clock"])}s · {esc(e["event"])}</p>' for e in reversed(review["events"]))+"</section>")
+        else:
+            body.append("<section>This scenario has no grading rubric.</section>")
+        return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
+                f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}<p role="status">{esc(message)}</p>'
+                f'<div class="grid">{"".join(body)}</div></main></html>')
+
+    def __call__(self, env, start):
+        headers = [("Cache-Control","no-store"), ("X-Content-Type-Options","nosniff"),
+                   ("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
+        def reply(status, body="", extra=()):
+            start(status, headers + list(extra) + [("Content-Type","text/html; charset=utf-8")])
+            return [body.encode()]
+        if not secrets.compare_digest(env.get("HTTP_AUTHORIZATION","").encode(), self.auth):
+            return reply("401 Unauthorized","Instructor sign-in required",[("WWW-Authenticate",'Basic realm="F5Trainer instructor"')])
+        page = env.get("PATH_INFO","/").strip("/").capitalize() or "Exercise"
+        if page not in PAGES:
+            return reply("404 Not Found","Page unavailable")
+        try:
+            query = dict((k,v[-1]) for k,v in parse_qs(env.get("QUERY_STRING", ""),max_num_fields=8).items())
+            repo = open_repository(self.db)
+            peer = query.get("peer","")
+            device = pair.resolve(repo, peer or None)
+            if env["REQUEST_METHOD"] == "POST":
+                length = int(env.get("CONTENT_LENGTH") or 0)
+                if not 0 < length <= LIMIT:
+                    return reply("413 Payload Too Large","Form size exceeds limit")
+                data = {k:v[-1] for k,v in parse_qs(env["wsgi.input"].read(length).decode(), keep_blank_values=True,max_num_fields=16).items()}
+                if not secrets.compare_digest(data.get("csrf","").encode(), self.csrf.encode()):
+                    return reply("403 Forbidden","Reload the page before submitting")
+                message = self.act(repo,data,device)
+                location = "/" + page.lower() + "?" + urlencode({"message":message,
+                    "peer":"" if data["action"] in ("launch","restore") else peer})
+                return reply("303 See Other",extra=[("Location",location)])
+            if env["REQUEST_METHOD"] != "GET":
+                return reply("405 Method Not Allowed")
+            return reply("200 OK",self.page(repo,page,peer,device,query,query.get("message","")))
+        except (ValueError, KeyError, OSError, CommandError, TypeError) as error:
+            return reply("400 Bad Request",f'<h1>Action unavailable</h1><p>{esc(error)}</p><a href="/">Return to exercise</a>')
+
+
+def create_app():
+    return Instructor(Path("/data"), Path("/opt/f5trainer/scenarios"), Path("/data/instructor/password").read_text().strip())
