@@ -4,7 +4,7 @@ Native Python management-plane training simulator for a single trainee using bou
 
 ## Deploy on your server
 
-Use the Docker image for direct trainee SSH login and the browser-based instructor console. Both services share a persistent exercise. The deployment guide includes the public key mount, port mappings, sign-in and container replacement commands. [Docker deployment](deployment/DOCKER.md)
+Use the Docker image for direct trainee SSH login and the browser-based instructor console. Both services share a persistent exercise. Use [compose.yaml](compose.yaml) for password-based trainee SSH with configurable ports. The deployment guide covers setting the password, public-key login, instructor sign-in and container replacement. [Docker deployment](deployment/DOCKER.md)
 
 ## Install and launch with Python
 

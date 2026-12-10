@@ -2,7 +2,7 @@
 
 ## Current position
 
-**Phase 6A is complete.** GitHub Actions published the Linux amd64 instructor GUI and trainee SSH image to `ghcr.io/boosted3svt/f5trainer:latest`. A clean pull succeeded without registry credentials. Use the [Docker deployment guide](deployment/DOCKER.md) for port mappings, SSH key setup, instructor sign-in and persistent storage.
+**Phase 6A is complete.** GitHub Actions published the Linux amd64 instructor GUI and trainee SSH image to `ghcr.io/boosted3svt/f5trainer:latest`. A clean pull succeeded without registry credentials. Use the [Docker deployment guide](deployment/DOCKER.md) for password login with Compose, public-key setup, configurable ports, instructor sign-in and persistent storage.
 
 The required roadmap ends here. Phase 6B is optional AI work and requires separate owner approval and model selection. Existing point-build output validation and the bounded command inventory remain documented in COMMAND_COVERAGE.md.
 
@@ -73,4 +73,4 @@ The reference inventory includes all 139 resource paths extracted from 22 pinned
 
 ## Phase 6A deployment checkpoint
 
-The owner authorized the instructor GUI, two-port Docker deployment and GHCR publication through GitHub Actions. Implementation and local acceptance are complete. All 272 tests passed on Python 3.10.12 and 3.12.14. Real SSH login and instructor HTTP passed on Docker, including the paired-to-single restore guard, host-key verification and volume reuse. See deployment/DOCKER.md for the server walkthrough. The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48474278282) published image revision `9c32628`. The verified registry digest is `sha256:d5bb76b8fc2fc0d0ba4e4d3898cec5d891d0f596f39ca2d3aa3d3bef17267b17`. Phase 6B is optional and requires a separate handoff.
+The owner authorized the instructor GUI, two-port Docker deployment and GHCR publication through GitHub Actions. Implementation and local acceptance are complete. All 272 tests passed on Python 3.10.12 and 3.12.14. Real SSH login and instructor HTTP passed on Docker, including the paired-to-single restore guard, host-key verification and volume reuse. See deployment/DOCKER.md for the server walkthrough. The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48474278282) published image revision `9c32628`. The initial key-only release digest was `sha256:d5bb76b8fc2fc0d0ba4e4d3898cec5d891d0f596f39ca2d3aa3d3bef17267b17`. Phase 6B is optional and requires a separate handoff.

@@ -33,6 +33,11 @@ class Deployment:
         run("docker", "start", self.name)
         self.web_port = self.port(8080)
         self.ssh_port = self.port(22)
+        self.wait_for_web()
+        password = run("docker", "exec", self.name, "cat", "/data/instructor/password")
+        self.auth = "Basic " + base64.b64encode(("instructor:" + password).encode()).decode()
+
+    def wait_for_web(self):
         deadline = time.monotonic() + 30
         while True:
             try:
@@ -41,10 +46,8 @@ class Deployment:
             except OSError:
                 pass
             if time.monotonic() > deadline:
-                raise RuntimeError(run("docker", "logs", self.name))
+                raise RuntimeError("Instructor console did not become ready")
             time.sleep(.2)
-        password = run("docker", "exec", self.name, "cat", "/data/instructor/password")
-        self.auth = "Basic " + base64.b64encode(("instructor:" + password).encode()).decode()
 
     def port(self, port):
         return int(run("docker", "port", self.name, str(port)).rsplit(":", 1)[1])
@@ -65,13 +68,18 @@ class Deployment:
         token = re.search(r'name="csrf" value="([^"]+)"', body)[1]
         return self.http(path, True, dict(data, csrf=token))
 
-    def connect(self, known=False):
+    def connect(self, known=False, askpass=None):
+        env = dict(os.environ, TERM="dumb")
+        auth = ["-oBatchMode=yes", "-i", str(self.key)]
+        if askpass:
+            env.update(SSH_ASKPASS=str(askpass), SSH_ASKPASS_REQUIRE="force", DISPLAY=":0")
+            auth = ["-oPreferredAuthentications=password", "-oNumberOfPasswordPrompts=1"]
         return subprocess.Popen(
-            ["ssh", "-F", "/dev/null", "-tt", "-oBatchMode=yes", "-oIdentitiesOnly=yes",
+            ["ssh", "-F", "/dev/null", "-tt", *auth, "-oIdentitiesOnly=yes",
              "-oHostKeyAlias=f5trainer-test", "-oUserKnownHostsFile=" + str(self.tmp / "known"),
              "-oStrictHostKeyChecking=" + ("yes" if known else "accept-new"),
-             "-p", str(self.ssh_port), "-i", str(self.key), "f5trainee@127.0.0.1"],
-            env=dict(os.environ, TERM="dumb"), stdin=subprocess.PIPE,
+             "-p", str(self.ssh_port), "f5trainee@127.0.0.1"],
+            env=env, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
 
@@ -126,6 +134,45 @@ def smoke(lab):
     print("Passed SSH auto-launch, instructor controls, session guard and volume replacement.")
 
 
+def password_compose(lab):
+    secret = lab.tmp / "trainee_password.txt"
+    secret.touch(mode=0o600)
+    secret.write_text(secrets.token_urlsafe(24) + "\n")
+    answer = lab.tmp / "askpass"
+    answer.write_text('#!/bin/sh\ncat "$(dirname "$0")/trainee_password.txt"\n')
+    answer.chmod(0o700)
+    env = dict(os.environ, TRAINEE_PASSWORD_FILE=str(secret), F5TRAINER_IMAGE=lab.image,
+               SSH_BIND="127.0.0.1", SSH_PORT="0", INSTRUCTOR_BIND="127.0.0.1",
+               INSTRUCTOR_PORT="0", F5TRAINER_VOLUME=lab.volume)
+    compose = ["docker", "compose", "-p", lab.name, "-f",
+               str(Path(__file__).resolve().parents[2] / "compose.yaml")]
+
+    def invoke(*args):
+        return subprocess.check_output([*compose, *args], env=env, text=True).strip()
+
+    try:
+        invoke("up", "-d", "--pull", "never")
+        lab.ssh_port = int(invoke("port", "f5trainer", "22").rsplit(":", 1)[1])
+        lab.web_port = int(invoke("port", "f5trainer", "8080").rsplit(":", 1)[1])
+        lab.wait_for_web()
+        # The earlier key-mode test used its own disposable host identity.
+        (lab.tmp / "known").unlink(missing_ok=True)
+        with lab.connect(askpass=answer) as trainee:
+            until(trainee, b"(tmos)#")
+            command(trainee, "list ltm pool training_pool", b"web01:80")
+            command(trainee, "exit", b"closed")
+        wrong = lab.tmp / "wrong-password"
+        wrong.write_text("#!/bin/sh\necho incorrect-password\n")
+        wrong.chmod(0o700)
+        for askpass in (None, wrong):
+            with lab.connect(known=True, askpass=askpass) as trainee:
+                output, _ = trainee.communicate(timeout=10)
+                assert trainee.returncode != 0 and b"Permission denied" in output, output
+        print("Passed password-only Compose login, restricted prompt and mapped web port.")
+    finally:
+        invoke("down", "--volumes")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         lab = Deployment(sys.argv[1], directory)
@@ -134,3 +181,5 @@ if __name__ == "__main__":
         finally:
             subprocess.run(["docker", "rm", "-f", lab.name], stdout=subprocess.DEVNULL)
             subprocess.run(["docker", "volume", "rm", lab.volume], stdout=subprocess.DEVNULL)
+
+        password_compose(lab)

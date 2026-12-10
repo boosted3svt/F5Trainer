@@ -1,0 +1,19 @@
+services:
+  f5trainer:
+    image: ${F5TRAINER_IMAGE:-ghcr.io/boosted3svt/f5trainer:latest}
+    restart: unless-stopped
+    ports:
+      - "${SSH_BIND:-0.0.0.0}:${SSH_PORT:-220}:22"
+      - "${INSTRUCTOR_BIND:-127.0.0.1}:${INSTRUCTOR_PORT:-8080}:8080"
+    volumes:
+      - trainer-data:/data
+    secrets:
+      - trainee_password
+
+secrets:
+  trainee_password:
+    file: ${TRAINEE_PASSWORD_FILE:-./trainee_password.txt}
+
+volumes:
+  trainer-data:
+    name: ${F5TRAINER_VOLUME:-f5trainer-data}

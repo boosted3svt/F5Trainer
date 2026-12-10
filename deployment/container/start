@@ -5,8 +5,19 @@ install -d -m 0750 -o root -g trainer /data
 install -d -m 0700 /data/ssh
 install -d -m 0700 -o instructor /data/instructor
 install -d -m 2770 -g trainer /data/world
-install -m 0644 /run/secrets/trainee.pub /etc/ssh/trainee.pub
-ssh-keygen -lf /etc/ssh/trainee.pub >/dev/null
+key=/run/secrets/trainee.pub
+password_file=/run/secrets/trainee_password
+ssh_options=()
+if [[ -f $password_file && ! -e $key ]]; then
+    python -I container/set_password.py "$password_file"
+    ssh_options=(-o AuthenticationMethods=password -o PasswordAuthentication=yes -o PubkeyAuthentication=no)
+elif [[ -f $key && ! -e $password_file ]]; then
+    install -m 0644 "$key" /etc/ssh/trainee.pub
+    ssh-keygen -lf /etc/ssh/trainee.pub >/dev/null
+else
+    echo "Mount one trainee SSH credential: $password_file or $key." >&2
+    exit 1
+fi
 if [ ! -s /data/ssh/host ]; then ssh-keygen -q -t ed25519 -N '' -f /data/ssh/host; fi
 if [ ! -s /data/instructor/password ]; then
     python -c 'import secrets;print(secrets.token_urlsafe(24))' > /data/instructor/password
@@ -19,8 +30,8 @@ if [ ! -e /data/world/exercise.sqlite ]; then
     runuser -u instructor -- python -I -m simulator.training --database /data/world/exercise.sqlite prepare --scenario scenarios/failed-web-member.json
 fi
 chmod 0660 /data/world/exercise.sqlite
-/usr/sbin/sshd -t -f container/sshd_config
-/usr/sbin/sshd -D -e -f /opt/f5trainer/container/sshd_config &
+/usr/sbin/sshd "${ssh_options[@]}" -t -f container/sshd_config
+/usr/sbin/sshd "${ssh_options[@]}" -D -e -f /opt/f5trainer/container/sshd_config &
 ssh_pid=$!
 setpriv --reuid=instructor --regid=instructor --init-groups gunicorn --no-control-socket --workers 1 --bind 0.0.0.0:8080 --timeout 120 'simulator.instructor.app:create_app()' &
 web_pid=$!
