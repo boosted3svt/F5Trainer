@@ -20,10 +20,10 @@ Scenario selection, authoring, checkpoints and trainee review remain accessible 
 4. Apply health faults through a separate effective overlay over existing health inputs. Stopping/deleting one fault removes its contribution and preserves underlying scenario health, topology and trainee administration. Define precedence for overlapping node/member/topology failures.
 5. Render status from repository reads and refresh the dashboard automatically. HTML forms remain the mutation entry points. Package all scripts/styles locally for offline use. Use conditional controls, native validation and inline error redisplay. Preserve the existing CLI and deterministic manual stepping when live scheduling is paused.
 
-## Decisions for owner review
+## Runtime behavior
 
-- Continue while the trainee is disconnected, or pause automatically.
-- Continue an underlying fault after administrative mitigation, or end it automatically. If automatic termination is selected, define accepted mitigation predicates per fault type. Recovering a health result alone may be a cycle's normal healthy interval.
+- Owner approved continuous traffic and faults while the trainee is disconnected, until the instructor pauses the exercise.
+- Owner approved keeping the underlying fault active after administrative mitigation until the instructor stops it. Re-enabling the object can expose the failure again.
 - Default proposal is one-second scheduler resolution, minimum one-second fault durations, and exercise-wide Pause/Resume. Subsecond scheduling would require a broader time representation change.
 
 ## Acceptance
