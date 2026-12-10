@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F5Trainer · Live instructor dashboard preview</title>
+<style>
+:root{font-family:Inter,Arial,sans-serif;color:#173331;background:#eff3f1;font-size:15px;--green:#146c5a;--line:#d4ded9}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:white;padding:10px 15px;color:inherit}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.45;cursor:default}button:hover:enabled{filter:brightness(.95)}:focus-visible{outline:3px solid #c68835;outline-offset:2px}header{background:#143c36;color:white;padding:20px 4vw;display:flex;justify-content:space-between;align-items:center}header b{font-size:22px;letter-spacing:-.6px}header small{color:#bbd2c9;margin-left:15px}.preview{background:#e2eadd;padding:10px 4vw;font-size:13px;color:#425b47}.shell{max-width:1400px;margin:auto;padding:30px 4vw 60px}.top{display:flex;justify-content:space-between;gap:20px;align-items:start;margin-bottom:25px}h1{font-size:32px;letter-spacing:-1px;margin:6px 0}p{color:#526c65;line-height:1.6;margin:8px 0}.eyebrow{font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#5b746c}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.85fr);gap:22px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:22px}.card h2{font-size:19px;letter-spacing:-.4px;margin:0 0 8px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.badge{display:inline-flex;align-items:center;gap:7px;border-radius:30px;background:#e4f2e9;color:#206747;font-size:12px;padding:6px 10px}.dot{height:7px;width:7px;background:currentColor;border-radius:50%}.muted{background:#edf0ee;color:#697b74}.bad{color:#a83c31;background:#fbece8}label{display:block;font-size:13px;font-weight:600;margin:18px 0 7px}select,input[type=number]{width:100%;padding:11px;border:1px solid #b9cbc2;border-radius:7px;background:#fff;color:#173331}input[type=range]{width:100%;accent-color:var(--green);margin:18px 0}.value{font-size:32px;font-weight:600;letter-spacing:-1px}.unit{font-size:14px;font-weight:400;letter-spacing:0;color:#6b8077}.inset{background:#f5f8f6;border-radius:8px;padding:15px;margin:15px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hint{font-size:12px}.actions{margin-top:20px}.issue{border-top:1px solid var(--line);padding:18px 0 4px}.issue h3{font-size:15px;margin:0 0 6px}.issue button{padding:6px 10px;font-size:12px}.empty{padding:22px 0}.mini{font-size:12px;color:#6b8077}.metric{font-size:22px;font-weight:600}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.log{font-size:13px;border-left:2px solid #b0cbbd;padding-left:12px;margin-top:14px}.subhead{border-bottom:1px solid var(--line);padding-bottom:16px}.health{color:#226f51}.offline{color:#ad4539}[hidden]{display:none!important}#notice{min-height:24px;font-size:13px;color:var(--green)}@media(max-width:850px){.layout{grid-template-columns:1fr}.top{flex-direction:column}header small{display:none}}@media(max-width:420px){.columns{grid-template-columns:1fr}.card{padding:18px}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+<header><div><b>F5Trainer</b><small>Instructor console</small></div><span>admin</span></header>
+<div class="preview">Interactive design preview · sample objects and browser-only activity</div>
+<div class="shell">
+<div class="top"><div><div class="eyebrow">Live exercise</div><h1>Web application troubleshooting</h1><p>Control traffic and inject failures while the trainee investigates.</p></div><div class="row"><span id="live" class="badge"><i class="dot"></i>Exercise running</span><button id="pause">Pause exercise</button></div></div>
+<div class="layout"><div>
+<section class="card"><div class="row spread subhead"><div><h2>Traffic generator</h2><p>Choose a VIP, then set the request rate.</p></div><span id="trafficStatus" class="badge muted">Stopped</span></div>
+<label for="vip">Virtual server</label><select id="vip"><option value="">Choose a VIP…</option><option value="training_vip">training_vip · 198.51.100.10:80</option><option value="training_api">training_api · 198.51.100.11:80</option></select>
+<div id="trafficDetails" hidden><p class="hint">Default pool <b>training_pool</b> · 2 members · shared by 2 VIPs</p><div class="row spread"><label for="rate">Requests per second</label><div><span id="rateValue" class="value">50</span> <span class="unit">requests / s</span></div></div><input id="rate" type="range" min="0" max="250" step="5" value="50"><div class="row actions"><button id="trafficStart" class="primary">Start traffic</button><button id="trafficStop" disabled>Stop traffic</button></div><p class="hint">Rate changes apply immediately to a running generator.</p></div>
+<div id="generators"></div></section>
+<section class="card"><h2>Inject a failure</h2><p>Build a fault for the object you want the trainee to investigate.</p>
+<label for="type">Fault type</label><select id="type"><option value="">Choose a fault type…</option><option value="member">Pool member health failure</option><option value="node">Node health failure</option></select>
+<div id="poolStep" hidden><label for="pool">Pool</label><select id="pool"><option value="">Choose a pool…</option><option value="training_pool">training_pool</option><option value="app_pool">app_pool</option></select></div>
+<div id="targetStep" hidden><label id="targetLabel" for="target">Pool member</label><select id="target"></select></div>
+<div id="behaviorStep" hidden><label for="behavior">Failure behavior</label><select id="behavior"><option value="down">Stay down</option><option value="flap">Cycle between down and healthy</option></select>
+<div id="cycle" class="inset" hidden><div class="columns"><div><label for="down">Down duration (seconds)</label><input id="down" type="number" min="1" max="3600" value="5"></div><div><label for="up">Healthy duration (seconds)</label><input id="up" type="number" min="1" max="3600" value="10"></div></div><p class="hint">Repeats until stopped. Administrative mitigation can block traffic while the fault continues.</p></div>
+<div class="inset" id="summary">The member stays down until the failure is stopped.</div>
+<button id="add" class="primary">Start failure</button></div>
+<p id="notice" role="status"></p></section>
+</div><div>
+<section class="card"><div class="row spread"><h2>Active issues</h2><span class="mini" id="count">0 configured</span></div><p class="hint">Stopping a failure restores the underlying healthy input. Trainee configuration stays in place.</p><div id="issues"><p class="empty">No failures configured. Start one using the controls.</p></div></section>
+<section class="card"><h2>Device overview</h2><div class="metrics"><div><div class="mini">VIP requests</div><div id="requests" class="metric">0</div></div><div><div class="mini">Current rate</div><div id="currentRate" class="metric">0 / s</div></div><div><div class="mini">Healthy members</div><div id="healthy" class="metric">2 / 2</div></div></div><div class="inset"><div class="row spread"><b>training_pool</b><span id="poolHealth" class="health">Available</span></div><div id="memberHealth"></div></div></section>
+<section class="card"><h2>Instructor activity</h2><div id="activity"><p class="hint">Live controls are ready.</p></div></section>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const members={training_pool:['web01:80','web02:80'],app_pool:['app01:443','app02:443']};
+let paused=false, total=0, issues=[], streams={}, nextId=0;
+function log(text){const el=document.createElement('div');el.className='log';el.textContent=text;$('activity').prepend(el);while($('activity').children.length>6)$('activity').lastChild.remove()}
+function option(value){const el=document.createElement('option');el.value=value;el.textContent=value;return el}
+function targets(){
+ const kind=$('type').value;$('poolStep').hidden=kind!=='member';
+ const list=kind==='node'?['web01','web02','app01','app02']:(members[$('pool').value]||[]);
+ $('targetStep').hidden=!list.length;$('target').replaceChildren(option(''),...list.map(option));$('target').firstChild.textContent='Choose an object…';
+ $('targetLabel').textContent=kind==='node'?'Node':'Pool member';$('behaviorStep').hidden=true;$('notice').textContent='';
+}
+$('type').onchange=targets;$('pool').onchange=targets;
+$('target').onchange=()=>{$('behaviorStep').hidden=!$('target').value;summary()};
+function summary(){$('cycle').hidden=$('behavior').value!=='flap';$('summary').textContent=$('behavior').value==='flap'?$('target').value+' fails for '+$('down').value+'s, then recovers for '+$('up').value+'s, repeatedly.':$('target').value+' stays down until you stop the failure.'}
+$('behavior').onchange=summary;$('down').oninput=summary;$('up').oninput=summary;
+function renderIssues(){
+ $('issues').replaceChildren();$('count').textContent=issues.length+' configured';
+ if(!issues.length){const p=document.createElement('p');p.className='empty';p.textContent='No failures configured. Start one using the controls.';$('issues').append(p)}
+ for(const issue of issues){
+ const el=document.createElement('div');el.className='issue';
+ const head=document.createElement('h3');head.textContent=issue.target;el.append(head);
+ const desc=document.createElement('p');desc.className='hint';desc.textContent=(issue.pool?issue.pool+' · ':'Node · ')+(issue.flap?'Down '+issue.down+'s / healthy '+issue.up+'s':'Persistent health failure');el.append(desc);
+ const row=document.createElement('div');row.className='row spread';
+ const badge=document.createElement('span');badge.className='badge '+(!issue.active?'muted':issue.failed?'bad':'');badge.textContent=!issue.active?'Stopped':issue.failed?'Failing':'Healthy interval';
+ const buttons=document.createElement('div');buttons.className='row';
+ const stop=document.createElement('button');stop.textContent=issue.active?'Stop':'Start';stop.onclick=()=>{issue.active=!issue.active;issue.elapsed=0;issue.failed=issue.active;log(issue.target+(issue.active?' failure started':' failure stopped'));renderIssues();overview()};
+ const del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{issues=issues.filter(x=>x.id!==issue.id);log(issue.target+' failure removed');renderIssues();overview()};
+ buttons.append(stop,del);row.append(badge,buttons);el.append(row);$('issues').append(el);
+ }}
+$('add').onclick=()=>{
+ const target=$('target').value, pool=$('type').value==='member'?$('pool').value:'';
+ const down=Number($('down').value),up=Number($('up').value),flap=$('behavior').value==='flap';
+ if(flap&&(!Number.isInteger(down)||down<1||down>3600||!Number.isInteger(up)||up<1||up>3600)){$('notice').textContent='Enter durations between 1 and 3600 seconds.';return}
+ if(issues.some(x=>x.target===target&&x.pool===pool)){$('notice').textContent='This object already has a configured failure. Use its Start or Stop control.';return}
+ issues.push({id:++nextId,target,pool,down,up,flap,active:true,failed:true,elapsed:0});$('notice').textContent='Failure started. Manage it in Active issues.';log(target+' failure started');renderIssues();overview();
+};
+function trafficUI(){
+ const vip=$('vip').value,stream=streams[vip];$('trafficDetails').hidden=!vip;
+ if(stream)$('rate').value=stream.rate;
+ $('rateValue').textContent=$('rate').value;
+ $('trafficStart').disabled=!!stream?.active;$('trafficStop').disabled=!stream?.active;
+ const active=Object.values(streams).filter(s=>s.active).length;
+ $('trafficStatus').textContent=active?active+' running':'Stopped';$('trafficStatus').className='badge '+(active?'':'muted');
+ $('generators').replaceChildren();for(const [name,s] of Object.entries(streams)){if(s.active){const p=document.createElement('p');p.className='hint';p.textContent=name+' · '+s.rate+' requests / s';$('generators').append(p)}}
+}
+$('vip').onchange=trafficUI;
+$('rate').oninput=()=>{const s=streams[$('vip').value];if(s)s.rate=Number($('rate').value);trafficUI()};
+$('trafficStart').onclick=()=>{streams[$('vip').value]={active:true,rate:Number($('rate').value)};log('Traffic started on '+$('vip').value);trafficUI()};
+$('trafficStop').onclick=()=>{streams[$('vip').value].active=false;log('Traffic stopped on '+$('vip').value);trafficUI()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume exercise':'Pause exercise';$('live').innerHTML='<i class="dot"></i>'+(paused?'Exercise paused':'Exercise running');$('live').className='badge '+(paused?'muted':'');log(paused?'Exercise paused':'Exercise resumed')};
+function overview(){
+ const failed=members.training_pool.filter(m=>issues.some(i=>i.active&&i.failed&&(i.pool==='training_pool'?i.target===m:!i.pool&&i.target===m.split(':')[0])));
+ $('healthy').textContent=(2-failed.length)+' / 2';$('poolHealth').textContent=failed.length===2?'Unavailable':'Available';$('poolHealth').className=failed.length===2?'offline':'health';
+ $('memberHealth').replaceChildren();for(const m of members.training_pool){const p=document.createElement('p');p.className='hint '+(failed.includes(m)?'offline':'health');p.textContent=m+' · '+(failed.includes(m)?'Monitor down':'Monitor up');$('memberHealth').append(p)}
+ const rate=Object.values(streams).reduce((n,s)=>n+(s.active?s.rate:0),0);$('currentRate').textContent=(paused?0:rate)+' / s';
+ return failed.length<2?rate:0;
+}
+setInterval(()=>{if(!paused){for(const i of issues){if(!i.active||!i.flap)continue;i.elapsed++;if(i.elapsed>=(i.failed?i.down:i.up)){i.elapsed=0;i.failed=!i.failed;log(i.target+(i.failed?' monitor failed':' monitor recovered'))}}total+=overview();$('requests').textContent=total.toLocaleString();renderIssues()}},1000);
+overview();
+</script>
+</html>

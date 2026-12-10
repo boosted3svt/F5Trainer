@@ -34,8 +34,7 @@ class Deployment:
         self.web_port = self.port(8080)
         self.ssh_port = self.port(22)
         self.wait_for_web()
-        password = run("docker", "exec", self.name, "cat", "/data/instructor/password")
-        self.auth = "Basic " + base64.b64encode(("instructor:" + password).encode()).decode()
+        self.auth = "Basic " + base64.b64encode(b"admin:admin").decode()
 
     def wait_for_web(self):
         deadline = time.monotonic() + 30

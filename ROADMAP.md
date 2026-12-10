@@ -61,3 +61,6 @@ Phase 5C review reproduced stale peer selection across a live checkpoint reset a
 
 
 The authorized runtime follow-up adds VIP workload attribution and shared-pool aggregation, instructor VIP selection, and regressions for counters, resets, failures, replay and HA isolation. Optional AI remains outside this work.
+
+
+The live dashboard redesign is proposed in deployment/LIVE_DASHBOARD.md, with an interactive preview in deployment/dashboard-preview.html. Approval of the live runtime behavior is the next boundary. Admin/admin credentials and missing-VIP browser validation are the immediate production follow-up.

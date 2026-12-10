@@ -121,3 +121,16 @@ def test_gui_targets_virtual_traffic(console):
     with open_repository(console.db).read("appliance") as view:
         data = observations(view, key_for("ltm.virtual", "training_vip", ("Common",)))
         assert data["Traffic"]["Packets In"] == "6"
+
+
+def test_default_admin_login_and_packaged_controls(console):
+    import base64
+    app = Instructor(console.root, console.library)
+    assert app.auth == b"Basic " + base64.b64encode(b"admin:admin")
+    response = []
+    body = app({"HTTP_AUTHORIZATION": "Basic " + base64.b64encode(b"instructor:admin").decode()},
+               lambda status, headers: response.append(status))
+    assert response == ["401 Unauthorized"]
+    assert body
+    status, script = request(app, "/controls.js")
+    assert status == 200 and "virtual.required" in script

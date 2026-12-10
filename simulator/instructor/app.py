@@ -55,11 +55,11 @@ def replace_world(root):
 
 
 class Instructor:
-    def __init__(self, root, library, password):
+    def __init__(self, root, library, password="admin"):
         self.root, self.library = Path(root), Path(library)
         if not password:
             raise ValueError("Instructor password required")
-        self.auth = b"Basic " + base64.b64encode(("instructor:" + password).encode())
+        self.auth = b"Basic " + base64.b64encode(("admin:" + password).encode())
         self.csrf = secrets.token_urlsafe(32)
         self.db = self.root / "world/exercise.sqlite"
         self.custom = self.root / "instructor/scenarios"
@@ -186,16 +186,19 @@ class Instructor:
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
                 f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}<p role="status">{esc(message)}</p>'
-                f'<div class="grid">{"".join(body)}</div></main></html>')
+                f'<div class="grid">{"".join(body)}</div></main><script src="/controls.js" defer></script></html>')
 
     def __call__(self, env, start):
         headers = [("Cache-Control","no-store"), ("X-Content-Type-Options","nosniff"),
-                   ("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
+                   ("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
         def reply(status, body="", extra=()):
             start(status, headers + list(extra) + [("Content-Type","text/html; charset=utf-8")])
             return [body.encode()]
         if not secrets.compare_digest(env.get("HTTP_AUTHORIZATION","").encode(), self.auth):
             return reply("401 Unauthorized","Instructor sign-in required",[("WWW-Authenticate",'Basic realm="F5Trainer instructor"')])
+        if env.get("PATH_INFO") == "/controls.js" and env["REQUEST_METHOD"] == "GET":
+            start("200 OK", headers + [("Content-Type", "text/javascript; charset=utf-8")])
+            return [Path(__file__).with_name("controls.js").read_bytes()]
         page = env.get("PATH_INFO","/").strip("/").capitalize() or "Exercise"
         if page not in PAGES:
             return reply("404 Not Found","Page unavailable")
@@ -231,4 +234,4 @@ class Instructor:
 
 
 def create_app():
-    return Instructor(Path("/data"), Path("/opt/f5trainer/scenarios"), Path("/data/instructor/password").read_text().strip())
+    return Instructor(Path("/data"), Path("/opt/f5trainer/scenarios"), "admin")

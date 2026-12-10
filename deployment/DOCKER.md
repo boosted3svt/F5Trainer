@@ -26,15 +26,14 @@ SSH_PORT=2222
 INSTRUCTOR_PORT=9080
 ```
 
-If migrating from the documented `docker run` installation, stop the old container first with `docker stop f5trainer`. Compose reuses its `f5trainer-data` volume, including exercises and instructor credentials. If you previously chose another volume, put its name in `F5TRAINER_VOLUME` in `.env`.
+If migrating from the documented `docker run` installation, stop the old container first with `docker stop f5trainer`. Compose reuses its `f5trainer-data` volume, including exercises. Instructor sign-in uses admin/admin. If you previously chose another volume, put its name in `F5TRAINER_VOLUME` in `.env`.
 
 ```sh
 docker compose pull
 docker compose up -d
-docker compose exec f5trainer cat /data/instructor/password
 ```
 
-From the trainee desktop, run `ssh -p 2222 f5trainee@SERVER` for the example above or use port `220` with the defaults. Enter the trainee password to launch the simulator. For the instructor, use the separate generated password from the last command with username `instructor`. With the example ports, run `ssh -N -L 9080:127.0.0.1:9080 admin@SERVER` through the Docker host's administration account and open `http://127.0.0.1:9080/`.
+From the trainee desktop, run `ssh -p 2222 f5trainee@SERVER` for the example above or use port `220` with the defaults. Enter the trainee password to launch the simulator. For the instructor, sign in with username `admin` and password `admin`. With the example ports, run `ssh -N -L 9080:127.0.0.1:9080 admin@SERVER` through the Docker host's administration account and open `http://127.0.0.1:9080/`.
 
 To rotate the trainee password, update the secret file and run `docker compose up -d --force-recreate`. For image updates, run `docker compose pull && docker compose up -d`. The named volume keeps progress across container replacement. Keep the volume when taking the service down. Setting `SSH_BIND` or `INSTRUCTOR_BIND` in `.env` selects the host listening address. For instructor access across a network, use the SSH tunnel or place an HTTPS proxy in front of the loopback service.
 
@@ -63,7 +62,7 @@ ssh -p 220 -i ~/.ssh/id_ed25519 f5trainee@SERVER
 
 After login, try `show ltm pool training_pool members`. Type `exit` to disconnect. The next login opens the same exercise.
 
-**Instructor.** Retrieve the generated password on the server with `docker exec f5trainer cat /data/instructor/password`. The username is `instructor`. The example binds HTTP to server loopback. From a desktop, forward the port using your normal **server administration SSH account** and keep that connection open.
+**Instructor.** Sign in with username `admin` and password `admin`. The example binds HTTP to server loopback. From a desktop, forward the port using your normal **server administration SSH account** and keep that connection open.
 
 ```sh
 ssh -N -L 8080:127.0.0.1:8080 admin@SERVER
@@ -80,7 +79,7 @@ Open [the instructor console](http://127.0.0.1:8080/) on the desktop. For shared
 
 ## Replace the container
 
-Keep `f5trainer-data` and the SSH credential mount. Pull the desired image, stop and remove the old container, and repeat the run command with the same volume. The volume preserves the database, checkpoints, authored scenarios, SSH host identity and instructor password. Use one running container per volume. Mount a different volume for an independent installation.
+Keep `f5trainer-data` and the SSH credential mount. Pull the desired image, stop and remove the old container, and repeat the run command with the same volume. The volume preserves the database, checkpoints, authored scenarios, SSH host identity. Instructor sign-in uses admin/admin. Use one running container per volume. Mount a different volume for an independent installation.
 
 The publication workflow tests each image before pushing `latest` and the full Git commit SHA as separate tags. For a fixed deployment, use the commit tag. To repeat the SSH, browser-form and persistence checks locally, run `python3 deployment/container/smoke.py f5trainer:local` on the Docker host with Docker Compose v2 and an OpenSSH client installed. The check uses a disposable volume, key and loopback ports.
 

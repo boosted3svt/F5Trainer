@@ -19,10 +19,6 @@ else
     exit 1
 fi
 if [ ! -s /data/ssh/host ]; then ssh-keygen -q -t ed25519 -N '' -f /data/ssh/host; fi
-if [ ! -s /data/instructor/password ]; then
-    python -c 'import secrets;print(secrets.token_urlsafe(24))' > /data/instructor/password
-fi
-chown instructor /data/instructor/password
 touch /data/world/session.lock
 chgrp trainer /data/world/session.lock
 chmod 0660 /data/world/session.lock
