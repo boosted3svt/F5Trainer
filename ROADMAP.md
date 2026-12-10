@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current position · Phase 6A integration implemented. GHCR publication is the remaining distribution gate.** See [deployment](deployment/DOCKER.md) and [current verification](STATE.md).
+**Current position · Phase 6A complete. The instructor console and trainee SSH image are published on GHCR. Optional Phase 6B requires a separate decision.** See [deployment](deployment/DOCKER.md) and [current verification](STATE.md).
 
 The owner removed GTM/DNS simulation from project scope. It accounted for all of the former Phase 4C.
 

@@ -2,11 +2,9 @@
 
 ## Current position
 
-**Phase 6A is authorized. The GUI and Docker deployment are implemented. Verify GHCR publication before marking distribution complete.** End-to-end SSH launch will be verified in the Docker deployment. Point-build TMOS output still needs a verified capture.
+**Phase 6A is complete.** GitHub Actions published the Linux amd64 instructor GUI and trainee SSH image to `ghcr.io/boosted3svt/f5trainer:latest`. A clean pull succeeded without registry credentials. Use the [Docker deployment guide](deployment/DOCKER.md) for port mappings, SSH key setup, instructor sign-in and persistent storage.
 
-Resume with [the HA walkthrough](PHASE4B.md), [the paired exercise](scenarios/ha-web.json) and the Phase 4B section of [TESTING.md](TESTING.md). The configuration profile remains appliance-network-v2. Both peers use distinct object and save namespaces with a shared deterministic exercise clock. The paired-shell audit covers 115 routes and 375 schema positions. All 260 tests passed on Python 3.10.12 and 3.12.14. The installed Python 3.10.12 wheel passed an interactive Tab, sync, failover and reopen walkthrough.
-
-The instructor web GUI is a requested final-handoff deliverable with buttons, tabs and forms. It is separate from optional AI and must preserve the no-REST constraint. Current CLI flags remain an automation interface. The Phase 6A handoff will ship a pullable Docker image exposing trainee SSH and instructor HTTP on separately mapped ports, with a persistent volume for the exercise database.
+The required roadmap ends here. Phase 6B is optional AI work and requires separate owner approval and model selection. Existing point-build output validation and the bounded command inventory remain documented in COMMAND_COVERAGE.md.
 
 ## Workspace and recovery
 
@@ -55,10 +53,10 @@ Reference URLs/hashes and fidelity gaps are in fixtures/network/evidence-001.jso
 
 Phase 5A verified the installed Linux wheel on Python 3.10.12, including recovery of an HA checkpoint into a fresh database and save/load after recovery. All 265 tests passed on Python 3.10.12 and 3.12.14. The registered command audit still covers 115 routes and 375 positions. The `ltm-tmos17-illustrative` profile uses the owner’s node, pool, member and HTTPS examples for display layout.
 
-The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. The native checklist is an alternate deployment path. Run the final auto-launch and reconnect checks against the image’s bundled OpenSSH service. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
+The SSH ForceCommand launches isolated Python from the administrator-managed installation. It passed local PTY launch using the installed wheel. OpenSSH accepted the fragment and authenticated the temporary test key. Noninteractive command, subsystem and forwarding tests passed. The cloud daemon lacked permission to complete interactive PTY login. The native checklist is an alternate deployment path. Phase 6A passed the final auto-launch and reconnect checks with the image’s bundled OpenSSH service. [SSH deployment](deployment/SSH.md) · [Recovery](deployment/RECOVERY.md)
 
 1. Review the Phase 5B evidence in TESTING.md. All 269 tests passed on Python 3.10.12 and 3.12.14.
-2. Read PHASE5C.md before the Phase 6A handoff. Astra / High is recommended for integration. GTM/DNS simulation is outside project scope.
+2. Use deployment/DOCKER.md for the verified Phase 6A deployment. GTM/DNS simulation is outside project scope.
 3. Preserve Python 3.10, legacy scenarios, atomic peer isolation and the final instructor GUI requirement.
 
 ## Latest owner validation correction
@@ -75,4 +73,4 @@ The reference inventory includes all 139 resource paths extracted from 22 pinned
 
 ## Phase 6A deployment checkpoint
 
-The owner authorized the instructor GUI, two-port Docker deployment and GHCR publication through GitHub Actions. Implementation and local acceptance are complete. All 272 tests passed on Python 3.10.12 and 3.12.14. Real SSH login and instructor HTTP passed on Docker, including the paired-to-single restore guard, host-key verification and volume reuse. See deployment/DOCKER.md for the server walkthrough. Check the image workflow and GHCR tag for distribution status before advancing. Phase 6B is optional and requires a separate handoff.
+The owner authorized the instructor GUI, two-port Docker deployment and GHCR publication through GitHub Actions. Implementation and local acceptance are complete. All 272 tests passed on Python 3.10.12 and 3.12.14. Real SSH login and instructor HTTP passed on Docker, including the paired-to-single restore guard, host-key verification and volume reuse. See deployment/DOCKER.md for the server walkthrough. The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48474278282) published image revision `9c32628`. The verified registry digest is `sha256:d5bb76b8fc2fc0d0ba4e4d3898cec5d891d0f596f39ca2d3aa3d3bef17267b17`. Phase 6B is optional and requires a separate handoff.
