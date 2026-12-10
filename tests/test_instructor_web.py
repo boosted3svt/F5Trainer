@@ -108,3 +108,16 @@ def test_blocked_start_preserves_selection_for_retry(console):
     assert request(console, "/scenarios", {"action": "launch", "scenario": "ha-web"})[0] == 303
     with open_repository(console.db).read("appliance") as view:
         assert view.runtime().clock == 0
+
+
+def test_gui_targets_virtual_traffic(console):
+    from simulator.appliance import open_repository
+    from simulator.modules.ltm.objects import key_for
+    from simulator.modules.ltm.runtime import observations
+
+    assert 'name="virtual"' in request(console)[1]
+    assert request(console, data={"action": "advance", "seconds": 2, "requests": 6,
+                                 "virtual": "/Common/training_vip"})[0] == 303
+    with open_repository(console.db).read("appliance") as view:
+        data = observations(view, key_for("ltm.virtual", "training_vip", ("Common",)))
+        assert data["Traffic"]["Packets In"] == "6"

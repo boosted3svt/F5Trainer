@@ -208,7 +208,36 @@ def reset_statistics(edit, key):
     edit.set_runtime(state, changed=[key])
 
 
-def _advance_step(edit, *, seconds, requests=0, pool=None):
+def workload_target(view, pool, virtual):
+    """Resolve attribution once before sampling or advancing the exercise."""
+    if virtual is not None:
+        props = view.get(virtual)
+        if "pool" not in props:
+            raise StateError("workload VIP requires a default pool")
+        selected = key_for("ltm.pool", props["pool"].value, virtual.scope)
+        if pool is not None and pool != selected:
+            raise StateError("workload pool does not match the VIP default pool")
+        view.get(selected)
+        return selected, virtual
+    if pool is None:
+        raise StateError("workload requires a pool or VIP")
+    view.get(pool)
+    candidates = [key for key in view.keys() if key.kind == "ltm.virtual"
+                  and (props := view.get(key)).get("pool")
+                  and key_for("ltm.pool", props["pool"].value, key.scope) == pool]
+    if len(candidates) > 1:
+        raise StateError("pool is shared by multiple VIPs; select a VIP for workload attribution")
+    return pool, candidates[0] if candidates else None
+
+
+def counter_values(data):
+    values = {field: data.get(field, "0") for field in COUNTERS}
+    if any(not value.isdigit() for value in values.values()):
+        raise StateError("workload requires raw integer counters")
+    return {field: int(value) for field, value in values.items()}
+
+
+def _advance_step(edit, *, seconds, requests=0, pool=None, virtual=None):
     """Instructor workload: completed synthetic requests, no network activity."""
     if type(seconds) is not int or seconds < 0 or type(requests) is not int or requests < 0:
         raise StateError("nonnegative integer seconds and request count required")
@@ -216,31 +245,39 @@ def _advance_step(edit, *, seconds, requests=0, pool=None):
         raise StateError("workload requires positive time and a pool")
     state = edit.runtime()
     if pool is not None:
-        data = observations(edit, pool)
+        data = _observations(edit, pool)
         eligible = [name for name, value in data["members"].items()
                     if value["Status"]["Availability"] == "available"
                     and value["Status"]["Session Status"] == "enabled"]
         counters = state.facts.setdefault("ltm-counters", {}).setdefault(edit.appliance, {}).setdefault(pool.pack(), {})
         for name in data["members"]:
             if name not in counters:
-                values = data["members"][name]["Traffic"]
-                if any(not values.get(field, "0").isdigit() for field in COUNTERS):
-                    raise StateError("workload requires raw integer counters")
-                counters[name] = {field: int(values.get(field, "0")) for field in COUNTERS}
+                counters[name] = counter_values(data["members"][name]["Traffic"])
+        vip_counters = None
+        if virtual is not None and requests:
+            stored = state.facts["ltm-counters"][edit.appliance].setdefault(virtual.pack(), {})
+            if "" not in stored:
+                stored[""] = counter_values(_traffic(edit, virtual, "", {}))
+            vip_counters = stored[""]
         for _ in range(requests):
             if not eligible:
                 break
             member = state.generator.choice(eligible)
-            values = counters[member]
             size = state.generator.randint(128, 1024)
-            values["Bits In"] += size * 8
-            values["Bits Out"] += size * 16
-            values["Packets In"] += 1
-            values["Packets Out"] += 2
-            values["Maximum Connections"] = max(values["Maximum Connections"], 1)
-            values["Total Connections"] += 1
-            values["Total Requests"] += 1
+            recipients = [counters[member]]
+            if vip_counters is not None:
+                recipients.append(vip_counters)
+            for values in recipients:
+                values["Bits In"] += size * 8
+                values["Bits Out"] += size * 16
+                values["Packets In"] += 1
+                values["Packets Out"] += 2
+                values["Maximum Connections"] = max(values["Maximum Connections"], 1)
+                values["Total Connections"] += 1
+                values["Total Requests"] += 1
             resets = state.facts.get("ltm-stat-resets", {}).get(edit.appliance, {})
+            if virtual is not None and virtual.pack() in resets:
+                resets[virtual.pack()]["peak"] = 1
             if pool.pack() in resets:
                 resets[pool.pack()]["peak"] = max(1, resets[pool.pack()].get("peak", 0))
                 if member in resets[pool.pack()].get("members", {}):
@@ -250,7 +287,7 @@ def _advance_step(edit, *, seconds, requests=0, pool=None):
                 resets[node.pack()]["peak"] = 1
     if requests:
         record(state, edit.appliance, "workload", object=pool.pack(), requested=requests,
-               completed=requests if eligible else 0)
+               completed=requests if eligible else 0, virtual=virtual.pack() if virtual else None)
     state.clock += seconds
     pending = []
     for event in state.pending:
@@ -279,12 +316,14 @@ def _advance_step(edit, *, seconds, requests=0, pool=None):
     edit.set_runtime(state)
 
 
-def advance(edit, *, seconds, requests=0, pool=None, peers=()):
+def advance(edit, *, seconds, requests=0, pool=None, virtual=None, peers=()):
     """Advance in event/deadline order, distributing completed workload over time."""
     if type(seconds) is not int or seconds < 0 or type(requests) is not int or requests < 0:
         raise StateError("nonnegative integer seconds and request count required")
-    if requests and (not seconds or pool is None):
-        raise StateError("workload requires positive time and a pool")
+    if requests and (not seconds or (pool is None and virtual is None)):
+        raise StateError("workload requires positive time and a pool or VIP")
+    if requests:
+        pool, virtual = workload_target(edit, pool, virtual)
     for device in (edit, *peers):
         sample(device)
     state = edit.runtime()
@@ -305,7 +344,7 @@ def advance(edit, *, seconds, requests=0, pool=None, peers=()):
     allocated = 0
     for boundary in sorted(boundaries):
         count = (requests * (boundary - start) // seconds) if seconds else 0
-        _advance_step(edit, seconds=boundary-edit.runtime().clock, requests=count-allocated, pool=pool)
+        _advance_step(edit, seconds=boundary-edit.runtime().clock, requests=count-allocated, pool=pool, virtual=virtual)
         for device in peers:
             _advance_step(device, seconds=0)
         allocated = count

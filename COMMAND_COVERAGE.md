@@ -166,3 +166,6 @@ The [node/pool fixture](fixtures/ltm/owner-example-001.json) and [HTTPS monitor 
 
 
 Phase 6A adds instructor forms and deploys the existing trainee command registry over SSH. The command inventory and its TMOS fidelity limits also apply inside the image.
+
+
+Synthetic workload now increments VIP counters alongside pool members, with shared pools aggregating member traffic from all attributed VIPs. This changes statistics behind the existing show/reset-stats routes. The instructor CLI adds --virtual, and the GUI selects a VIP. The completed-request model and illustrative counter sizing remain training approximations.

@@ -8,18 +8,19 @@ from .scenario import health_input
 from .grading import grade
 
 
-def step(repo, *, seconds, requests=0, pool=None, appliance="appliance"):
+def step(repo, *, seconds, requests=0, pool=None, virtual=None, appliance="appliance"):
     from simulator.modules.cm.pair import other, peer_ids
     target = key_for("ltm.pool", pool, ("Common",)) if pool else None
+    vip = key_for("ltm.virtual", virtual, ("Common",)) if virtual else None
     with repo.command(), repo.edit(appliance) as edit:
         config = edit.runtime().facts.get("ha")
         if config:
             if requests and peer_ids(config)[config["owner"]] != appliance:
                 raise StateError("workload must target the traffic-group owner")
             with repo.edit(other(appliance)) as peer:
-                advance(edit, seconds=seconds, requests=requests, pool=target, peers=(peer,))
+                advance(edit, seconds=seconds, requests=requests, pool=target, virtual=vip, peers=(peer,))
         else:
-            advance(edit, seconds=seconds, requests=requests, pool=target)
+            advance(edit, seconds=seconds, requests=requests, pool=target, virtual=vip)
 
 
 def inject(repo, *, pool, member, healthy, at=None, appliance="appliance"):

@@ -100,7 +100,7 @@ class Instructor:
             seconds, requests = int(data["seconds"]), int(data["requests"])
             if requests > 100000:
                 raise ValueError("Use at most 100000 requests per advance.")
-            control.step(repo, seconds=seconds, requests=requests, pool=data["pool"] or None, appliance=device)
+            control.step(repo, seconds=seconds, requests=requests, pool=data.get("pool") or None, virtual=data.get("virtual") or None, appliance=device)
         elif action in ("fault", "recover", "probe"):
             pool, member = json.loads(data["target"])
             if action == "probe":
@@ -119,6 +119,8 @@ class Instructor:
             state = view.runtime()
             training = state.facts.get("training", {}).get(device, {})
             cfg = state.facts.get("ha")
+            virtuals = ["/" + "/".join((*k.scope, k.name)) for k in view.keys()
+                        if k.kind == "ltm.virtual" and "pool" in view.get(k)]
             pools = {"/" + "/".join((*k.scope, k.name)): v
                      for k, v in view.records().items() if k.kind == "ltm.pool"}
         def url(tab, **params):
@@ -138,7 +140,7 @@ class Instructor:
                 body.append('<p class="description">' + esc(training["description"]) + '</p>')
             body.append(form("Advance time", field("Seconds","seconds","number",5,True) +
                              field("Synthetic requests","requests","number",0,True) +
-                             select("Pool","pool",[("", "Clock only"), *((p,p) for p in pools)]),
+                             select("VIP receiving traffic","virtual",[("", "Clock only"), *((v,v) for v in sorted(virtuals))]),
                              [("advance","Advance")]))
             targets = [(json.dumps([p,m]), f"{p} · {m}") for p in pools for m in pools[p]["members"].value]
             if targets:

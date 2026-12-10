@@ -73,7 +73,7 @@ Open [the instructor console](http://127.0.0.1:8080/) on the desktop. For shared
 
 ## Run an exercise
 
-- **Exercise** shows the scenario and simulated clock. Choose a pool member to fail or recover immediately. To schedule a change, enter its absolute simulation second. Advance time to that second to apply the event. Synthetic requests target the selected pool. Paired scenarios also expose device selection, link and trust controls.
+- **Exercise** shows the scenario and simulated clock. Choose a pool member to fail or recover immediately. To schedule a change, enter its absolute simulation second. Advance time to that second to apply the event. Synthetic requests target the selected VIP and update its default pool and eligible members. A shared pool accumulates traffic from each VIP that uses it. Select Clock only with zero requests to advance events without generating traffic. Paired scenarios also expose device selection, link and trust controls.
 - **Scenarios** starts a bundled or saved exercise. Select a template, edit its JSON and give the copy a new name. **Validate and save** checks commands, object dependencies and scenario inputs before making the copy available. Starting a scenario replaces the active exercise.
 - **Checkpoints** saves and restores the full exercise, including grading and clock. Disconnect the trainee before starting a scenario or restoring a checkpoint. Other instructor actions work while the trainee is connected.
 - **Review** displays per-device objectives, recorded trainee commands and exercise events in graded scenarios. Version 1 scenarios have no grading rubric.
@@ -85,3 +85,8 @@ Keep `f5trainer-data` and the SSH credential mount. Pull the desired image, stop
 The publication workflow tests each image before pushing `latest` and the full Git commit SHA as separate tags. For a fixed deployment, use the commit tag. To repeat the SSH, browser-form and persistence checks locally, run `python3 deployment/container/smoke.py f5trainer:local` on the Docker host with Docker Compose v2 and an OpenSSH client installed. The check uses a disposable volume, key and loopback ports.
 
 If Start scenario reports a connected trainee, disconnect the trainee and click Start scenario again. The selected scenario stays on the retry form. Refreshing a page leaves the existing exercise running. A successful start opens Exercise with simulation time 0s and reloads the scenario's initial health and scheduled events.
+
+
+Synthetic traffic uses the existing completed-request model. Current Connections and Current Sessions return to zero after each completed batch. Bytes, packets, requests and total connections accumulate per VIP and member. Resetting one object's statistics changes that object's displayed baseline independently. Existing pool traffic from earlier images has no recorded VIP attribution and stays in the existing pool totals.
+
+For CLI automation, use `python -m simulator.training --database exercise.sqlite advance --seconds 5 --requests 100 --virtual training_vip`. Existing `--pool` calls infer a VIP when exactly one uses the pool, and preserve pool-only exercises when there is no VIP. If several VIPs use the pool, specify `--virtual`.

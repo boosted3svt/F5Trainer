@@ -58,3 +58,6 @@ Phase 5A exit covers the illustrative LTM output profile, registry-generated hel
 Phase 5B exit covers combined HA and topology replay, peer-local fault and workload isolation, config-only restore and diagnostic scope. All 269 tests pass on Python 3.10.12 and 3.12.14. [Checks and evidence](TESTING.md#phase-5b-cross-module-regression)
 
 Phase 5C review reproduced stale peer selection across a live checkpoint reset and confirmed 269 passing tests on Python 3.10.12. [Findings and Phase 6A acceptance criteria](PHASE5C.md)
+
+
+The authorized runtime follow-up adds VIP workload attribution and shared-pool aggregation, instructor VIP selection, and regressions for counters, resets, failures, replay and HA isolation. Optional AI remains outside this work.

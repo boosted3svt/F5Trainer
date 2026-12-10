@@ -179,3 +179,8 @@ Checkpoint restore sets the new world revision above the current revision, the c
 OpenSSH forces an interactive session into the existing simulator. A separate Linux account runs one Gunicorn worker serving authenticated HTML forms. Scenario preparation, runtime controls, peer resolution, grading and checkpoint recovery call the same Python services as the instructor CLI. The console stores authored scenario files and checkpoints in an instructor-only directory. It stages and validates a scenario before publishing or replacing the exercise.
 
 The trainee session holds a shared file lock across peer selection and command execution. Starting an exercise or restoring a full checkpoint requires the exclusive lock and reports a connected trainee immediately. SQLite transactions coordinate ordinary commands and instructor operations during a session. Startup seeds a new volume once and retains SSH identity, exercise contents and instructor credentials on replacement. The recommended mapping restricts HTTP to loopback and uses the host's SSH tunnel or a TLS reverse proxy for remote access. [Deployment](deployment/DOCKER.md)
+
+
+## Synthetic workload attribution
+
+The instructor resolves a VIP to its default pool on the selected appliance before sampling or clock advancement. Each completed request increments the chosen member and attributed VIP using the same seeded size and packet increments in one transaction. Pool and node views continue to aggregate member counters. Shared pools require explicit VIP attribution in pool-targeted calls. Per-object reset baselines remain independent, and checkpoint recovery includes attribution counters and seeded replay state. Existing historical pool counters carry forward without inventing past VIP attribution.

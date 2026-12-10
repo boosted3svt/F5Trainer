@@ -158,3 +158,7 @@ The same smoke test passed on GitHub's Linux runner before publication. A second
 The publication smoke test also launches the repository Compose file with temporary port mappings and a password secret. It checks the HTTP sign-in boundary, password-only SSH auto-launch, a trainee command, and rejection of a wrong password and key-only login. The original public-key deployment remains covered separately.
 
 Scenario-start follow-up adds two regressions through instructor HTTP forms. They cover the connected-trainee lock, preserved scenario selection, explicit retry, a 60s → 0s restart, initial member recovery, a pending 15s failure, and restarting the same scenario. All five instructor-form tests pass on Python 3.10.12.
+
+## VIP workload attribution follow-up
+
+All 281 tests pass on Python 3.10.12 and 3.12.14. New regressions cover two VIPs sharing a pool, matching byte/packet/request/connection increments, single-VIP inference, ambiguous/mismatched/missing-target rollback, legacy pools without VIPs, independent VIP/pool resets, scheduled health failure, deterministic checkpoint replay, instructor form traffic, CLI --virtual and HA ownership/isolation. The Docker smoke test generates six requests through the instructor form and reads six incoming packets from the VIP over real SSH. Public-key and password-only Compose login, host-key persistence, exercise replacement and retained storage checks pass.

@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--seconds", type=int, default=0)
     parser.add_argument("--requests", type=int, default=0)
     parser.add_argument("--pool")
+    parser.add_argument("--virtual", help="VIP receiving synthetic workload")
     parser.add_argument("--member")
     parser.add_argument("--at", type=int)
     parser.add_argument("--response", help="synthetic probe response; omission represents failure")
@@ -82,7 +83,7 @@ def main():
             repo.restore_checkpoint(args.checkpoint)
         elif args.action == "advance":
             from .control import step
-            step(repo, seconds=args.seconds, requests=args.requests, pool=args.pool, appliance=appliance)
+            step(repo, seconds=args.seconds, requests=args.requests, pool=args.pool, virtual=args.virtual, appliance=appliance)
         elif args.action in ("fault", "recover"):
             if not args.pool or not args.member:
                 raise StateError("fault/recover require --pool and --member")

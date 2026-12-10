@@ -120,7 +120,8 @@ def smoke(lab):
         until(trainee, b"(tmos)#")
         command(trainee, "create ltm node ssh_check address 192.0.2.75", b"(tmos)#")
         command(trainee, "list ltm node ssh_check", b"address 192.0.2.75")
-        assert lab.act("/exercise", action="advance", seconds="7", requests="0", pool="")[0] == 303
+        assert lab.act("/exercise", action="advance", seconds="7", requests="6", virtual="/Common/training_vip")[0] == 303
+        command(trainee, "show ltm virtual training_vip", b"Packets In : 6")
         command(trainee, "exit", b"closed")
     assert "ssh_check" in lab.http("/review", True)[1]
     auth = lab.auth
