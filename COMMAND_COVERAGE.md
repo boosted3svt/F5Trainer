@@ -169,3 +169,6 @@ Phase 6A adds instructor forms and deploys the existing trainee command registry
 
 
 Synthetic workload now increments VIP counters alongside pool members, with shared pools aggregating member traffic from all attributed VIPs. This changes statistics behind the existing show/reset-stats routes. The instructor CLI adds --virtual, and the GUI selects a VIP. The completed-request model and illustrative counter sizing remain training approximations.
+
+
+Live instructor scheduling updates existing show counters/health through the shared state engine. Pause/Resume, VIP rate controls and node/member fault lifecycle controls are instructor HTML forms. Existing trainee commands and completion schemas are unchanged. Instructor manual advance requires Pause when live scheduling is configured.

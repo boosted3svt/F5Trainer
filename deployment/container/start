@@ -31,5 +31,7 @@ chmod 0660 /data/world/exercise.sqlite
 ssh_pid=$!
 setpriv --reuid=instructor --regid=instructor --init-groups gunicorn --no-control-socket --workers 1 --bind 0.0.0.0:8080 --timeout 120 'simulator.instructor.app:create_app()' &
 web_pid=$!
-trap 'kill "$ssh_pid" "$web_pid" 2>/dev/null || true' TERM INT EXIT
-wait -n "$ssh_pid" "$web_pid"
+setpriv --reuid=instructor --regid=instructor --init-groups python -I -m simulator.instructor.scheduler &
+scheduler_pid=$!
+trap 'kill "$ssh_pid" "$web_pid" "$scheduler_pid" 2>/dev/null || true' TERM INT EXIT
+wait -n "$ssh_pid" "$web_pid" "$scheduler_pid"

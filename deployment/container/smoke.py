@@ -1,6 +1,7 @@
 """Exercise the published ports and data volume of a disposable trainer container."""
 import base64
 import http.client
+import json
 import os
 from pathlib import Path
 import re
@@ -105,6 +106,7 @@ def smoke(lab):
     for page in ("exercise", "scenarios", "checkpoints", "review"):
         assert lab.http("/" + page, True)[0] == 200, page
     assert lab.http("/", True, {"action": "advance"})[0] == 403
+    assert lab.act("/exercise", action="pause")[0] == 303
     assert lab.act("/checkpoints", action="checkpoint", name="original")[0] == 303
     assert lab.act("/scenarios", action="launch", scenario="ha-web")[0] == 303
     with lab.connect() as trainee:
@@ -126,12 +128,60 @@ def smoke(lab):
     auth = lab.auth
     run("docker", "rm", "-f", lab.name)
     lab.start()
-    assert lab.auth == auth and "7s" in lab.http("/", True)[1]
+    assert lab.auth == auth and "Exercise paused" in lab.http("/", True)[1]
     with lab.connect(known=True) as trainee:
         until(trainee, b"(tmos)#")
         command(trainee, "list ltm node ssh_check", b"address 192.0.2.75")
         command(trainee, "exit", b"closed")
     print("Passed SSH auto-launch, instructor controls, session guard and volume replacement.")
+
+
+def live_summary(lab):
+    code = """import json
+from simulator.appliance import open_repository
+from simulator.modules.ltm.objects import key_for
+from simulator.modules.ltm.runtime import observations
+repo = open_repository('/data/world/exercise.sqlite')
+with repo.read('appliance') as view:
+    state = view.runtime()
+    vip = observations(view, key_for('ltm.virtual','training_vip',('Common',)))
+    pool = observations(view, key_for('ltm.pool','training_pool',('Common',)))
+    cfg = state.facts['instructor-live']
+    print(json.dumps({'clock':state.clock, 'packets':vip['Traffic']['Packets In'],
+                      'monitor':pool['members']['web01:80']['Status']['Monitor Status'],
+                      'streams':cfg['streams'], 'faults':cfg['faults']}))
+"""
+    return json.loads(run("docker","exec",lab.name,"python","-I","-c",code))
+
+
+def live_smoke(lab):
+    duplicate = subprocess.run(["docker","exec",lab.name,"python","-I","-m",
+                                "simulator.instructor.scheduler"],capture_output=True,timeout=10)
+    assert duplicate.returncode != 0, "Duplicate scheduler acquired the world"
+    assert lab.act("/exercise", action="traffic", virtual="/Common/training_vip",rate="3")[0] == 303
+    assert lab.act("/exercise", action="failure", kind="member",pool="/Common/training_pool",
+                   member="web01:80",behavior="flap",down="1",up="2")[0] == 303
+    before = live_summary(lab)
+    assert lab.act("/exercise", action="resume")[0] == 303
+    deadline = time.monotonic() + 15
+    while True:
+        current = live_summary(lab)
+        if current["clock"] >= before["clock"] + 3 and int(current["packets"]) > int(before["packets"]):
+            break
+        if time.monotonic() > deadline:
+            raise RuntimeError("Background traffic and clock did not progress")
+        time.sleep(.3)
+    assert lab.act("/exercise", action="pause")[0] == 303
+    paused = live_summary(lab)
+    time.sleep(1.5)
+    assert live_summary(lab) == paused
+    assert lab.act("/exercise", action="stop-fault",id="1")[0] == 303
+    assert live_summary(lab)["monitor"] == "up"
+    persisted = live_summary(lab)
+    run("docker","rm","-f",lab.name)
+    lab.start()
+    assert live_summary(lab) == persisted
+    print("Passed background traffic/fault progression without browser or SSH, pause and persisted live controls.")
 
 
 def password_compose(lab):
@@ -178,6 +228,7 @@ if __name__ == "__main__":
         lab = Deployment(sys.argv[1], directory)
         try:
             smoke(lab)
+            live_smoke(lab)
         finally:
             subprocess.run(["docker", "rm", "-f", lab.name], stdout=subprocess.DEVNULL)
             subprocess.run(["docker", "volume", "rm", lab.volume], stdout=subprocess.DEVNULL)

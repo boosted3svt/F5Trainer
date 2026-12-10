@@ -39,6 +39,14 @@ def _health(view, key, member, recorded):
     overrides = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(key.pack(), {})
     status = recorded.get("Status", {}).get("Monitor Status")
     healthy = overrides.get(member, {"up": True, "down": False}.get(status))
+    faults = view.runtime().facts.get("instructor-live", {}).get("faults", {})
+    clock = view.runtime().clock
+    for fault in faults.values():
+        if (fault["active"] and fault["device"] == view.appliance
+                and fault["key"] == key.pack() and fault["member"] == member):
+            elapsed = clock - fault["started"]
+            if fault["behavior"] == "down" or elapsed % (fault["down"] + fault["up"]) < fault["down"]:
+                healthy = False
     topology = sampled(view, key, member)
     if topology is not None:
         path = topology["reachable"]
@@ -241,7 +249,7 @@ def _advance_step(edit, *, seconds, requests=0, pool=None, virtual=None):
     """Instructor workload: completed synthetic requests, no network activity."""
     if type(seconds) is not int or seconds < 0 or type(requests) is not int or requests < 0:
         raise StateError("nonnegative integer seconds and request count required")
-    if requests and (not seconds or pool is None):
+    if requests and pool is None:
         raise StateError("workload requires positive time and a pool")
     state = edit.runtime()
     if pool is not None:

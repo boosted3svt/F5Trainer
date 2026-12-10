@@ -169,3 +169,9 @@ The image publication run passed both SSH/web and password-only Compose smoke ch
 Instructor design follow-up checks cover browser-side VIP requirements, authenticated script delivery, default admin/admin credentials and rejection of the old instructor username. Headless Chromium exercised the standalone preview's guided selectors, traffic start, cyclic health transitions, stop/delete actions, mobile overflow and JavaScript errors. The preview uses sample objects and does not drive the production repository.
 
 All seven instructor-form tests passed on Python 3.10.12. The admin/admin image passed local and GitHub Actions container smoke checks, including SSH/web and password-only Compose deployment.
+
+## Live instructor dashboard release
+
+All 290 tests passed on Python 3.10.12 and 3.12.14. The live-runtime regressions cover independent VIP rates into a shared pool, pause/resume, cycling through trainee mitigation, inherited node faults, underlying health preservation, checkpoint replay, legacy restore defaults, stale targets, invalid-input atomicity, HA owner-local workloads and graceful stop of a generator with unsupported counter inputs.
+
+Headless Chromium exercised real authenticated HTML forms, guided selectors, rate configuration, cycling, automatic HTML panel refresh, preserved unfinished inputs, and a 390px viewport. The container acceptance test verified continuous progression without an open browser or SSH session, freezing under Pause, persisted generator/fault state and counters after replacement, plus the existing SSH/web/password-only Compose checks. A duplicate scheduler is rejected by its singleton lock. Runtime UI refresh is two seconds and scheduler resolution is one second.

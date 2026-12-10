@@ -15,7 +15,8 @@ from simulator.appliance import open_repository
 from simulator.cli.parser import CommandError
 from simulator.engine.state import ObjectKey, StateError
 from simulator.modules.cm import pair
-from simulator.training import control
+from simulator.training import control, live
+from simulator.instructor import dashboard
 from simulator.training.scenario import load_scenario, unique_keys
 
 PAGES = ("Exercise", "Scenarios", "Checkpoints", "Review")
@@ -80,6 +81,11 @@ class Instructor:
                     with TemporaryDirectory(dir=self.custom) as tmp:
                         staged = load_scenario(Path(tmp) / "world", self.scenarios()[data["scenario"]])
                         repo.restore_checkpoint(staged.path)
+                        with repo.edit("appliance") as edit:
+                            state = edit.runtime()
+                            state.facts["instructor-scenario"] = data["scenario"]
+                            edit.set_runtime(state, changed=[])
+            live.initialize(repo)
             return "Exercise restored" if action == "restore" else "Scenario started at 0s with its initial health and scheduled events restored"
         if action == "author":
             name = data["name"]
@@ -96,7 +102,10 @@ class Instructor:
         if action == "checkpoint":
             repo.checkpoint(named_file(self.checkpoints, data["name"], ".sqlite"))
             return "Checkpoint saved"
-        if action == "advance":
+        if action in ("pause", "resume", "traffic", "failure", "start-fault", "stop-fault",
+                      "delete-fault", "start-traffic", "stop-traffic", "delete-traffic"):
+            live.configure(repo, device, data)
+        elif action == "advance":
             seconds, requests = int(data["seconds"]), int(data["requests"])
             if requests > 100000:
                 raise ValueError("Use at most 100000 requests per advance.")
@@ -112,7 +121,12 @@ class Instructor:
             pair.set_condition(repo, action, data["condition"] == "up")
         else:
             raise ValueError("Unknown instructor action")
-        return "Applied " + action
+        messages = {"traffic": "Traffic generator updated", "failure": "Failure started",
+                    "pause": "Exercise paused", "resume": "Exercise resumed",
+                    "stop-fault": "Failure stopped", "start-fault": "Failure restarted",
+                    "delete-fault": "Failure deleted", "stop-traffic": "Traffic stopped",
+                    "start-traffic": "Traffic started", "delete-traffic": "Traffic generator deleted"}
+        return messages.get(action, "Applied " + action)
 
     def page(self, repo, page, peer, device, query, message):
         with repo.read(device) as view:
@@ -127,10 +141,10 @@ class Instructor:
             return "/" + tab.lower() + "?" + esc(urlencode({"peer": peer, **params}))
         def form(title, content, buttons):
             actions = "".join(f'<button name="action" value="{k}">{v}</button>' for k, v in buttons)
-            return (f'<form method="post" action="{url(page)}"><h2>{title}</h2>'
-                    f'<input type="hidden" name="csrf" value="{self.csrf}">{content}<footer>{actions}</footer></form>')
+            return (f'<form method="post" action="{url(page)}">' + (f"<h2>{title}</h2>" if title else "")
+                    + f'<input type="hidden" name="csrf" value="{self.csrf}">{content}<footer>{actions}</footer></form>')
         nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{tab}</a>' for tab in PAGES)
-        summary = f'<div class="summary"><b>{esc(training.get("id", "Training exercise"))}</b><span>Simulation time <strong>{state.clock}s</strong></span></div>'
+        summary = f'<div class="summary"><b>{esc(training.get("id", state.facts.get("instructor-scenario", "Training exercise")))}</b><span>Elapsed exercise <strong>{state.clock}s</strong></span></div>'
         body = []
         if cfg:
             links = " ".join(f'<a href="/{page.lower()}?{esc(urlencode({"peer": n}))}" aria-current="{str(pair.peer_ids(cfg)[n] == device).lower()}">{esc(n)}</a>' for n in cfg["devices"])
@@ -138,27 +152,22 @@ class Instructor:
         if page == "Exercise":
             if training.get("description"):
                 body.append('<p class="description">' + esc(training["description"]) + '</p>')
-            body.append(form("Advance time", field("Seconds","seconds","number",5,True) +
-                             field("Synthetic requests","requests","number",0,True) +
-                             select("VIP receiving traffic","virtual",[("", "Clock only"), *((v,v) for v in sorted(virtuals))]),
-                             [("advance","Advance")]))
+            body.append(dashboard.render(repo,device,form,field,select))
             targets = [(json.dumps([p,m]), f"{p} · {m}") for p in pools for m in pools[p]["members"].value]
-            if targets:
-                body.append(form("Member health", select("Pool member","target",targets) +
-                                 field("At simulation second (blank for now)","at","number"),
-                                 [("fault","Fail member"),("recover","Recover member")]))
             probe_targets = [(value, label) for value, label in targets
                              if (monitor := pools[json.loads(value)[0]].get("monitor"))
                              and monitor.value not in ("http", "/Common/http", "none")]
             if probe_targets:
-                body.append(form("HTTPS probe", select("Pool member","target",probe_targets) +
-                                 field("Synthetic response (blank for failure)","response"), [("probe","Apply response")]))
+                body.append('<details><summary>Synthetic HTTPS probe</summary>' +
+                            form("HTTPS probe", select("Pool member","target",probe_targets) +
+                                 field("Synthetic response (blank for failure)","response"),
+                                 [("probe","Apply response")]) + '</details>')
             if cfg:
                 for key, title in (("connected","Peer link"),("trusted","Device trust")):
                     body.append(form(title, f'<p>Current condition: {"up" if cfg[key] else "down"}</p>' +
                                      select("Condition","condition",[("up","Up"),("down","Down")]), [(key,"Apply")]))
             pending = [e for e in state.pending if e.get("appliance") == device]
-            body.append('<section><h2>Scheduled events</h2>' + ("".join(
+            body.append('<section data-scheduled-events><h2>Scheduled events</h2>' + ("".join(
                 f'<p>At {esc(e["at"])}s · {esc(ObjectKey.unpack(e["pool"]).name)} / {esc(e["member"])} · {"healthy" if e["healthy"] else "unhealthy" if e["healthy"] is False else "unknown"}</p>' for e in pending) or '<p>No pending events</p>')+'</section>')
         elif page == "Scenarios":
             catalog = self.scenarios()
@@ -186,11 +195,11 @@ class Instructor:
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
                 f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}<p role="status">{esc(message)}</p>'
-                f'<div class="grid">{"".join(body)}</div></main><script src="/controls.js" defer></script></html>')
+                f'<div class="grid live-page">{"".join(body)}</div></main><script src="/controls.js" defer></script></html>')
 
     def __call__(self, env, start):
         headers = [("Cache-Control","no-store"), ("X-Content-Type-Options","nosniff"),
-                   ("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
+                   ("Content-Security-Policy","default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")]
         def reply(status, body="", extra=()):
             start(status, headers + list(extra) + [("Content-Type","text/html; charset=utf-8")])
             return [body.encode()]
@@ -215,13 +224,14 @@ class Instructor:
                 if not secrets.compare_digest(data.get("csrf","").encode(), self.csrf.encode()):
                     return reply("403 Forbidden","Reload the page before submitting")
                 try:
-                    message = self.act(repo,data,device)
-                except StateError as error:
-                    if data["action"] not in ("launch", "restore"):
-                        raise
+                    with live.control_lock(self.db.parent):
+                        message = self.act(repo,data,device)
+                except (ValueError, KeyError, OSError, CommandError, TypeError) as error:
                     if data["action"] == "launch" and data.get("scenario") in self.scenarios():
                         query["template"] = data["scenario"]
-                    return reply("400 Bad Request", self.page(repo,page,peer,device,query,str(error)))
+                    content = self.page(repo,page,peer,device,query,str(error))
+                    content = content.replace("</main>", '<div id="submitted" hidden data-values="' + esc(json.dumps(data)) + '"></div></main>')
+                    return reply("400 Bad Request", content)
                 destination = "exercise" if data["action"] in ("launch", "restore") else page.lower()
                 location = "/" + destination + "?" + urlencode({"message":message,
                     "peer":"" if data["action"] in ("launch","restore") else peer})

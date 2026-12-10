@@ -89,3 +89,17 @@ If Start scenario reports a connected trainee, disconnect the trainee and click 
 Synthetic traffic uses the existing completed-request model. Current Connections and Current Sessions return to zero after each completed batch. Bytes, packets, requests and total connections accumulate per VIP and member. Resetting one object's statistics changes that object's displayed baseline independently. Existing pool traffic from earlier images has no recorded VIP attribution and stays in the existing pool totals.
 
 For CLI automation, use `python -m simulator.training --database exercise.sqlite advance --seconds 5 --requests 100 --virtual training_vip`. Existing `--pool` calls infer a VIP when exactly one uses the pool, and preserve pool-only exercises when there is no VIP. If several VIPs use the pool, specify `--virtual`.
+
+## Live dashboard
+
+The container runs the exercise continuously, even when the trainee disconnects or the instructor closes the browser. Sign in as admin/admin.
+
+- Select a VIP in Traffic generator to reveal its rate slider. Choose 0–1000 completed requests per second and click Start / apply rate. Use its Start, Stop or Delete controls in the generator list to manage it. Each VIP has an independent generator, and its default pool receives the attributed traffic. A standby device's generators wait for ownership.
+- Choose Pool member health failure, a pool and one of its available members. Or choose Node health failure and a node. Choose Stay down or Cycle between down and healthy. Cycling reveals separate down and healthy durations from 1 to 3600 seconds.
+- Active issues shows each fault's phase. Stop removes its health overlay. Delete also removes its definition. Existing scenario failures, topology problems and trainee administration remain effective. A healthy interval exposes those underlying inputs, so a separate underlying failure can keep the target down.
+- Disabling a member mitigates its traffic while the underlying injected fault continues. Re-enabling the member can expose that failure again. The instructor controls when to stop the fault.
+- Pause exercise freezes traffic, recurring faults and scheduled scenario events. Resume continues at the retained phase. Rates use whole requests per second and fault durations use whole seconds. Workload remains a synthetic completed-request model.
+- Device status, counters and activity refresh automatically while preserving unfinished form inputs. Used fault targets are managed through their existing issue controls. Validation errors stay on the dashboard with the entered values.
+- Checkpoints include generator settings, faults, cycle phase and pause state. Restoring or starting an exercise coordinates with the scheduler and still requires the trainee to disconnect. Container replacement resumes logical progress without generating traffic or replaying cycles for container downtime. A new scenario starts fresh with no live generators or injected live faults.
+
+The instructor CLI remains available for automation. Pause the live exercise before manually advancing time. Running the native Python shell/CLI alone retains deterministic manual stepping. The background scheduler is launched by the container entry point.

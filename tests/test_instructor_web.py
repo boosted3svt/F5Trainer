@@ -76,6 +76,7 @@ def test_launch_resets_clock_and_rearms_events(console):
     with repo.read("appliance") as view:
         assert view.runtime().clock == 0
         assert len(view.runtime().pending) == 1
+    assert request(console, data={"action": "pause"})[0] == 303
     assert request(console, data={"action": "advance", "seconds": 14, "requests": 0, "pool": ""})[0] == 303
     assert "At 15s" in request(console)[1]
     pool = key_for("ltm.pool", "training_pool", ("Common",))
@@ -133,4 +134,21 @@ def test_default_admin_login_and_packaged_controls(console):
     assert response == ["401 Unauthorized"]
     assert body
     status, script = request(app, "/controls.js")
-    assert status == 200 and "virtual.required" in script
+    assert status == 200 and "vip.required" in script
+
+
+def test_live_forms_and_inline_errors(console):
+    assert request(console, data={"action":"traffic","virtual":"/Common/training_vip","rate":"4"})[0] == 303
+    assert "4 requests / s" in request(console)[1]
+    status, body = request(console, data={"action":"traffic","virtual":"","rate":"4"})
+    assert status == 400
+    assert 'data-live-panels' in body and 'id="submitted"' in body
+    assert request(console, data={"action":"failure","kind":"member","pool":"training_pool",
+                                 "member":"web01:80","behavior":"flap","down":"3","up":"2"})[0] == 303
+    assert "Down 3s / healthy 2s" in request(console)[1]
+    status, body = request(console, data={"action":"failure","kind":"member","pool":"training_pool",
+                                        "member":"web01:80","behavior":"down"})
+    assert status == 400 and "already has a fault" in body
+    assert request(console, data={"action":"stop-fault","id":"1"})[0] == 303
+    assert "Stopped" in request(console)[1]
+    assert request(console, data={"action":"delete-fault","id":"1"})[0] == 303

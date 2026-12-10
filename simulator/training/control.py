@@ -13,7 +13,10 @@ def step(repo, *, seconds, requests=0, pool=None, virtual=None, appliance="appli
     target = key_for("ltm.pool", pool, ("Common",)) if pool else None
     vip = key_for("ltm.virtual", virtual, ("Common",)) if virtual else None
     with repo.command(), repo.edit(appliance) as edit:
-        config = edit.runtime().facts.get("ha")
+        state = edit.runtime()
+        if "instructor-live" in state.facts and not state.facts["instructor-live"]["paused"]:
+            raise StateError("Pause the live exercise before manually advancing time.")
+        config = state.facts.get("ha")
         if config:
             if requests and peer_ids(config)[config["owner"]] != appliance:
                 raise StateError("workload must target the traffic-group owner")

@@ -184,3 +184,12 @@ The trainee session holds a shared file lock across peer selection and command e
 ## Synthetic workload attribution
 
 The instructor resolves a VIP to its default pool on the selected appliance before sampling or clock advancement. Each completed request increments the chosen member and attributed VIP using the same seeded size and packet increments in one transaction. Pool and node views continue to aggregate member counters. Shared pools require explicit VIP attribution in pool-targeted calls. Per-object reset baselines remain independent, and checkpoint recovery includes attribution counters and seeded replay state. Existing historical pool counters carry forward without inventing past VIP attribution.
+
+
+## Live instructor execution
+
+The container owns one scheduler process guarded by a persistent singleton lock. The scheduler and HTML mutations share an instructor control lock. Each logical tick performs one repository command transaction across the peers. Monotonic wall time drives whole-second ticks with retained fractional timing between ticks and bounded handling of long stalls. Startup and exercise replacement rebase the wall-time anchor. Container downtime creates no catch-up workload.
+
+Version-1 instructor-live facts persist pause state, an anchor generation, per-device generators, fault definitions and cycle origins. Older runtime snapshots gain empty defaults. Independent VIP generators use the shared deterministic workload path and active-owner policy. The clock advances once for the entire world. Invalid stream inputs stop the affected generator with a displayed error while the exercise continues. Removed targets are deactivated on the next tick.
+
+Faults are a derived health overlay over existing observations and topology. Stopped faults remove their contribution, and healthy intervals expose underlying inputs. Node overlays propagate through the existing hierarchy. Administrative mitigation preserves the injected fault. Checkpoints include all live definitions and phase data. HTML polling refreshes read-only panels while retaining unsaved controls. No command parser or dispatcher changes were required.
