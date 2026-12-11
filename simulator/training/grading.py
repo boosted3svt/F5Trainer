@@ -147,5 +147,6 @@ def grade(view):
                         "accepted_conditions": objective.get("any_of", [])})
     return {"scenario": training["id"], "simulation_time": view.runtime().clock,
             "passed": bool(results) and all(result["passed"] for result in results),
+            "completion": view.runtime().facts.get("exercise-completion"),
             "objectives": results,
             "observation_note": "Recorded output exposure does not establish trainee understanding."}

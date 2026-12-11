@@ -9,6 +9,7 @@ from simulator.engine.state import ObjectKey, StateError
 from simulator.modules.cm import pair
 from simulator.modules.ltm.objects import key_for
 from simulator.modules.ltm.runtime import _advance_step, advance, workload_target
+from .completion import check as check_completion
 
 
 def settings(state):
@@ -24,11 +25,12 @@ def control_lock(root):
 
 
 def initialize(repo):
-    with repo.edit("appliance") as edit:
+    with repo.command(), repo.edit("appliance") as edit:
         state = edit.runtime()
         cfg = settings(state)
         cfg["generation"] += 1
         edit.set_runtime(state, changed=[])
+        check_completion(repo)
 
 
 def snapshot(view):
@@ -46,6 +48,8 @@ def configure(repo, device, data):
         state = edit.runtime()
         cfg = settings(state)
         if action in ("pause", "resume"):
+            if action == "resume" and state.facts.get("exercise-completion"):
+                raise StateError("This exercise is completed. Start a scenario or restore an earlier checkpoint for another attempt.")
             cfg["paused"] = action == "pause"
             cfg["generation"] += 1
         elif action == "traffic":
@@ -112,6 +116,8 @@ def configure(repo, device, data):
 def tick(repo):
     """One second for the entire world, with all owner-local streams."""
     with repo.command(), repo.edit("appliance") as primary:
+        if check_completion(repo):
+            return
         state = primary.runtime()
         cfg = settings(state)
         if cfg["paused"]:
@@ -125,6 +131,8 @@ def tick(repo):
                 advance(primary, seconds=0, peers=(peer,))
         else:
             advance(primary, seconds=0)
+        if check_completion(repo):
+            return
         for device in devices:
             with repo.edit(device) as edit:
                 state = edit.runtime()
@@ -170,3 +178,4 @@ def tick(repo):
                        object=fault["key"], member=fault["member"])
             fault["last_failed"] = failed
         primary.set_runtime(state, changed=[])
+        check_completion(repo)

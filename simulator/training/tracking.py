@@ -52,6 +52,8 @@ def install(registry, repo, appliance="appliance"):
                             for key in sorted(token.keys() | after.keys()) if token.get(key) != after.get(key)],
             })
             edit.set_runtime(state, changed=[])
+        from .completion import check
+        check(repo)
     def input_error(source, context, error):
         from simulator.cli.parser import Atom, Span
         nodes = (Atom(source, source, Span(0, len(source), 1, 1)),)

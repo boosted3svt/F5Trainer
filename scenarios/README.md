@@ -118,3 +118,9 @@ The owner requested a primary instructor web GUI with intuitive tabs/buttons/for
 Version-2 scenarios may contain environment.servers. Each server declares name, IPv4 address, port, protocol (http/https), hostnames, and routes mapping absolute request URIs to GET response strings. Optional reachable and tls_trusted booleans default to true as simulator inputs. The Scenario builder generates and validates these records, their TMSH configuration and optional live traffic/fault controls. See wrong-member-port.json for a complete example.
 
 Backend state is independent of configured member endpoints and monitor send/recv fields. Samples determine availability from the modeled service, and direct curl returns the underlying response. Existing version-1 and version-2 scenarios without environment data continue to load.
+
+## Completion and library cleanup
+
+When every objective passes, the instructor console automatically displays Exercise completed with the finish time and pauses exercise time, traffic and cycling faults. Ungraded scenarios keep running. Start a scenario again for a fresh attempt, or restore a checkpoint taken before completion. A completed checkpoint keeps its completion result. The trainee can continue inspecting configuration after completion.
+
+In Scenarios, choose Manage saved scenarios, then Delete next to a saved/imported custom entry. The confirmation page provides Cancel and Confirm deletion. Deletion removes that JSON from the library and both selectors; it does not stop or erase an already running exercise or its checkpoints. Bundled templates remain available.

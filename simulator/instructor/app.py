@@ -125,6 +125,12 @@ class Instructor:
                 load_scenario(Path(tmp) / "verify.sqlite", draft)
                 os.link(draft, target)
             return "Validated and saved scenario"
+        if action == "delete-scenario":
+            target = named_file(self.custom, data["scenario"], ".json")
+            if target.is_symlink() or not target.is_file():
+                raise ValueError("Choose a saved scenario. Bundled templates cannot be deleted.")
+            target.unlink()
+            return "Deleted saved scenario " + data["scenario"] + ". The running exercise and checkpoints are unchanged."
         if action == "checkpoint":
             repo.checkpoint(named_file(self.checkpoints, data["name"], ".sqlite"))
             return "Checkpoint saved"
@@ -165,12 +171,23 @@ class Instructor:
                      for k, v in view.records().items() if k.kind == "ltm.pool"}
         def url(tab, **params):
             return "/" + tab.lower() + "?" + esc(urlencode({"peer": peer, **params}))
-        def form(title, content, buttons):
+        def form(title, content, buttons, *, form_id=None):
             actions = "".join(f'<button name="action" value="{k}">{v}</button>' for k, v in buttons)
-            return (f'<form method="post" action="{url(page)}">' + (f"<h2>{title}</h2>" if title else "")
+            identity = f' id="{esc(form_id)}"' if form_id else ''
+            return (f'<form{identity} method="post" action="{url(page)}">' + (f"<h2>{title}</h2>" if title else "")
                     + f'<input type="hidden" name="csrf" value="{self.csrf}">{content}<footer>{actions}</footer></form>')
         nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{"Scenario builder" if tab=="Builder" else tab}</a>' for tab in PAGES)
         summary = f'<div class="summary"><b>{esc(training.get("id", state.facts.get("instructor-scenario", "Training exercise")))}</b><span>Elapsed exercise <strong>{state.clock}s</strong></span></div>'
+        completion = state.facts.get("exercise-completion")
+        completion_status = '<div data-completion-status role="status" aria-live="polite">'
+        if completion:
+            total = sum(item["objectives"] for item in completion["devices"].values())
+            next_step = ("Results for this attempt are below. Start a scenario for a fresh attempt." if page == "Review"
+                         else "Open the Review tab for results, or start a scenario for a fresh attempt.")
+            completion_status += (f'<div class="completion-banner"><strong>Exercise completed · {completion["clock"]}s</strong>'
+                                  f'<p>All {total} objectives passed. Exercise time, traffic and fault cycling are paused.</p>'
+                                  f'<p>{next_step}</p></div>')
+        completion_status += '</div>'
         body = []
         if cfg:
             links = " ".join(f'<a href="/{page.lower()}?{esc(urlencode({"peer": n}))}" aria-current="{str(pair.peer_ids(cfg)[n] == device).lower()}">{esc(n)}</a>' for n in cfg["devices"])
@@ -201,10 +218,12 @@ class Instructor:
         elif page == "Scenarios":
             catalog = self.scenarios()
             choice = query.get("template","basic-web")
+            if choice not in catalog:
+                choice = next(iter(catalog))
             choices = [(n,n) for n in catalog]
             body.append(form("Start an exercise", '<p class="scenario-help">Run a saved scenario from the library. Disconnect the trainee first; starting resets the exercise to 0s.</p>' +
                              select("Scenario to run","scenario",choices,choice) +
-                             '<p class="scenario-help">Save a checkpoint first if you want to return to the current exercise.</p>', [("launch","Start scenario")]))
+                             '<p class="scenario-help">Save a checkpoint first if you want to return to the current exercise. <a href="#saved-scenarios">Manage saved scenarios</a>.</p>', [("launch","Start scenario")]))
             template_picker = (f'<form class="template-picker" method="get" action="/scenarios">'
                                f'<input type="hidden" name="peer" value="{esc(peer)}">' +
                                select("Editing template","template",choices,choice) +
@@ -218,6 +237,20 @@ class Instructor:
                              f'<label class="scenario-json">Scenario JSON<textarea name="document" rows="18" spellcheck="false">{esc(catalog[choice].read_text())}</textarea></label>' +
                              '<div class="scenario-save"><h3>3. Save to the library</h3><p class="scenario-help">Validation checks the scenario before saving. Saving does not start an exercise.</p></div>',
                              [("author","Validate and save")]) + '</section>')
+            saved = [name for name, path in catalog.items() if path.parent == self.custom]
+            removal = query.get("delete")
+            if removal:
+                if removal not in saved:
+                    raise ValueError("Choose a saved scenario. Bundled templates cannot be deleted.")
+                body.append(form("Delete saved scenario?", '<p>Remove <strong>' + esc(removal) +
+                                 '</strong> from the library? Its JSON file will be deleted. The running exercise and checkpoints are unchanged.</p>' +
+                                 f'<input type="hidden" name="scenario" value="{esc(removal)}">' +
+                                 f'<a href="{url(page,template=choice)}">Cancel</a>', [("delete-scenario","Confirm deletion")], form_id="delete-confirmation"))
+            body.append('<section class="saved-scenarios" id="saved-scenarios"><h2>Saved scenarios</h2>'
+                        '<p class="scenario-help">Manage scenarios you saved or imported. Bundled templates stay available in the selectors above.</p>' +
+                        (''.join('<div class="saved-scenario"><span>' + esc(name) + '</span><a class="delete-scenario" href="' +
+                                 url(page,template=choice,delete=name) + '#delete-confirmation">Delete<span class="visually-hidden"> ' + esc(name) + '</span></a></div>' for name in saved)
+                         if saved else '<p>No custom scenarios saved yet.</p>') + '</section>')
         elif page == "Checkpoints":
             body.append(form("Save exercise",field("Checkpoint name","name",required=True),[("checkpoint","Save checkpoint")]))
             files = sorted(p.stem for p in self.checkpoints.glob("*.sqlite"))
@@ -227,14 +260,14 @@ class Instructor:
         elif training:
             review = control.report(repo,"review",device)
             objectives = review["grade"]["objectives"]
-            body.append("<section><h2>Objectives</h2>" + ("".join(f'<p>{esc(o.get("description",o["id"]))} · {"Passed" if o["passed"] else "Pending"}</p>' for o in objectives) or "<p>Ungraded exercise</p>")+"</section>")
-            body.append("<section><h2>Command history</h2>" + ("".join(f'<p><small>{e["clock"]}s · {"OK" if e["success"] else "Rejected"}</small><br><code>{esc(e["command"])}</code></p>' for e in reversed(review["history"])) or "<p>No commands recorded</p>")+"</section>")
-            body.append("<section><h2>Exercise events</h2>"+ "".join(f'<p>{esc(e["clock"])}s · {esc(e["event"])}</p>' for e in reversed(review["events"]))+"</section>")
+            body.append("<section data-objectives><h2>Objectives</h2>" + ("".join(f'<p>{esc(o.get("description",o["id"]))} · {"Passed" if o["passed"] else "Pending"}</p>' for o in objectives) or "<p>Ungraded exercise</p>")+"</section>")
+            body.append("<section data-review-history><h2>Command history</h2>" + ("".join(f'<p><small>{e["clock"]}s · {"OK" if e["success"] else "Rejected"}</small><br><code>{esc(e["command"])}</code></p>' for e in reversed(review["history"])) or "<p>No commands recorded</p>")+"</section>")
+            body.append("<section data-review-events><h2>Exercise events</h2>"+ "".join(f'<p>{esc(e["clock"])}s · {esc(e["event"])}</p>' for e in reversed(review["events"]))+"</section>")
         else:
             body.append("<section>This scenario has no grading rubric.</section>")
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
-                f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}<p role="status">{esc(message)}</p>'
+                f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}{completion_status}<p role="status">{esc(message)}</p>'
                 f'<div class="grid live-page{" scenario-page" if page == "Scenarios" else ""}">{"".join(body)}</div></main><script src="/controls.js" defer></script><script src="/builder.js" defer></script></html>')
 
     def __call__(self, env, start):
@@ -266,6 +299,9 @@ class Instructor:
                 try:
                     with live.control_lock(self.db.parent):
                         message = self.act(repo,data,device)
+                        if data["action"] not in ("author", "delete-scenario", "checkpoint", "wizard-save"):
+                            from simulator.training.completion import check
+                            check(repo)
                 except (ValueError, KeyError, OSError, CommandError, TypeError) as error:
                     if data["action"] == "launch" and data.get("scenario") in self.scenarios():
                         query["template"] = data["scenario"]

@@ -67,8 +67,9 @@ if (inventoryElement) {
     document.getElementById("rate-value").textContent = rate.value;
     trafficSelection();
     faultSelection();
+}
 
-    // Refresh read-only panels, keeping selections, keyboard focus and unsaved inputs.
+    // Refresh read-only status on every tab without replacing unsaved inputs.
     let refreshing = false;
     setInterval(async () => {
         if (document.hidden || refreshing) return;
@@ -80,17 +81,14 @@ if (inventoryElement) {
             const fresh = documentCopy.querySelector("[data-live-panels]");
             const current = document.querySelector("[data-live-panels]");
             if (fresh && current && !current.contains(document.activeElement)) current.replaceChildren(...fresh.childNodes);
-            for (const selector of [".summary", "[data-scheduled-events]"]) {
+            for (const selector of [".summary", "[data-scheduled-events]", "[data-completion-status]", "[data-exercise-toolbar]", "[data-objectives]", "[data-review-history]", "[data-review-events]"]) {
                 const next = documentCopy.querySelector(selector);
                 const current = document.querySelector(selector);
                 if (next && current) current.replaceChildren(...next.childNodes);
             }
-            const badge = documentCopy.querySelector("[data-running-state]");
-            if (badge) document.querySelector("[data-running-state]").textContent = badge.textContent;
         } catch {
             // The next refresh retries without interrupting an instructor's edits.
         } finally {
             refreshing = false;
         }
     }, 2000);
-}

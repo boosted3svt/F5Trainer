@@ -44,10 +44,11 @@ def render(repo, device, form, field, select):
                  for s in cfg["streams"].values() if s["device"] == device}
         info = esc(json.dumps({"pools": available_pools, "vips": vips, "rates": rates}))
         paused = cfg["paused"]
+        completed = state.facts.get("exercise-completion")
         body = [f'<div id="live-inventory" data-inventory="{info}" hidden></div>']
-        body.append('<div class="live-toolbar"><span class="badge" data-running-state>'
-                    + ("Exercise paused" if paused else "Exercise running") + '</span>' +
-                    form("", "", [("resume" if paused else "pause", "Resume exercise" if paused else "Pause exercise")]) + '</div>')
+        body.append('<div class="live-toolbar" data-exercise-toolbar><span class="badge" data-running-state>'
+                    + ("Exercise completed" if completed else "Exercise paused" if paused else "Exercise running") + '</span>' +
+                    ('' if completed else form("", "", [("resume" if paused else "pause", "Resume exercise" if paused else "Pause exercise")])) + '</div>')
         traffic = (
             '<p>Choose a VIP, then set its request rate.</p>' +
             select("Virtual server", "virtual", [("", "Choose a VIP…"), *((v, v) for v in vips)]) +

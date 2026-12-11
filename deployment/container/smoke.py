@@ -203,6 +203,38 @@ def live_smoke(lab):
     print("Passed background traffic/fault progression without browser or SSH, pause and persisted live controls.")
 
 
+def completion_and_library_smoke(lab):
+    source = Path(__file__).resolve().parents[2] / "scenarios/failed-web-member.json"
+    assert lab.act("/scenarios", action="author", name="completion-check", document=source.read_text())[0] == 303
+    assert lab.act("/scenarios", action="launch", scenario="completion-check")[0] == 303
+    assert lab.act("/exercise", action="traffic", virtual="training_vip", rate="3")[0] == 303
+    assert lab.act("/exercise", action="failure", kind="member", pool="training_pool",
+                   member="web01:80", behavior="flap", down="1", up="2")[0] == 303
+    with lab.connect(known=True) as trainee:
+        until(trainee, b"(tmos)#")
+        command(trainee, "show ltm pool training_pool members", b"(tmos)#")
+        command(trainee, "modify ltm node web02 session user-disabled", b"(tmos)#")
+        assert "Exercise completed" in lab.http("/review", True)[1]
+        finished = live_summary(lab)
+        time.sleep(1.5)
+        assert live_summary(lab) == finished
+        status, body = lab.http("/scenarios?delete=completion-check", True)
+        assert status == 200 and "Confirm deletion" in body
+        assert lab.http("/scenarios", True, {"action": "delete-scenario", "scenario": "completion-check"})[0] == 403
+        assert lab.act("/scenarios", action="delete-scenario", scenario="completion-check")[0] == 303
+        assert 'value="completion-check"' not in lab.http("/scenarios", True)[1]
+        assert live_summary(lab) == finished
+        command(trainee, "exit", b"closed")
+    run("docker", "rm", "-f", lab.name)
+    lab.start()
+    assert "Exercise completed" in lab.http("/review", True)[1]
+    assert live_summary(lab) == finished
+    assert lab.act("/exercise", action="resume")[0] == 400
+    assert lab.act("/scenarios", action="launch", scenario="failed-web-member")[0] == 303
+    assert "Exercise completed" not in lab.http("/review", True)[1]
+    print("Passed SSH objective completion, frozen background runtime, saved-scenario deletion, completed restart persistence and fresh attempt.")
+
+
 def password_compose(lab):
     secret = lab.tmp / "trainee_password.txt"
     secret.touch(mode=0o600)
@@ -248,6 +280,7 @@ if __name__ == "__main__":
         try:
             smoke(lab)
             live_smoke(lab)
+            completion_and_library_smoke(lab)
         finally:
             subprocess.run(["docker", "rm", "-f", lab.name], stdout=subprocess.DEVNULL)
             subprocess.run(["docker", "volume", "rm", lab.volume], stdout=subprocess.DEVNULL)

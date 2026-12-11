@@ -174,3 +174,57 @@ def test_builder_save_start_and_blocked_publication(console):
     assert "unavailable" in request(console)[1]
     draft["name"]="saved"
     assert request(console,"/builder",{"action":"wizard-save","draft":json.dumps(draft)})[0]==303
+
+
+def test_delete_saved_scenario_confirmation_and_running_world_isolation(console):
+    import fcntl
+    from simulator.appliance import open_repository
+    document = (console.library / "failed-web-member.json").read_text()
+    assert request(console, "/scenarios", {"action": "author", "name": "saved-copy", "document": document})[0] == 303
+    assert request(console, "/scenarios", {"action": "launch", "scenario": "saved-copy"})[0] == 303
+    assert request(console, data={"action": "checkpoint", "name": "retained"})[0] == 303
+    with open_repository(console.db).read("appliance") as view:
+        before = view.runtime().pack(), view.records()
+    status, body = request(console, "/scenarios", query="delete=saved-copy&template=saved-copy")
+    assert status == 200 and 'id="delete-confirmation"' in body and "Confirm deletion" in body
+    assert "saved-copy" in console.scenarios()  # GET is confirmation only.
+    with (console.db.parent / "session.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        assert request(console, "/scenarios", {"action": "delete-scenario", "scenario": "saved-copy"})[0] == 303
+    assert "saved-copy" not in console.scenarios()
+    assert request(console, "/scenarios", query="template=saved-copy")[0] == 200
+    assert (console.checkpoints / "retained.sqlite").is_file()
+    with open_repository(console.db).read("appliance") as view:
+        assert (view.runtime().pack(), view.records()) == before
+
+
+def test_scenario_deletion_rejects_bundled_paths_symlinks_and_repeated_requests(console, tmp_path):
+    for name in ["basic-web", "absent", "../basic-web", "/tmp/outside"]:
+        assert request(console, "/scenarios", {"action": "delete-scenario", "scenario": name})[0] == 400
+    outside = tmp_path / "preserved.json"
+    outside.write_text('{"version":1,"commands":[]}')
+    (console.custom / "linked.json").symlink_to(outside)
+    assert request(console, "/scenarios", {"action": "delete-scenario", "scenario": "linked"})[0] == 400
+    assert outside.is_file() and (console.library / "basic-web.json").is_file()
+    assert request(console, "/scenarios", query="delete=basic-web")[0] == 400
+
+
+def test_completion_banner_and_fresh_start(console):
+    from simulator.appliance import open_repository
+    from simulator.cli.parser import parse
+    from simulator.cli.peers import TraineeSession
+    from simulator.cli.registry import Context
+    from simulator.training import live
+    repo = open_repository(console.db)
+    live.tick(repo)
+    session = TraineeSession(repo)
+    for line in ["show ltm pool training_pool members", "modify ltm node web02 session user-disabled"]:
+        session.registry.execute(parse(line), Context())
+    for path in ["/", "/review", "/scenarios"]:
+        status, body = request(console, path)
+        assert status == 200 and "Exercise completed · 1s" in body and "All 2 objectives passed" in body
+    assert "Resume exercise" not in request(console)[1]
+    assert request(console, data={"action": "resume"})[0] == 400
+    assert request(console, "/scenarios", {"action": "launch", "scenario": "failed-web-member"})[0] == 303
+    body = request(console)[1]
+    assert "Exercise completed" not in body and "0s</strong>" in body and "Exercise running" in body
