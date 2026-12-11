@@ -16,12 +16,12 @@ from simulator.cli.parser import CommandError
 from simulator.engine.state import ObjectKey, StateError
 from simulator.modules.cm import pair
 from simulator.training import control, live
-from simulator.instructor import dashboard, builder
+from simulator.instructor import dashboard, builder, network_map
 from simulator.training.scenario import load_scenario, unique_keys
 
-PAGES = ("Exercise", "Builder", "Scenarios", "Checkpoints", "Review")
+PAGES = ("Exercise", "Network-map", "Builder", "Scenarios", "Checkpoints", "Review")
 LIMIT = 1024 * 1024
-STYLE = Path(__file__).with_name("style.css").read_text()
+STYLE = "\n".join(Path(__file__).with_name(name).read_text() for name in ("style.css", "network_map.css"))
 
 
 def esc(value):
@@ -176,7 +176,9 @@ class Instructor:
             identity = f' id="{esc(form_id)}"' if form_id else ''
             return (f'<form{identity} method="post" action="{url(page)}">' + (f"<h2>{title}</h2>" if title else "")
                     + f'<input type="hidden" name="csrf" value="{self.csrf}">{content}<footer>{actions}</footer></form>')
-        nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{"Scenario builder" if tab=="Builder" else tab}</a>' for tab in PAGES)
+        labels = {"Builder": "Scenario builder", "Network-map": "Network map"}
+        title = labels.get(page, page)
+        nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{labels.get(tab, tab)}</a>' for tab in PAGES)
         summary = f'<div class="summary"><b>{esc(training.get("id", state.facts.get("instructor-scenario", "Training exercise")))}</b><span>Elapsed exercise <strong>{state.clock}s</strong></span></div>'
         completion = state.facts.get("exercise-completion")
         completion_status = '<div data-completion-status role="status" aria-live="polite">'
@@ -212,6 +214,8 @@ class Instructor:
             pending = [e for e in state.pending if e.get("appliance") == device]
             body.append('<section data-scheduled-events><h2>Scheduled events</h2>' + ("".join(
                 f'<p>At {esc(e["at"])}s · {esc(ObjectKey.unpack(e["pool"]).name)} / {esc(e["member"])} · {"healthy" if e["healthy"] else "unhealthy" if e["healthy"] is False else "unknown"}</p>' for e in pending) or '<p>No pending events</p>')+'</section>')
+        elif page == "Network-map":
+            body.append(network_map.render(repo, device, peer, query, field, select))
         elif page == "Builder":
             body.append(form("Scenario builder",builder.render(field,select),
                              [("wizard-save","Save scenario"),("wizard-start","Save and start")]))
@@ -266,8 +270,8 @@ class Instructor:
         else:
             body.append("<section>This scenario has no grading rubric.</section>")
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-                f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
-                f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}{completion_status}<p role="status">{esc(message)}</p>'
+                f'<title>{title} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
+                f'<main><nav>{nav}</nav><h1>{title}</h1>{summary}{completion_status}<p role="status">{esc(message)}</p>'
                 f'<div class="grid live-page{" scenario-page" if page == "Scenarios" else ""}">{"".join(body)}</div></main><script src="/controls.js" defer></script><script src="/builder.js" defer></script></html>')
 
     def __call__(self, env, start):

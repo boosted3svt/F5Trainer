@@ -167,7 +167,7 @@ def _observations(view, key):
                       m["Status"]["State"] == "enabled" and
                       m["Status"]["Session Status"] == "enabled" for m in members.values())
         status = deepcopy(recorded.get("Status", {}))
-        status.update({"Availability": "available" if active else "unknown" if unknown else "unavailable",
+        status.update({"Availability": "available" if active or unknown else "unavailable",
                        "State": "enabled", "Available Members": str(active),
                        "Current Active Members": str(active), "Total Members": str(len(members))})
         if not active or any(m["Status"]["Availability"] != "available" or m["Status"]["State"] != "enabled"
@@ -270,7 +270,8 @@ def _advance_step(edit, *, seconds, requests=0, pool=None, virtual=None):
     if pool is not None:
         data = _observations(edit, pool)
         eligible = [name for name, value in data["members"].items()
-                    if value["Status"]["Availability"] == "available"
+                    if value["Status"]["Availability"] in ("available", "unknown")
+                    and value["Status"]["State"] == "enabled"
                     and value["Status"]["Session Status"] == "enabled"]
         counters = state.facts.setdefault("ltm-counters", {}).setdefault(edit.appliance, {}).setdefault(pool.pack(), {})
         for name in data["members"]:

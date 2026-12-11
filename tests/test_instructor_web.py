@@ -228,3 +228,34 @@ def test_completion_banner_and_fresh_start(console):
     assert request(console, "/scenarios", {"action": "launch", "scenario": "failed-web-member"})[0] == 303
     body = request(console)[1]
     assert "Exercise completed" not in body and "0s</strong>" in body and "Exercise running" in body
+
+
+def test_network_map_read_only_search_and_escaping(console):
+    from simulator.appliance import open_repository
+    repo = open_repository(console.db)
+    with repo.read("appliance") as view:
+        before = view.records(), view.runtime().pack(), view.revision
+    status, body = request(console, "/network-map")
+    assert status == 200 and '<h1>Network map</h1>' in body and "data-network-map" in body
+    assert "Unassigned pools" in body and "training_second_pool" in body and "third_pool" in body
+    status, body = request(console, "/network-map", query="search=web01")
+    assert status == 200 and 'data-map-name="/Common/web01"' in body
+    assert 'data-map-name="/Common/web02"' not in body
+    assert 'data-map-kind="ltm.virtual"' in body
+    assert 'data-map-name="/Common/training_second_pool"' in body  # Unassigned parent context.
+    status, body = request(console, "/network-map", query=urlencode({"search": '"><script>alert(1)</script>'}))
+    assert status == 200 and "No matching objects" in body and '<script>alert(1)</script>' not in body
+    assert request(console, "/network-map", query=urlencode({"search": "a" * 257}))[0] == 400
+    assert request(console, "/network-map", query="status=made-up")[0] == 400
+    with repo.read("appliance") as view:
+        assert (view.records(), view.runtime().pack(), view.revision) == before
+
+
+def test_network_map_starts_empty_and_is_authenticated(console):
+    assert request(console, "/scenarios", {"action": "author", "name": "empty-map", "document": '{"version":1,"commands":[]}'})[0] == 303
+    assert request(console, "/scenarios", {"action": "launch", "scenario": "empty-map"})[0] == 303
+    status, body = request(console, "/network-map")
+    assert status == 200 and "No configured objects yet" in body
+    result = []
+    console({"PATH_INFO": "/network-map", "REQUEST_METHOD": "GET"}, lambda status, headers: result.append(status))
+    assert result == ["401 Unauthorized"]

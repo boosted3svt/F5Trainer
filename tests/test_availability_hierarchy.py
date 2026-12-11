@@ -58,7 +58,7 @@ def test_empty_pool_is_unavailable_and_repopulates(repo):
     with repo.read("appliance") as view:
         assert observations(view, POOL)["Status"]["Total Members"] == "0"
     cli(repo, "modify ltm pool training_pool members add { web01:80 }")
-    assert_virtual(repo, "unknown")
+    assert_virtual(repo, "available")
     with repo.edit("appliance") as edit:
         observe(edit, POOL, member="web01:80", healthy=True)
     assert_virtual(repo, "available")
@@ -84,11 +84,11 @@ def test_node_failure_reaches_members_pool_and_vip(repo, failure):
     assert_virtual(repo, "available")
 
 
-def test_unknown_health_on_disabled_members_is_not_unknown_vip(repo):
+def test_unknown_health_is_eligible_until_members_are_disabled(repo):
     with repo.edit("appliance") as edit:
         for member in ("web01:80", "web02:80"):
             observe(edit, POOL, member=member, healthy=None)
-    assert_virtual(repo, "unknown")
+    assert_virtual(repo, "available")
     cli(repo, "modify ltm pool training_pool members modify { web01:80 { session user-disabled } web02:80 { session user-disabled } }")
     assert_virtual(repo, "unavailable")
 

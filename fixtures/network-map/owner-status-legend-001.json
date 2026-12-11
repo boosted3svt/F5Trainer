@@ -1,0 +1,23 @@
+{
+  "source": "Owner-supplied F5 LTM Network Map and status-indicator screenshots, 2026-12-11",
+  "tmos_build": "not supplied",
+  "scope": "Instructor map presentation; not a claim of full native GUI fidelity",
+  "indicators": {
+    "available": "green circle",
+    "unknown": "blue square",
+    "temporarily_unavailable": "yellow triangle",
+    "unavailable": "red diamond",
+    "disabled_available": "black circle",
+    "disabled_unavailable_or_forced_offline": "black diamond",
+    "disabled_unknown": "black square",
+    "inherited_blocking": "gray icons",
+    "configuration_only": "neutral outline circle, as illustrated for iRules"
+  },
+  "owner_clarification": "An enabled unknown pool member keeps the pool healthy/available; the unknown member itself remains unknown. Disabled/forced-offline or parent-blocked members do not qualify.",
+  "limits": [
+    "Temporary conditions such as connection-limit exhaustion are not modeled; yellow appears in the legend only.",
+    "Gray shape variants are an instructor projection of independent monitor health and runtime parent/dependency blocking.",
+    "Configuration-only objects have no invented availability or executing iRule behavior.",
+    "Available/current-active member counters retain their existing known-health accounting; exact native unknown-member counter semantics require validation."
+  ]
+}

@@ -104,7 +104,7 @@ def test_config_restore_retires_observations_from_replaced_monitor(tmp_path, sav
     assert after["pending"] == before["pending"]
 
 
-def test_diagnostics_use_current_scope_and_keep_unknown_vip_health(tmp_path):
+def test_diagnostics_use_current_scope_and_eligible_unknown_member_health(tmp_path):
     repo = open_repository(tmp_path / "exercise")
     _, _, _, _, _, _, result = trainee(
         repo, "create ltm pool common members add { 192.0.2.1:80 }",
@@ -115,5 +115,5 @@ def test_diagnostics_use_current_scope_and_keep_unknown_vip_health(tmp_path):
         "run util curl http://198.51.100.10",
     )
     payload = json.loads(result.splitlines()[1])
-    assert payload["matches"] == [{"object": "/Tenant/tenant", "availability": "unknown"}]
-    assert payload["result"] == "unknown"
+    assert payload["matches"] == [{"object": "/Tenant/tenant", "availability": "available"}]
+    assert payload["result"] == "available"

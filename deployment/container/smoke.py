@@ -103,7 +103,7 @@ def command(process, line, expected):
 
 def smoke(lab):
     lab.start()
-    for page in ("exercise", "scenarios", "checkpoints", "review"):
+    for page in ("exercise", "network-map", "scenarios", "checkpoints", "review"):
         assert lab.http("/" + page, True)[0] == 200, page
     assert lab.http("/", True, {"action": "advance"})[0] == 403
     assert lab.act("/exercise", action="pause")[0] == 303
@@ -121,6 +121,11 @@ def smoke(lab):
         until(trainee, b"(tmos)#")
         command(trainee, "create ltm node ssh_check address 192.0.2.75", b"(tmos)#")
         command(trainee, "list ltm node ssh_check", b"address 192.0.2.75")
+        status, network_map = lab.http("/network-map?search=ssh_check", True)
+        assert status == 200 and 'data-map-name="/Common/ssh_check"' in network_map
+        assert 'data-map-kind="ltm.virtual"' not in network_map  # Unassigned node remains visible.
+        status, network_map = lab.http("/network-map?search=web01", True)
+        assert status == 200 and 'data-map-kind="ltm.virtual"' in network_map and 'data-map-name="/Common/web01:80"' in network_map
         assert lab.act("/exercise", action="advance", seconds="7", requests="6", virtual="/Common/training_vip")[0] == 303
         command(trainee, "show ltm virtual training_vip", b"Packets In : 6")
         command(trainee, "run util bash", b"Simulator bash environment")
@@ -185,6 +190,8 @@ def live_smoke(lab):
     assert lab.act("/exercise", action="stop-fault",id="1")[0] == 303
     assert live_summary(lab)["monitor"] == "up"
     assert lab.act("/exercise", action="failure", kind="node",node="/Common/web01",behavior="down")[0] == 303
+    status, network_map = lab.http("/network-map?search=web01", True)
+    assert status == 200 and 'data-map-status="inherited"' in network_map and 'data-map-status="unavailable"' in network_map
     with lab.connect(known=True) as trainee:
         until(trainee,b"(tmos)#")
         command(trainee,"run util bash",b"Simulator bash environment")

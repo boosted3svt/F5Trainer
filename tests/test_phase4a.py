@@ -95,7 +95,7 @@ def test_interface_admin_link_and_parent_config_separation(repo):
     with repo.edit("appliance") as edit:
         sample(edit)
     assert availability(repo) == "available"
-    for link, expected in (("down", "unavailable"), ("unknown", "unknown"), ("up", "available")):
+    for link, expected in (("down", "unavailable"), ("unknown", "available"), ("up", "available")):
         with repo.edit("appliance") as edit:
             state = edit.runtime()
             state.facts["network"]["appliance"]["links"]["1.1"] = link

@@ -81,6 +81,20 @@ if (inventoryElement) {
             const fresh = documentCopy.querySelector("[data-live-panels]");
             const current = document.querySelector("[data-live-panels]");
             if (fresh && current && !current.contains(document.activeElement)) current.replaceChildren(...fresh.childNodes);
+            const nextMap = documentCopy.querySelector("[data-network-map]");
+            const currentMap = document.querySelector("[data-network-map]");
+            const selection = window.getSelection();
+            const selectingMapText = selection?.toString() && currentMap?.contains(selection.anchorNode);
+            if (nextMap && currentMap && !selectingMapText) {
+                const expanded = new Set([...currentMap.querySelectorAll("details[open][data-map-key]")].map(item => item.dataset.mapKey));
+                const focused = currentMap.contains(document.activeElement) ? document.activeElement.closest("details[data-map-key]")?.dataset.mapKey : null;
+                for (const item of nextMap.querySelectorAll("details[data-map-key]")) item.open = expanded.has(item.dataset.mapKey);
+                currentMap.replaceChildren(...nextMap.childNodes);
+                if (focused) {
+                    const replacement = [...currentMap.querySelectorAll("details[data-map-key]")].find(item => item.dataset.mapKey === focused);
+                    replacement?.querySelector("summary").focus({preventScroll: true});
+                }
+            }
             for (const selector of [".summary", "[data-scheduled-events]", "[data-completion-status]", "[data-exercise-toolbar]", "[data-objectives]", "[data-review-history]", "[data-review-events]"]) {
                 const next = documentCopy.querySelector(selector);
                 const current = document.querySelector(selector);

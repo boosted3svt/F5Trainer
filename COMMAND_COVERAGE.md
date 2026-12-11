@@ -197,3 +197,5 @@ The practice pack adds modify ltm virtual NAME destination IPv4:PORT, including 
 The scenario-authoring presentation cleanup changes only instructor HTML/CSS. It adds no trainee commands, completion schemas, grading conditions or scenario-format changes.
 
 Automatic completion and custom-scenario deletion add instructor lifecycle behavior only. Existing trainee syntax and completion schemas are unchanged. Finishing every nonempty rubric freezes exercise progression; trainee commands remain available for inspection.
+
+The instructor Network map is a read-only HTML projection with no new trainee commands or completion schemas. The owner clarified that enabled unknown members keep their pool/default-pool VIP available and may receive synthetic workload; the individual member remains unknown. Disabled, forced-offline and parent-blocked members remain ineligible. Existing known-healthy member counters are unchanged; exact native unknown-member counter semantics require validation. Yellow temporary-condition icons are legend-only because connection-limit behavior is outside current operational coverage.

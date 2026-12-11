@@ -151,3 +151,9 @@ curl -H "Host: app.example.com" http://192.0.2.10/health -Ivk
 The quoted header and URL are separate shell arguments. A wrong Host or URI yields 404. A correct backend response can coexist with a down pool if its receive string is wrong. Model-based behavior requires a scenario with environment facts; older scenarios preserve their previous summaries.
 
 LTM virtual logs now render syslog-style member/pool transitions and recovery. Exact standalone VIP text could not be verified, so those transitions use explicit SIM-VIP lines. The synthetic epoch and process ID zero preserve deterministic replay. Source hashes and validation limits are in fixtures/logs/evidence-001.json.
+
+## Network map
+
+Open the Network map tab for a live, read-only view of the selected appliance. Blank search includes all stored configuration and pool members, including unassigned objects. Exact names match exactly; use `*web01`, `web01*` or `*web01*` for suffix, prefix or contained-name matching. Local and fully qualified names are accepted. Matching nodes/members retain their VIP/pool context. Type/status filters narrow the selection, and Clear restores the complete view.
+
+Expand any row for configuration, operational status and references. Updates arrive every two seconds while keeping expanded details and unsaved filters. Shared pools repeat under their VIPs; standalone sections cover unassigned pools, nodes and iRules. Other object types appear in generic inventory groups. The legend explains color/shape and current fidelity limits. An enabled unknown member stays blue but keeps its pool/default-pool VIP green; disabled or parent-blocked members do not qualify.

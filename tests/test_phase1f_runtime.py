@@ -34,7 +34,7 @@ def repo(tmp_path):
 
 def test_health_admin_pool_virtual_propagation(repo):
     with repo.read("appliance") as view:
-        assert observations(view, VIP)["Status"]["Availability"] == "unknown"
+        assert observations(view, VIP)["Status"]["Availability"] == "available"
     with repo.edit("appliance") as edit:
         observe(edit, POOL, member="192.0.2.1:80", healthy=True)
         observe(edit, POOL, member="192.0.2.2:80", healthy=False)
@@ -127,7 +127,7 @@ def test_monitor_reconfiguration_invalidates_old_health(repo):
         probe(edit, POOL, "192.0.2.1:80", "OK")
     assert cli(repo, 'modify ltm monitor https health recv "NEW"')[0] == 0
     with repo.read("appliance") as view:
-        assert observations(view, POOL)["Status"]["Availability"] == "unknown"
+        assert observations(view, POOL)["Status"]["Availability"] == "available"
 
 
 def test_deleted_member_does_not_reuse_old_health(repo):
@@ -142,6 +142,7 @@ def test_deleted_member_does_not_reuse_old_health(repo):
 def test_node_workload_counters_agree_with_members(repo):
     with repo.edit("appliance") as edit:
         observe(edit, POOL, member="192.0.2.1:80", healthy=True)
+        observe(edit, POOL, member="192.0.2.2:80", healthy=False)
         advance(edit, seconds=1, requests=3, pool=POOL)
     with repo.read("appliance") as view:
         node = ObjectKey(("Common",), "ltm.node", "192.0.2.1")

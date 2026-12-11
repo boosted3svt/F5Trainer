@@ -216,3 +216,15 @@ Web checks cover completion banners, start/rearm, confirmation-only GET, deletio
 The locally built image passed all four container acceptance groups, including actual SSH-driven completion and restart persistence. The initial Cloud build lacked the session CA; supplying the existing build_ca secret with the combined CA bundle completed the build with TLS verification enabled. No Dockerfile change was needed.
 
 The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48823383882) passed all four container acceptance groups and published revision 8ecff74.
+
+## Instructor Network map
+
+New tests cover all four owner-requested exact/wildcard patterns, literal ?/[] handling, qualified/case-sensitive names, shared parent context, blank full inventory (including every stored record/member), unassigned pools/nodes/rules, iRule placement, parent expansion, type/status filters, color/shape/admin/inheritance combinations, failure/recovery, read-only invariants, peer isolation and generic future-family inventory. Web checks add authenticated/empty states, escaping and bounded/invalid queries. A final regression covers an enabled unknown member keeping the pool/VIP green while remaining blue and receiving synthetic workload, then becoming ineligible when disabled.
+
+Headless Chromium passed the four searches, all/unassigned inventory, VIP context, live failure/recovery/parent/create/delete changes without navigation, retained open details/focus/unfinished filters, empty results and 390/600/768/1024/1600px layouts with no overflow or JS errors. Desktop/mobile screenshots are in /workspace/deliverables/network-map-desktop.png and network-map-mobile.png. A detached cached snapshot rendered 100 members + 100 nodes in 0.096s (259745 HTML bytes) in this environment. This is a local sample, not a performance guarantee.
+
+The container acceptance script now visits the packaged /network-map page, verifies a real SSH-created unassigned node, verifies a node search retains its VIP/member context, and checks inherited/unavailable map status during a node fault. Existing SSH/web/background/completion/deletion/Compose gates remain required. Source screenshot fidelity and yellow/counter limits are recorded in fixtures/network-map/owner-status-legend-001.json.
+
+All 370 final tests passed on Python 3.10.12 (57.30s) and Python 3.12.14 (47.80s), including the clarified enabled-unknown-member policy.
+
+The final local image passed all four Docker acceptance groups after the clarification, including map assertions over real SSH-created configuration and active node faults. One local attempt hit an ephemeral rootless-Docker port collision during container replacement; a fresh disposable run passed without changing services or application behavior.

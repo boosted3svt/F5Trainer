@@ -203,7 +203,8 @@ def curl_response(view, request, scope):
             return {"error":"Simulator: virtual server has no eligible pool members"}
         pool = key_for("ltm.pool",props["pool"].value,key.scope)
         members = observations(view,pool)["members"]
-        eligible = [name for name,m in members.items() if m["Status"]["Availability"]=="available" and m["Status"].get("Session Status")=="enabled"]
+        eligible = [name for name,m in members.items() if m["Status"]["Availability"] in ("available", "unknown")
+                    and m["Status"].get("State") == "enabled" and m["Status"].get("Session Status")=="enabled"]
         if not eligible:
             return {"error":"Simulator: virtual server has no eligible pool members"}
         member = sorted(eligible)[0]
