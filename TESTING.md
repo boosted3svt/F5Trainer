@@ -204,3 +204,5 @@ All 326 tests passed on Python 3.10.12 and 3.12.14. Each of six JSON files impor
 ## Scenario authoring presentation cleanup
 
 All nine existing instructor-web tests passed on Python 3.10.12. Headless Chromium loaded all 11 bundled templates through the new dropdown and compared editor values with each source file. It saved a copied scenario through the existing validation action, compared the saved JSON and verified the running exercise database remained byte-identical across loading and saving. Layouts at 390, 600, 768, 1024 and 1440px had no horizontal overflow or JavaScript errors. Desktop and mobile screenshots were captured. Scenario files and the training engine were unchanged.
+
+The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48819361596) built and published revision 4398a4b after all SSH/web, background scheduler and password-only Compose acceptance groups passed.
