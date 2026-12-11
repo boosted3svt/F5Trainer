@@ -211,3 +211,10 @@ The shared HTTP evaluator matches server IP, listening port/protocol, Host and U
 The approved typed-reference extension resolves HTTP/HTTPS monitor alternatives by name. The appliance-network-v3 profile automatically upgrades v1/v2 worlds and retains old archive/checkpoint support. Generic variadic argument binding supports curl options without route-specific parser changes.
 
 LTM syslog rendering is separate from structured event storage. Pinned parser/sample evidence covers member and pool notifications. Exact standalone VIP wording remains unverified and uses SIM-VIP identifiers.
+
+
+## Practice pack grading support
+
+An objective may explicitly opt into future targets with allow_missing=true. Initial validation remains strict by default. Future object/member existence is evaluated against live configuration, enabling new-deployment and capacity exercises. Pool objectives can assert exact member_names and member_count. Collection order is normalized for member identity lists and profiles. Human descriptions flow through grade results into Review.
+
+VIP destination modification uses the existing destination codec and virtual-address dependency. It creates/reuses the destination address and removes an unreferenced auto-delete address in the same transaction. Shared and manually retained addresses remain available to their owners.

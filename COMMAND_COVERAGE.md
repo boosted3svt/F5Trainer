@@ -190,3 +190,6 @@ Logs use selected-device repository state. Node reachability faults and matching
 Custom HTTP monitors now support the same explicit create/modify/list/show/delete subset as HTTPS monitors, with typed dependency protection and shared name resolution. Curl supports GET/HEAD, -I/-v/-k/-H/-X and corresponding long flags, including valid short clusters and options before/after the URL, in simulated bash and run util curl. The regenerated audit covers 121 registered routes and 400 schema positions. Server-backed scenarios return modeled HTTP headers/bodies; legacy scenarios retain their existing diagnostic summaries.
 
 LTM logs use syslog-style rendering backed by fixtures/logs/evidence-001.json. Standalone VIP lines remain explicitly marked SIM-VIP pending verified point-build wording.
+
+
+The practice pack adds modify ltm virtual NAME destination IPv4:PORT, including schema-driven completion and atomic virtual-address lifecycle handling. The command audit remains 121 registered routes and now covers 402 schema positions. Scenario grading adds explicit allow_missing targets and member_count/member_names conditions.

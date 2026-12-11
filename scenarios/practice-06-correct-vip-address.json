@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "id": "practice-06-correct-vip-address",
+  "seed": 42,
+  "description": "Correct the destination address of web_vip from its mistaken value to exactly 198.51.100.61:80. Keep its existing name, web_pool, tcp/http profiles and automap. The healthy backend web01=192.0.2.61 serves HTTP port 80, Host app.training.example, URI /health and body app-ready. Inspect the VIP before changing it and verify the final operational view.",
+  "commands": [
+    "create ltm node web01 address 192.0.2.61",
+    "create ltm monitor http web_http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: app.training.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"app-ready\"",
+    "create ltm pool web_pool load-balancing-mode round-robin monitor web_http members add { web01:80 }",
+    "create ltm virtual web_vip destination 198.51.100.69:80 profiles add { tcp http } pool web_pool source-address-translation { type automap }"
+  ],
+  "environment": {
+    "servers": [
+      {
+        "name": "web01",
+        "address": "192.0.2.61",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.training.example"
+        ],
+        "routes": {
+          "/health": "app-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      }
+    ]
+  },
+  "health": [],
+  "events": [],
+  "live": [],
+  "objectives": [
+    {
+      "id": "01-inspect-existing-vip-configuration",
+      "description": "Inspect existing VIP configuration",
+      "type": "observation",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "operation": "list"
+    },
+    {
+      "id": "02-correct-destination-ip-and-retain-port",
+      "description": "Correct destination IP and retain port",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "any_of": [
+        {
+          "destination": "198.51.100.61:80"
+        }
+      ]
+    },
+    {
+      "id": "03-preserve-default-pool",
+      "description": "Preserve default pool",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "any_of": [
+        {
+          "pool": "web_pool"
+        },
+        {
+          "pool": "/Common/web_pool"
+        }
+      ]
+    },
+    {
+      "id": "04-preserve-tcp-http-profiles-and-automap",
+      "description": "Preserve TCP HTTP profiles and automap",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "any_of": [
+        {
+          "profiles": [
+            "tcp",
+            "http"
+          ],
+          "source-address-translation": {
+            "type": "automap"
+          }
+        }
+      ]
+    },
+    {
+      "id": "05-preserve-backend-membership",
+      "description": "Preserve backend membership",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "member_names": [
+            "web01:80"
+          ],
+          "member_count": 1,
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "06-verify-corrected-vip-operational-state",
+      "description": "Verify corrected VIP operational state",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "any_of": [
+        {
+          "availability": "available",
+          "destination": "198.51.100.61:80"
+        }
+      ]
+    },
+    {
+      "id": "07-inspect-corrected-vip-status",
+      "description": "Inspect corrected VIP status",
+      "type": "observation",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "operation": "show"
+    }
+  ]
+}

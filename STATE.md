@@ -102,3 +102,10 @@ Owner requested familiar trainee log access and fault-aware ping/curl. Existing 
 Implemented the Scenario builder tab, independent server IP/listener/protocol/Host/URI/body facts, modeled HTTP curl responses, flexible supported curl flag ordering, HTTP monitors and typed-reference alternatives. Profile appliance-network-v3 upgrades old databases and accepts legacy configuration archives/checkpoints. The bundled wrong-member-port exercise demonstrates a repairable configuration mismatch.
 
 The full suites passed 317 tests on Python 3.10.12/3.12.14 before the final added explicit-fault regression. All nine environment tests passed afterward, including populated legacy upgrade/archive restoration. Browser wizard save/start and mobile checks passed. Published revision ba529f3 passed the GitHub Actions image build and all SSH/web/background/Compose acceptance groups. The working tree is committed on main. LTM syslog templates are sourced in fixtures/logs/evidence-001.json; VIP lines retain SIM-VIP while exact wording awaits validation.
+
+
+## Six-scenario practice pack checkpoint
+
+Created scenarios/practice-01 through practice-06 JSON files plus scenarios/PRACTICE_GUIDE.md. Each uses defined backend servers and named objectives. All 50 objectives passed after the reference solutions. New-deployment starts with no configured objects. Replacement preserves the exact final three-member set; capacity expands two to four; VIP correction edits the destination in place.
+
+Required support adds objective allow_missing=true (strict validation remains default), member_count/member_names checks, description labels in Review, and atomic VIP destination/virtual-address edits. Completion audit is 121 routes/402 positions. All 326 tests passed on Python 3.10.12 and 3.12.14. Local SSH/web/background/password-only Compose checks passed. Image publication remains the final gate. The downloadable ZIP contains six JSON files and the instructor guide.

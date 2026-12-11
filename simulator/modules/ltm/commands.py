@@ -452,7 +452,22 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
                             raise CommandError("monitor parent must match its protocol")
                     before = deepcopy(props)
                     props.update({field: Property(value[0]) for field, value in args.options.items()})
+                    if kind == "virtual" and "destination" in args.options:
+                        ip = props["destination"].value.rsplit(":",1)[0]
+                        address_key = ObjectKey(key.scope,"ltm.virtual-address",ip)
+                        if address_key not in set(edit.keys()):
+                            edit.create(address_key,{"address":Property(ip),"auto-delete":Property("true")})
+                        props["virtual-address"] = Property(ip)
                     edit.replace(key, props)
+                    if kind == "virtual" and before.get("virtual-address") != props.get("virtual-address"):
+                        old = before.get("virtual-address")
+                        if old:
+                            address_key = ObjectKey(key.scope,"ltm.virtual-address",old.value)
+                            used = any(record.kind=="ltm.virtual" and record.scope==key.scope and
+                                       values.get("virtual-address",Property(None)).value==old.value
+                                       for record,values in edit.records().items())
+                            if not used and edit.get(address_key).get("auto-delete",Property("true")).value=="true":
+                                edit.delete(address_key)
                     record_changes(edit, key, before, props)
                     if kind.startswith("monitor."):
                         for edge in edit.dependencies.incoming(key):
@@ -464,7 +479,7 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
 
     for kind, schema in (
         ("node", Arguments((name,), {"description": (word,), **MEMBER_PROPERTIES.options})),
-        ("virtual", Arguments((name,), {"pool": (reference(name, "ltm.pool"),)})),
+        ("virtual", Arguments((name,), {"pool": (reference(name, "ltm.pool"),), "destination": (destination,)})),
         ("monitor.https", MONITOR_SCHEMAS["https"]),
         ("monitor.http", MONITOR_SCHEMAS["http"]),
     ):

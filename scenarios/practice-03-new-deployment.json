@@ -1,0 +1,244 @@
+{
+  "version": 2,
+  "id": "practice-03-new-deployment",
+  "seed": 42,
+  "description": "Deploy a new HTTP application. Create nodes orders01=192.0.2.31 and orders02=192.0.2.32. Both servers listen on HTTP port 8080, accept Host orders.training.example and serve /health with body orders-ready. Create HTTP monitor orders_http with interval 5, timeout 16, a GET /health request carrying that Host header, and recv orders-ready. Create round-robin pool orders_pool with exactly orders01:8080 and orders02:8080. Create orders_vip at 198.51.100.31:80 using tcp/http profiles, automap and default pool orders_pool. Inspect operational members after deployment.",
+  "commands": [],
+  "environment": {
+    "servers": [
+      {
+        "name": "orders01",
+        "address": "192.0.2.31",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "orders.training.example"
+        ],
+        "routes": {
+          "/health": "orders-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "orders02",
+        "address": "192.0.2.32",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "orders.training.example"
+        ],
+        "routes": {
+          "/health": "orders-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      }
+    ]
+  },
+  "health": [],
+  "events": [],
+  "live": [],
+  "objectives": [
+    {
+      "id": "01-create-orders01-node",
+      "description": "Create orders01 node",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.node",
+        "name": "orders01"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.31"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "02-create-orders02-node",
+      "description": "Create orders02 node",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.node",
+        "name": "orders02"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.32"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "03-create-application-monitor",
+      "description": "Create application monitor",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.monitor.http",
+        "name": "orders_http"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "defaults-from": "http",
+          "interval": "5",
+          "timeout": "16",
+          "recv": "orders-ready"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "04-create-round-robin-pool",
+      "description": "Create round robin pool",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "orders_pool"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "load-balancing-mode": "round-robin"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "05-assign-application-monitor",
+      "description": "Assign application monitor",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "orders_pool"
+      },
+      "any_of": [
+        {
+          "monitor": "orders_http"
+        },
+        {
+          "monitor": "/Common/orders_http"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "06-add-first-application-member",
+      "description": "Add first application member",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "orders_pool",
+        "member": "orders01:8080"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.31",
+          "availability": "available"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "07-add-second-application-member",
+      "description": "Add second application member",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "orders_pool",
+        "member": "orders02:8080"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.32",
+          "availability": "available"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "08-verify-exact-deployment-membership",
+      "description": "Verify exact deployment membership",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "orders_pool"
+      },
+      "any_of": [
+        {
+          "member_names": [
+            "orders01:8080",
+            "orders02:8080"
+          ],
+          "member_count": 2
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "09-create-correctly-linked-vip",
+      "description": "Create correctly linked VIP",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "orders_vip"
+      },
+      "any_of": [
+        {
+          "pool": "orders_pool",
+          "destination": "198.51.100.31:80",
+          "profiles": [
+            "tcp",
+            "http"
+          ],
+          "source-address-translation": {
+            "type": "automap"
+          }
+        },
+        {
+          "pool": "/Common/orders_pool",
+          "destination": "198.51.100.31:80",
+          "profiles": [
+            "tcp",
+            "http"
+          ],
+          "source-address-translation": {
+            "type": "automap"
+          }
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "10-verify-application-availability",
+      "description": "Verify application availability",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "orders_vip"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "11-inspect-deployed-members",
+      "description": "Inspect deployed members",
+      "type": "observation",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "orders_pool"
+      },
+      "operation": "show",
+      "allow_missing": true
+    }
+  ]
+}

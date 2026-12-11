@@ -71,3 +71,6 @@ The owner approved live dashboard implementation. Production now includes contin
 The authorized trainee troubleshooting follow-up adds simulated bash, virtual LTM/audit logs, inherited operational transition logging and fault-aware diagnostics. Release verification passed with 308 tests on both supported Python test runtimes, real SSH diagnostics and image publication. Optional AI remains a separate decision.
 
 The authorized Scenario builder/environment/curl/logging follow-up is implemented. HTTP/HTTPS typed monitor alternatives and compatibility upgrades were approved by the owner. Image publication and the SSH/web/background/Compose release gates passed for revision ba529f3. Exact standalone VIP log wording remains a documented validation gap.
+
+
+The authorized six-scenario practice pack covers wrong member port, wrong monitor protocol, new deployment, member replacement, capacity expansion and VIP destination correction. All six imported and their reference solutions passed 50 objectives. Runtime support is limited to the necessary future-target/member-inventory grading and VIP destination edit. Release verification includes regressions and image publication.

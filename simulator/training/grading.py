@@ -27,7 +27,7 @@ def fields_for(target):
             fields.update(spec.fields)
     legacy = {
         "ltm.node": {"address", "description", "monitor", "session", "state"},
-        "ltm.pool": {"monitor", "members", "load-balancing-mode"},
+        "ltm.pool": {"monitor", "members", "member_count", "member_names", "load-balancing-mode"},
         "ltm.virtual": {"destination", "pool", "profiles", "persist", "rules", "source-address-translation"},
         "ltm.monitor.https": {"defaults-from", "interval", "timeout", "send", "recv"},
         "ltm.monitor.http": {"defaults-from", "interval", "timeout", "send", "recv"},
@@ -44,15 +44,22 @@ def validate(objectives, view):
         raise StateError("objectives must be a list")
     ids = set()
     for objective in objectives:
-        if not isinstance(objective, dict) or set(objective) - {"id", "type", "target", "any_of", "operation", "description"}:
+        if not isinstance(objective, dict) or set(objective) - {"id", "type", "target", "any_of", "operation", "description", "allow_missing"}:
             raise StateError("invalid objective fields")
         if not isinstance(objective.get("id"), str) or not objective["id"] or objective["id"] in ids:
             raise StateError("objective IDs must be nonempty and unique")
         ids.add(objective["id"])
         key = target_key(objective.get("target"))
-        props = view.get(key)
-        if "member" in objective["target"] and objective["target"]["member"] not in props["members"].value:
-            raise StateError("objective references a missing member")
+        allow_missing = objective.get("allow_missing",False)
+        if type(allow_missing) is not bool:
+            raise StateError("allow_missing must be boolean")
+        if key not in set(view.keys()):
+            if not allow_missing:
+                raise StateError("objective references a missing object")
+        else:
+            props = view.get(key)
+            if "member" in objective["target"] and objective["target"]["member"] not in props["members"].value and not allow_missing:
+                raise StateError("objective references a missing member")
         if objective.get("type") == "observation":
             if objective.get("operation", "show") not in ("list", "show"):
                 raise StateError("observation operation must be list or show")
@@ -70,9 +77,23 @@ def validate(objectives, view):
                 for field, value in alternative.items():
                     if field in ("exists", "administratively_disabled") and type(value) is not bool:
                         raise StateError("invalid assertion value type")
+                    if field == "member_count" and (type(value) is not int or value < 0):
+                        raise StateError("member_count must be a nonnegative integer")
+                    if field == "member_names" and (not isinstance(value,list) or any(not isinstance(v,str) for v in value) or len(value) != len(set(value))):
+                        raise StateError("member_names must be unique strings")
                     encode(value)
         else:
             raise StateError("unsupported objective type")
+
+
+
+def matches(actual, field, expected):
+    if field not in actual:
+        return False
+    observed = actual[field]
+    if field in ("member_names","profiles") and isinstance(expected,list) and isinstance(observed,list):
+        return sorted(observed,key=repr) == sorted(expected,key=repr)
+    return observed == expected
 
 
 def grade(view):
@@ -101,6 +122,9 @@ def grade(view):
                         actual.update(values)
                 else:
                     actual.update({field: prop.value for field, prop in props.items()})
+                    if key.kind == "ltm.pool":
+                        actual["member_count"] = len(props["members"].value)
+                        actual["member_names"] = sorted(props["members"].value)
                 if actual["exists"] and key.kind in ("ltm.node", "ltm.pool", "ltm.virtual"):
                     data = observations(view, key)
                     if member:
@@ -115,9 +139,9 @@ def grade(view):
                                 node_props.get(field) and node_props[field].value == value
                                 for field, value in (("session", "user-disabled"), ("state", "user-down")))
                     actual["administratively_disabled"] = bool(disabled)
-            passed = any(all(field in actual and actual[field] == value for field, value in alternative.items())
+            passed = any(all(matches(actual, field, value) for field, value in alternative.items())
                          for alternative in objective["any_of"])
-        results.append({"id": objective["id"], "passed": passed, "type": objective["type"],
+        results.append({"id": objective["id"], "description":objective.get("description",objective["id"]), "passed": passed, "type": objective["type"],
                         "target": target,
                         "evidence": {"viewed": passed} if objective["type"] == "observation" else actual,
                         "accepted_conditions": objective.get("any_of", [])})

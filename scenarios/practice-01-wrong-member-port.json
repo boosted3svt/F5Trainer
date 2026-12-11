@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "id": "practice-01-wrong-member-port",
+  "seed": 42,
+  "description": "Repair web_pool. The server web01 at 192.0.2.11 listens on HTTP port 80, accepts Host app.training.example, and serves /health with body app-ready. The VIP web_vip should remain 198.51.100.11:80. Inspect the pool, correct the member endpoint, and verify availability. Preserve the web_http monitor and a single-member pool.",
+  "commands": [
+    "create ltm node web01 address 192.0.2.11",
+    "create ltm monitor http web_http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: app.training.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"app-ready\"",
+    "create ltm pool web_pool load-balancing-mode round-robin monitor web_http members add { web01:8080 }",
+    "create ltm virtual web_vip destination 198.51.100.11:80 profiles add { tcp http } pool web_pool source-address-translation { type automap }"
+  ],
+  "environment": {
+    "servers": [
+      {
+        "name": "web01",
+        "address": "192.0.2.11",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.training.example"
+        ],
+        "routes": {
+          "/health": "app-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      }
+    ]
+  },
+  "health": [],
+  "events": [],
+  "live": [],
+  "objectives": [
+    {
+      "id": "01-inspect-pool-members",
+      "description": "Inspect pool members",
+      "type": "observation",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "operation": "show"
+    },
+    {
+      "id": "02-remove-incorrect-port-8080",
+      "description": "Remove incorrect port 8080",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool",
+        "member": "web01:8080"
+      },
+      "any_of": [
+        {
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "03-configure-member-on-port-80",
+      "description": "Configure member on port 80",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool",
+        "member": "web01:80"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.11"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "04-retain-exactly-one-correct-member",
+      "description": "Retain exactly one correct member",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "member_names": [
+            "web01:80"
+          ],
+          "member_count": 1
+        }
+      ]
+    },
+    {
+      "id": "05-preserve-the-assigned-monitor",
+      "description": "Preserve the assigned monitor",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "monitor": "web_http"
+        },
+        {
+          "monitor": "/Common/web_http"
+        }
+      ]
+    },
+    {
+      "id": "06-restore-member-health",
+      "description": "Restore member health",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool",
+        "member": "web01:80"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "07-restore-pool-availability",
+      "description": "Restore pool availability",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "08-verify-vip-availability-and-destination",
+      "description": "Verify VIP availability and destination",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "any_of": [
+        {
+          "availability": "available",
+          "destination": "198.51.100.11:80"
+        }
+      ]
+    }
+  ]
+}

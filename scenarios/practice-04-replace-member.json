@@ -1,0 +1,205 @@
+{
+  "version": 2,
+  "id": "practice-04-replace-member",
+  "seed": 42,
+  "description": "Replace retiring member web02:80 in web_pool with replacement web04:80 at 192.0.2.44. Keep web01:80 and web03:80, with exactly three members at completion. The replacement node is not configured yet. All backends listen on HTTP 80, accept Host app.training.example and serve /health with body app-ready. Replace the member and verify the replacement and pool health.",
+  "commands": [
+    "create ltm node web01 address 192.0.2.41",
+    "create ltm node web02 address 192.0.2.42",
+    "create ltm node web03 address 192.0.2.43",
+    "create ltm monitor http web_http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: app.training.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"app-ready\"",
+    "create ltm pool web_pool load-balancing-mode round-robin monitor web_http members add { web01:80 web02:80 web03:80 }",
+    "create ltm virtual web_vip destination 198.51.100.41:80 profiles add { tcp http } pool web_pool source-address-translation { type automap }"
+  ],
+  "environment": {
+    "servers": [
+      {
+        "name": "web01",
+        "address": "192.0.2.41",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.training.example"
+        ],
+        "routes": {
+          "/health": "app-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "web02",
+        "address": "192.0.2.42",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.training.example"
+        ],
+        "routes": {
+          "/health": "app-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "web03",
+        "address": "192.0.2.43",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.training.example"
+        ],
+        "routes": {
+          "/health": "app-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "web04",
+        "address": "192.0.2.44",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.training.example"
+        ],
+        "routes": {
+          "/health": "app-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      }
+    ]
+  },
+  "health": [],
+  "events": [],
+  "live": [],
+  "objectives": [
+    {
+      "id": "01-inspect-original-membership",
+      "description": "Inspect original membership",
+      "type": "observation",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "operation": "show"
+    },
+    {
+      "id": "02-create-replacement-node",
+      "description": "Create replacement node",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.node",
+        "name": "web04"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.44"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "03-remove-retiring-member",
+      "description": "Remove retiring member",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool",
+        "member": "web02:80"
+      },
+      "any_of": [
+        {
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "04-add-healthy-replacement-member",
+      "description": "Add healthy replacement member",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool",
+        "member": "web04:80"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "address": "192.0.2.44",
+          "availability": "available"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "05-keep-member-total-at-three",
+      "description": "Verify final member total is three",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "member_count": 3
+        }
+      ]
+    },
+    {
+      "id": "06-preserve-exact-final-membership",
+      "description": "Preserve exact final membership",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "member_names": [
+            "web01:80",
+            "web03:80",
+            "web04:80"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07-preserve-pool-availability",
+      "description": "Preserve pool availability",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "web_pool"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "08-preserve-vip-binding",
+      "description": "Preserve VIP binding",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "web_vip"
+      },
+      "any_of": [
+        {
+          "pool": "web_pool",
+          "destination": "198.51.100.41:80",
+          "availability": "available"
+        },
+        {
+          "pool": "/Common/web_pool",
+          "destination": "198.51.100.41:80",
+          "availability": "available"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "version": 2,
+  "id": "practice-02-wrong-monitor-protocol",
+  "seed": 42,
+  "description": "Repair secure_pool without changing its member port. secure01 at 192.0.2.21 listens on HTTPS port 443, accepts Host secure.training.example and serves /health with body secure-ready. Create HTTPS monitor secure_https using interval 5, timeout 16 and a matching GET/Host/receive string. Attach it to the pool. Preserve secure01:443 and the existing VIP/backend TLS settings.",
+  "commands": [
+    "create ltm node secure01 address 192.0.2.21",
+    "create ltm monitor http wrong_http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: secure.training.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"secure-ready\"",
+    "create ltm pool secure_pool load-balancing-mode round-robin monitor wrong_http members add { secure01:443 }",
+    "create ltm virtual secure_vip destination 198.51.100.21:80 profiles add { tcp http serverssl } pool secure_pool source-address-translation { type automap }"
+  ],
+  "environment": {
+    "servers": [
+      {
+        "name": "secure01",
+        "address": "192.0.2.21",
+        "port": 443,
+        "protocol": "https",
+        "hostnames": [
+          "secure.training.example"
+        ],
+        "routes": {
+          "/health": "secure-ready"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      }
+    ]
+  },
+  "health": [],
+  "events": [],
+  "live": [],
+  "objectives": [
+    {
+      "id": "01-inspect-failing-pool",
+      "description": "Inspect failing pool",
+      "type": "observation",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "secure_pool"
+      },
+      "operation": "show"
+    },
+    {
+      "id": "02-create-matching-https-monitor",
+      "description": "Create matching HTTPS monitor",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.monitor.https",
+        "name": "secure_https"
+      },
+      "any_of": [
+        {
+          "exists": true,
+          "defaults-from": "https",
+          "interval": "5",
+          "timeout": "16",
+          "recv": "secure-ready"
+        }
+      ],
+      "allow_missing": true
+    },
+    {
+      "id": "03-attach-https-monitor",
+      "description": "Attach HTTPS monitor",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "secure_pool"
+      },
+      "any_of": [
+        {
+          "monitor": "secure_https"
+        },
+        {
+          "monitor": "/Common/secure_https"
+        }
+      ]
+    },
+    {
+      "id": "04-preserve-the-correct-member-endpoint",
+      "description": "Preserve the correct member endpoint",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "secure_pool"
+      },
+      "any_of": [
+        {
+          "member_names": [
+            "secure01:443"
+          ],
+          "member_count": 1
+        }
+      ]
+    },
+    {
+      "id": "05-restore-monitored-member",
+      "description": "Restore monitored member",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "secure_pool",
+        "member": "secure01:443"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "06-restore-secure-pool",
+      "description": "Restore secure pool",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "secure_pool"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "07-verify-secure-vip",
+      "description": "Verify secure VIP",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.virtual",
+        "name": "secure_vip"
+      },
+      "any_of": [
+        {
+          "availability": "available",
+          "destination": "198.51.100.21:80"
+        }
+      ]
+    }
+  ]
+}

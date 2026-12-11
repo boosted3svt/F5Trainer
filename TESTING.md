@@ -195,3 +195,8 @@ Full Python 3.10.12 and 3.12.14 regression runs passed 317 tests. The final envi
 Headless Chromium passed wizard navigation, automatic defaults, a deliberate wrong member port, staged Save and start, catalog publication, mobile overflow and JavaScript checks. Log regressions verify syslog-style member/pool transitions, recovery, marked VIP fallback and tail behavior. Exact VIP text and point-build code variants remain validation-limited.
 
 The release image passed GitHub Actions SSH/web, background scheduler and password-only Compose acceptance. [Publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48677980984)
+
+
+## Six-scenario practice pack
+
+All 326 tests passed on Python 3.10.12 and 3.12.14. Each of six JSON files imported and its guide solution passed every objective, totaling 50 objectives. New-deployment tests also used reversed profile order. Additional regressions verify strict missing-target validation without opt-in, shared virtual-address preservation, old-address cleanup and rollback of an invalid pool/destination edit. Local Docker SSH/web/background/Compose acceptance passed.

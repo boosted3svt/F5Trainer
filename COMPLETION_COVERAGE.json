@@ -2735,6 +2735,17 @@
       "hint": "object name"
     },
     {
+      "position": "modify ltm virtual destination",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm virtual destination [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "IPv4:port"
+    },
+    {
       "position": "modify net interface [argument 1]",
       "category": "free input",
       "references": [],
