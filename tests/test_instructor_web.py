@@ -152,3 +152,25 @@ def test_live_forms_and_inline_errors(console):
     assert request(console, data={"action":"stop-fault","id":"1"})[0] == 303
     assert "Stopped" in request(console)[1]
     assert request(console, data={"action":"delete-fault","id":"1"})[0] == 303
+
+
+def test_builder_save_start_and_blocked_publication(console):
+    import fcntl
+    import json
+
+    draft={"name":"built","vip_name":"web","pool_name":"POOL-web","vip_ip":"198.51.100.10",
+           "vip_port":80,"vip_protocol":"http","monitor_protocol":"http","monitor_host":"example.com",
+           "monitor_uri":"/health","receive":"healthy","interval":5,"timeout":16,"lb_mode":"round-robin",
+           "servers":[{"node":"web01","address":"192.0.2.10","port":80,"member_port":81,
+                       "protocol":"http","hostnames":"example.com","routes":{"/health":"healthy"}}]}
+    assert request(console,"/builder")[0]==200
+    with (console.db.parent/"session.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_SH)
+        status,body=request(console,"/builder",{"action":"wizard-start","draft":json.dumps(draft)})
+        assert status==400 and "End the trainee SSH session" in body
+        assert "built" not in console.scenarios()
+    assert request(console,"/builder",{"action":"wizard-start","draft":json.dumps(draft)})[0]==303
+    assert "built" in console.scenarios()
+    assert "unavailable" in request(console)[1]
+    draft["name"]="saved"
+    assert request(console,"/builder",{"action":"wizard-save","draft":json.dumps(draft)})[0]==303

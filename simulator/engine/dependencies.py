@@ -31,6 +31,7 @@ class Relation:
     influence: Influence = Influence.NONE
     required: bool = True
     implicit: Callable[[ObjectKey], Properties] | None = None
+    alternatives: tuple[str, ...] = ()
 
 
 class DependencySchema:
@@ -65,7 +66,7 @@ class DependencySchema:
 
     def signature(self) -> str:
         return encode([[r.source_kind, r.role, r.target_kind, r.influence.value, r.required,
-                        r.implicit is not None] for _, r in sorted(self._rules.items())])
+                        r.implicit is not None, list(r.alternatives)] for _, r in sorted(self._rules.items())])
 
     def rules(self, kind: str) -> Iterable[Relation]:
         return sorted(self._by_kind.get(kind, ()), key=lambda rule: rule.role)
@@ -169,6 +170,14 @@ def finalize(edit: "Edit", schema: DependencySchema, *, allow_implicit: bool) ->
             for target in rule.targets(source, properties):
                 if not isinstance(target, ObjectKey) or target.kind != rule.target_kind:
                     raise StateError(f"wrong target kind for relation {rule.role}")
+                if rule.alternatives:
+                    candidates = [ObjectKey(target.scope, kind, target.name, target.parents)
+                                  for kind in (rule.target_kind, *rule.alternatives)]
+                    existing = [candidate for candidate in candidates if graph._exists(candidate)]
+                    if len(existing) > 1:
+                        raise StateError(f"ambiguous target for relation {rule.role}")
+                    if existing:
+                        target = existing[0]
                 targets.add(target)
             for target in sorted(targets, key=ObjectKey.pack):
                 if (rule.implicit and allow_implicit and target not in edit._deleted

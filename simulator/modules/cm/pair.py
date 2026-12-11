@@ -11,7 +11,7 @@ from simulator.modules.ltm.runtime import reconcile_configuration
 PRIMARY = "appliance"
 SECONDARY = "peer"
 SHARED_KINDS = frozenset(spec.kind for spec in SPECS) | {
-    "ltm.node", "ltm.monitor.https", "ltm.pool", "ltm.virtual", "ltm.virtual-address",
+    "ltm.node", "ltm.monitor.https", "ltm.monitor.http", "ltm.pool", "ltm.virtual", "ltm.virtual-address",
     "ltm.rule", "sys.file.ssl-cert", "sys.file.ssl-key",
 }
 

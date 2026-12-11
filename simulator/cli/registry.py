@@ -32,11 +32,16 @@ class Arguments:
     # An empty tuple declares a flag. Other entries consume typed arguments.
     options: Mapping[str, tuple[Codec, ...]] = field(default_factory=dict)
     optional_positional: int = 0
+    variadic: Codec | None = None
 
     def bind(self, nodes: tuple[Node, ...]) -> "Bound":
         if len(nodes) < len(self.positional) - self.optional_positional:
             raise CommandError("missing command argument")
         values = tuple(codec(node) for codec, node in zip(self.positional, nodes))
+        if self.variadic is not None:
+            if self.options:
+                raise CommandError("variadic arguments cannot also declare named options")
+            return Bound(values + tuple(self.variadic(node) for node in nodes[len(values):]), {})
         options = {}
         index = len(values)
         while index < len(nodes):

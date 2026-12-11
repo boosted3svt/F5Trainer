@@ -126,7 +126,7 @@ def smoke(lab):
         command(trainee, "run util bash", b"Simulator bash environment")
         command(trainee, "pi\t -c 1 web01", b'"result": "available"')
         command(trainee, "curl http://192.0.2.10", b'"result": "available"')
-        command(trainee, "cat /var/log/l\t", b"status-transition")
+        command(trainee, "cat /var/log/l\t", b"monitor status")
         command(trainee, "tail -n 2 /var/log/audit", b"Simulator synthetic event log")
         command(trainee, "tmsh show ltm virtual training_vip", b"Packets In : 6")
         command(trainee, "exit", b"(tmos)#")
@@ -193,7 +193,7 @@ def live_smoke(lab):
         assert lab.act("/exercise",action="stop-fault",id="2")[0] == 303
         command(trainee,"ping web01",b'"result": "available"')
         command(trainee,"curl http://192.0.2.10",b'"result": "available"')
-        command(trainee,"cat /var/log/ltm",b"status-transition")
+        command(trainee,"cat /var/log/ltm",b"monitor status")
         command(trainee,"exit",b"(tmos)#")
         command(trainee,"exit",b"closed")
     persisted = live_summary(lab)

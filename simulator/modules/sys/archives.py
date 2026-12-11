@@ -42,7 +42,7 @@ def register(registry, repo, appliance="appliance"):
                             previous = view.records()
                         if archive is None:
                             raise StateError("configuration archive does not exist")
-                        if archive.get("format") != 1 or archive.get("profile") not in (repo.schema.profile, "appliance-network-v1"):
+                        if archive.get("format") != 1 or archive.get("profile") not in (repo.schema.profile, "appliance-network-v1", "appliance-network-v2"):
                             raise StateError("configuration archive format/profile requires migration")
                         rows = archive["records"]
                         records = {ObjectKey.unpack(key): unpack_properties(props) for key, props in rows}

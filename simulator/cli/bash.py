@@ -16,7 +16,7 @@ cat /var/log/ltm
 cat /var/log/audit
 tail [-n COUNT] /var/log/ltm
 ping [-c COUNT] NODE_OR_IP
-curl URL
+curl [-Ivk] [-H HEADER] URL
 tmsh [COMMAND]
 exit
 Tab completes commands, virtual log paths and configured diagnostic targets.
@@ -65,8 +65,12 @@ def execute(source, registry, context):
         if count is None:
             return result
         lines = result.text.splitlines()
-        return Result("\n".join(lines[:1] + (lines[1:][-count:] if count else [])))
-    if command in ("ping","curl"):
+        if name == "audit":
+            return Result("\n".join(lines[:1] + (lines[1:][-count:] if count else [])))
+        return Result("\n".join(lines[-count:] if count else []))
+    if command == "curl":
+        return registry.execute(parse("run util " + raw),Context(scope=context.scope))
+    if command == "ping":
         count = 1
         if command == "ping" and len(args) == 3 and args[0] == "-c":
             try:
@@ -98,6 +102,10 @@ def completions(document, registry, context, event):
         text = prefix.lstrip()[5:]
         yield from ShellCompleter(registry,Context(scope=context.scope)).get_completions(
             Document(text),event)
+        return
+    if prefix.lstrip().startswith("curl "):
+        yield from ShellCompleter(registry,Context(scope=context.scope)).get_completions(
+            Document("run util " + prefix.lstrip()),event)
         return
     try:
         tokens = words(prefix)

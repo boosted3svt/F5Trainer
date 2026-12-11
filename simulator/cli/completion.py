@@ -126,6 +126,12 @@ class ShellCompleter(Completer):
                     return inside(codec, value)
                 index += 1
             used = set()
+            if schema.variadic is not None:
+                codec = schema.variadic
+                option_codecs = getattr(codec, "option_codecs", {})
+                if items and isinstance(items[-1],Atom) and items[-1].value in option_codecs:
+                    codec = option_codecs[items[-1].value]
+                return suggest(codec, partial)
             while index < len(items):
                 node = items[index]
                 if not isinstance(node, Atom) or node.quoted or node.value not in schema.options:

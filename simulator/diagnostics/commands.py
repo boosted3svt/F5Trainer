@@ -4,7 +4,8 @@ from urllib.parse import urlsplit
 
 from simulator.cli.registry import Arguments, Operation, Result, word
 from simulator.cli.parser import CommandError
-from simulator.cli.values import reference
+from simulator.cli.values import reference, described
+from .curl import parse_curl, render_response
 from simulator.modules.ltm.runtime import _health, _member_health, observations
 from simulator.modules.net.runtime import enabled as topology_enabled, reachability
 
@@ -13,6 +14,9 @@ LOGS = {"/var/log/ltm": "ltm-log", "/var/log/audit": "audit-log"}
 
 
 def log_text(view, path):
+    if path == "/var/log/ltm":
+        from .logs import render_ltm
+        return render_ltm(view)
     entries = view.runtime().facts.get(LOGS[path], {}).get(view.appliance, [])
     return "Simulator synthetic event log\n" + "\n".join(json.dumps(entry, sort_keys=True) for entry in entries)
 
@@ -96,6 +100,13 @@ def register(registry, repo, appliance="appliance"):
     def diagnostic(tool):
         def run(context,args):
             with repo.read(appliance) as view:
+                if tool == "curl":
+                    request = parse_curl(list(args.positional))
+                    from simulator.training.environment import curl_response
+                    response = curl_response(view,request,context.scope)
+                    if response is not None:
+                        return Result(render_response(request,response))
+                    return Result(diagnose(view,tool,request.url,context.scope))
                 return Result(diagnose(view,tool,args.positional[0],context.scope))
         return run
 
@@ -106,5 +117,11 @@ def register(registry, repo, appliance="appliance"):
     registry.register(Operation("show", ("sys","log","ltm"),Arguments(),logs("/var/log/ltm")))
     registry.register(Operation("show", ("sys","log","audit"),Arguments(),logs("/var/log/audit")))
     registry.register(Operation("run", ("util","bash"),Arguments(),bash))
-    for tool in ("ping","curl"):
-        registry.register(Operation("run", ("util",tool),Arguments((reference(word,"ltm.node","ltm.virtual",hint="node, VIP, IP address or HTTP(S) URL"),)),diagnostic(tool)))
+    target = reference(word,"ltm.node","ltm.virtual",hint="node, VIP, IP address or HTTP(S) URL")
+    curl_arg = reference(word,"ltm.node","ltm.virtual", builtins=("-I","-v","-k","-H","-X","--head","--verbose","--insecure","--header","--request"),hint="curl flag or HTTP(S) URL")
+    curl_arg.option_codecs = {"-H":described(word,hint="HTTP header, e.g. Host: example.com"),
+                             "--header":described(word,hint="HTTP header, e.g. Host: example.com"),
+                             "-X":described(word,choices=("GET","HEAD")),
+                             "--request":described(word,choices=("GET","HEAD"))}
+    registry.register(Operation("run",("util","ping"),Arguments((target,)),diagnostic("ping")))
+    registry.register(Operation("run",("util","curl"),Arguments(variadic=curl_arg),diagnostic("curl")))

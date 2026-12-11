@@ -146,7 +146,8 @@ SPECS = (
     ObjectSpec(("ltm", "snatpool"), {"members": (one_of("add", "delete", "replace-all-with"), addresses), "description": word}),
 )
 BUILTIN_PROFILES = {"tcp": "ltm.profile.tcp", "udp": "ltm.profile.udp",
-                    "http": "ltm.profile.http", "clientssl": "ltm.profile.client-ssl"}
+                    "http": "ltm.profile.http", "clientssl": "ltm.profile.client-ssl",
+                    "serverssl": "ltm.profile.server-ssl"}
 
 
 def parent_targets(spec):

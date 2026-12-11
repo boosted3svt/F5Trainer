@@ -4,7 +4,7 @@ from simulator.modules.ltm.objects import key_for, SPECS, effective
 from simulator.modules.ltm.runtime import observations
 from simulator.modules.net.objects import SPECS as NET_SPECS
 
-KINDS = {"ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule"} | {spec.kind for spec in (*SPECS, *NET_SPECS)}
+KINDS = {"ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.monitor.http", "ltm.rule"} | {spec.kind for spec in (*SPECS, *NET_SPECS)}
 
 
 def target_key(target):
@@ -30,6 +30,7 @@ def fields_for(target):
         "ltm.pool": {"monitor", "members", "load-balancing-mode"},
         "ltm.virtual": {"destination", "pool", "profiles", "persist", "rules", "source-address-translation"},
         "ltm.monitor.https": {"defaults-from", "interval", "timeout", "send", "recv"},
+        "ltm.monitor.http": {"defaults-from", "interval", "timeout", "send", "recv"},
         "ltm.rule": {"body"},
     }
     fields.update(legacy.get(kind, set()))

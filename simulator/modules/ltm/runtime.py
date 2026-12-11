@@ -42,6 +42,13 @@ def _health(view, key, member, recorded):
     overrides = view.runtime().facts.get("ltm-health", {}).get(view.appliance, {}).get(key.pack(), {})
     status = recorded.get("Status", {}).get("Monitor Status")
     healthy = overrides.get(member, {"up": True, "down": False}.get(status))
+    from simulator.training.environment import node_reachable
+    if key.kind == "ltm.node" and key in set(view.keys()):
+        if node_reachable(view,view.get(key)["address"].value) is False:
+            healthy = False
+    modeled = view.runtime().facts.get("environment-monitors",{}).get(view.appliance,{}).get(key.pack(),{}).get(member)
+    if modeled is not None and healthy is not False:
+        healthy = modeled["healthy"]
     faults = view.runtime().facts.get("instructor-live", {}).get("faults", {})
     clock = view.runtime().clock
     for fault in faults.values():
@@ -132,6 +139,9 @@ def _observations(view, key):
             status = {**baseline.get("Status", {}), **_status(healthy)}
             # Parent health affects availability, not this member's own probe result.
             status["Monitor Status"] = _status(_health(view, key, name, baseline))["Monitor Status"]
+            outcome = view.runtime().facts.get("environment-monitors",{}).get(view.appliance,{}).get(key.pack(),{}).get(name)
+            if outcome and status["Monitor Status"] == "down":
+                status["Reason"] = "Simulator: " + outcome["reason"]
             topology = sampled(view, key, name)
             if topology is not None and topology["reachable"] is not True:
                 status["Reason"] = "Simulator: " + topology["reason"]
@@ -327,6 +337,8 @@ def _advance_step(edit, *, seconds, requests=0, pool=None, virtual=None):
                 health.setdefault(packed, {})[member] = False
     state.event_cursor += 1
     edit.set_runtime(state)
+    from simulator.training.environment import sample as sample_environment
+    sample_environment(edit)
     log_transitions(edit)
 
 
@@ -338,8 +350,10 @@ def advance(edit, *, seconds, requests=0, pool=None, virtual=None, peers=()):
         raise StateError("workload requires positive time and a pool or VIP")
     if requests:
         pool, virtual = workload_target(edit, pool, virtual)
+    from simulator.training.environment import sample as sample_environment
     for device in (edit, *peers):
         sample(device)
+        sample_environment(device)
     state = edit.runtime()
     start = state.clock
     end = start + seconds
@@ -374,7 +388,8 @@ def probe(edit, pool, member, response):
     sample(edit, pool=pool, member=member)
     if props.get("monitor", Property(None)).value in (None, "none", "http", "/Common/http"):
         raise StateError("synthetic HTTPS response requires a custom HTTPS monitor")
-    monitor = key_for("ltm.monitor.https", props["monitor"].value, pool.scope)
+    from simulator.training.environment import monitor_key
+    monitor = monitor_key(edit,props["monitor"].value,pool.scope)
     config = edit.get(monitor)
     timeout = int(config["timeout"].value)
     state = edit.runtime()
@@ -411,7 +426,7 @@ def reconcile_configuration(state, appliance, old, new):
             before, after = old[key], new[key]
             monitor = after.get("monitor")
             if before.get("monitor") != monitor or (
-                monitor and key_for("ltm.monitor.https", monitor.value, key.scope) in changed
+                monitor and any(key_for("ltm.monitor."+protocol, monitor.value, key.scope) in changed for protocol in ("http","https"))
             ):
                 discard(observation_buckets)
             old_members, new_members = before["members"].value, after["members"].value

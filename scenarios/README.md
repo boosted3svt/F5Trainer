@@ -112,3 +112,9 @@ The owner requested a primary instructor web GUI with intuitive tabs/buttons/for
 ## Manual HA pair
 
 `ha-web.json` seeds two independent devices with a common VIP and pool. The optional version-2 `ha` block configures the pair, starting viewpoint, group and owner. Use `peer_setup` for device-specific edits or health after the common baseline. [JSON fields and walkthrough](../PHASE4B.md)
+
+## Underlying environment and wizard
+
+Version-2 scenarios may contain environment.servers. Each server declares name, IPv4 address, port, protocol (http/https), hostnames, and routes mapping absolute request URIs to GET response strings. Optional reachable and tls_trusted booleans default to true as simulator inputs. The Scenario builder generates and validates these records, their TMSH configuration and optional live traffic/fault controls. See wrong-member-port.json for a complete example.
+
+Backend state is independent of configured member endpoints and monitor send/recv fields. Samples determine availability from the modeled service, and direct curl returns the underlying response. Existing version-1 and version-2 scenarios without environment data continue to load.

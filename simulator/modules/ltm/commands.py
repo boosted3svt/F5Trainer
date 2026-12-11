@@ -114,7 +114,7 @@ def folder_targets(source, props):
 
 RELATIONS = (
     Relation("ltm.pool", "member-node", "ltm.node", node_targets, Influence.TARGET_TO_SOURCE),
-    Relation("ltm.pool", "monitor", "ltm.monitor.https", monitor_targets, Influence.TARGET_TO_SOURCE),
+    Relation("ltm.pool", "monitor", "ltm.monitor.https", monitor_targets, Influence.TARGET_TO_SOURCE, alternatives=("ltm.monitor.http",)),
     Relation("ltm.virtual", "destination-address", "ltm.virtual-address", virtual_address_targets),
     Relation("ltm.virtual", "default-pool", "ltm.pool", pool_targets, Influence.TARGET_TO_SOURCE),
     *(Relation("ltm.virtual", "profile-" + spec.kind, spec.kind,
@@ -125,10 +125,10 @@ RELATIONS = (
     Relation("ltm.virtual", "persistence", "ltm.persistence.cookie", persistence_targets),
     Relation("ltm.virtual", "rules", "ltm.rule", rule_targets),
     *(Relation(kind, "partition", "auth.partition", partition_targets)
-      for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule",
+      for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.monitor.http", "ltm.rule",
                    "sys.folder", "sys.file.ssl-cert", "sys.file.ssl-key", *(spec.kind for spec in objects.SPECS if spec.route[0] == "ltm"))),
     *(Relation(kind, "folder", "sys.folder", folder_targets)
-      for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.rule",
+      for kind in ("ltm.node", "ltm.pool", "ltm.virtual", "ltm.monitor.https", "ltm.monitor.http", "ltm.rule",
                    "sys.folder", "sys.file.ssl-cert", "sys.file.ssl-key", *(spec.kind for spec in objects.SPECS if spec.route[0] == "ltm"))),
     *objects.RELATIONS,
 )
@@ -207,7 +207,7 @@ SPECS = (
     CreateSpec("node", Arguments((name,), {"address": (address,)}), ("address",)),
     CreateSpec("pool", Arguments((name,), {
         "load-balancing-mode": (choice("round-robin", "least-connections-member"),),
-        "monitor": (reference(name, "ltm.monitor.https", builtins=("http", "/Common/http", "none")),),
+        "monitor": (reference(name, "ltm.monitor.https", "ltm.monitor.http", builtins=("http", "/Common/http", "none")),),
         "members": (choice("add"), member_entries),
     }), ("members",)),
     CreateSpec("virtual", Arguments((name,), {
@@ -222,12 +222,16 @@ SPECS = (
 
 
 MONITOR_ARGS = Arguments((name,), {
-    "defaults-from": (choice("https"),),
+    "defaults-from": (choice("http", "https"),),
     "interval": (positive_integer,),
     "timeout": (positive_integer,),
     "send": (word,),
     "recv": (word,),
 })
+
+MONITOR_SCHEMAS = {protocol: Arguments(MONITOR_ARGS.positional,
+                   {**MONITOR_ARGS.options,"defaults-from":(choice(protocol),)})
+                   for protocol in ("http","https")}
 
 
 destination.value_hint = "IPv4:port"
@@ -330,17 +334,24 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
     for spec in SPECS:
         registry.register(Operation("create", ("ltm", spec.kind), spec.arguments, create(spec), object_kind="ltm." + spec.kind))
 
-    def create_monitor(_context, args):
-        key = objects.key_for("ltm.monitor.https", args.positional[0], _context.scope)
-        if args.options.keys() != MONITOR_ARGS.options.keys():
-            raise CommandError("this slice requires defaults-from, interval, timeout, send and recv")
-        try:
-            with repository.edit(appliance) as edit:
-                props = {name: Property(values[0]) for name, values in args.options.items()}
-                edit.create(key, props)
-        except StateError as error:
-            raise CommandError(str(error)) from error
-        return Result()
+    def create_monitor(protocol):
+        def run(_context, args):
+            key = objects.key_for("ltm.monitor." + protocol, args.positional[0], _context.scope)
+            if args.options.keys() != MONITOR_ARGS.options.keys():
+                raise CommandError("this slice requires defaults-from, interval, timeout, send and recv")
+            if args.options["defaults-from"][0] != protocol:
+                raise CommandError("monitor parent must match its protocol")
+            try:
+                with repository.edit(appliance) as edit:
+                    other = objects.key_for("ltm.monitor." + ("http" if protocol == "https" else "https"),key.name,key.scope)
+                    if other in set(edit.keys()):
+                        raise StateError("monitor name already exists with another protocol")
+                    props = {name: Property(values[0]) for name, values in args.options.items()}
+                    edit.create(key, props)
+            except StateError as error:
+                raise CommandError(str(error)) from error
+            return Result()
+        return run
 
     def modify_pool(_context, args):
         if not args.options:
@@ -394,9 +405,10 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
             raise CommandError(str(error)) from error
         return Result()
 
-    registry.register(Operation("create", ("ltm", "monitor", "https"), MONITOR_ARGS, create_monitor))
+    for protocol in ("http","https"):
+        registry.register(Operation("create", ("ltm","monitor",protocol), MONITOR_SCHEMAS[protocol], create_monitor(protocol)))
     registry.register(Operation("modify", ("ltm", "pool"),
-                                Arguments((name,), {"monitor": (reference(name, "ltm.monitor.https", builtins=("http", "/Common/http", "none")),),
+                                Arguments((name,), {"monitor": (reference(name, "ltm.monitor.https", "ltm.monitor.http", builtins=("http", "/Common/http", "none")),),
                                                     "members": (choice("modify", "add", "delete", "replace-all-with"), member_payload)}), modify_pool, object_kind="ltm.pool"))
 
     def delete(kind):
@@ -423,7 +435,7 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
             return Result()
         return run
 
-    for kind in ("node", "pool", "virtual", "virtual-address", "monitor.https"):
+    for kind in ("node", "pool", "virtual", "virtual-address", "monitor.https", "monitor.http"):
         route = ("ltm", *kind.split("."))
         registry.register(Operation("delete", route, Arguments((name,)), delete(kind), object_kind="ltm." + kind))
 
@@ -435,11 +447,14 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
                 with repository.edit(appliance) as edit:
                     key = objects.key_for("ltm." + kind, args.positional[0], _context.scope)
                     props = edit.get(key)
+                    if kind.startswith("monitor.") and "defaults-from" in args.options:
+                        if args.options["defaults-from"][0] != kind.split(".")[-1]:
+                            raise CommandError("monitor parent must match its protocol")
                     before = deepcopy(props)
                     props.update({field: Property(value[0]) for field, value in args.options.items()})
                     edit.replace(key, props)
                     record_changes(edit, key, before, props)
-                    if kind == "monitor.https":
+                    if kind.startswith("monitor."):
                         for edge in edit.dependencies.incoming(key):
                             invalidate_health(edit, edge.source)
             except StateError as error:
@@ -450,7 +465,8 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
     for kind, schema in (
         ("node", Arguments((name,), {"description": (word,), **MEMBER_PROPERTIES.options})),
         ("virtual", Arguments((name,), {"pool": (reference(name, "ltm.pool"),)})),
-        ("monitor.https", MONITOR_ARGS),
+        ("monitor.https", MONITOR_SCHEMAS["https"]),
+        ("monitor.http", MONITOR_SCHEMAS["http"]),
     ):
         registry.register(Operation("modify", ("ltm", *kind.split(".")), schema,
                                     modify_fields(kind, schema), object_kind="ltm." + kind))

@@ -45,7 +45,7 @@ def prepare_scenario(destination, document):
         raise StateError("expected scenario version 1 or 2")
     allowed = {"version", "seed", "commands", "health", "events"}
     if version == 2:
-        allowed |= {"id", "description", "objectives", "faults", "network", "ha"}
+        allowed |= {"id", "description", "objectives", "faults", "network", "ha", "environment", "live"}
         if not isinstance(document.get("id"), str) or not document["id"]:
             raise StateError("version 2 requires a scenario id")
     if set(document) - allowed:
@@ -106,6 +106,10 @@ def seed_appliance(repo, appliance, document):
         from simulator.modules.net.runtime import initialize
         with repo.edit(appliance) as edit:
             initialize(edit, document["network"])
+    if "environment" in document:
+        from .environment import initialize
+        with repo.edit(appliance) as edit:
+            initialize(edit,document["environment"])
     apply_commands(repo, appliance, commands)
     with repo.edit(appliance) as edit:
         for value in health:
@@ -119,6 +123,11 @@ def seed_appliance(repo, appliance, document):
             observe(edit, pool, member=value["member"], healthy=value["healthy"])
         from simulator.modules.net.runtime import sample
         sample(edit)
+        from .environment import sample as sample_environment
+        from simulator.diagnostics.transitions import log_transitions
+        log_transitions(edit)
+        sample_environment(edit, initial=True)
+        log_transitions(edit)
         state = edit.runtime()
         if version == 2:
             from .grading import validate
@@ -136,6 +145,15 @@ def seed_appliance(repo, appliance, document):
                                   "member": value["member"], "healthy": value["healthy"]})
         state.pending.sort(key=lambda event: event["at"])
         edit.set_runtime(state)
+    if "live" in document:
+        from .live import configure
+        controls = document["live"]
+        if not isinstance(controls,list):
+            raise StateError("scenario live controls must be a list")
+        for values in controls:
+            if not isinstance(values,dict) or values.get("action") not in ("traffic","failure"):
+                raise StateError("scenario live control must configure traffic or failure")
+            configure(repo,appliance,values)
     repo.save(appliance)
 
 

@@ -69,3 +69,5 @@ The live dashboard redesign is proposed in deployment/LIVE_DASHBOARD.md, with an
 The owner approved live dashboard implementation. Production now includes continuous scheduling, persistent per-VIP generators, node/member health overlays, cycling and contextual controls. Release gates passed with 290 tests on Python 3.10/3.12, browser workflow checks, background container acceptance and image publication. Optional AI remains a separate decision.
 
 The authorized trainee troubleshooting follow-up adds simulated bash, virtual LTM/audit logs, inherited operational transition logging and fault-aware diagnostics. Release verification passed with 308 tests on both supported Python test runtimes, real SSH diagnostics and image publication. Optional AI remains a separate decision.
+
+The authorized Scenario builder/environment/curl/logging follow-up is implemented. HTTP/HTTPS typed monitor alternatives and compatibility upgrades were approved by the owner. Final image publication is the remaining release gate. Exact standalone VIP log wording remains a documented validation gap.

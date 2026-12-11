@@ -108,7 +108,7 @@ def test_synthetic_diagnostics_are_state_based_and_hide_rubric(repo, monkeypatch
     code, out, err = cli(repo, "run util curl http://198.51.100.10/health",
                          "run util ping 192.0.2.10", "show sys log ltm")
     assert code == 0, err
-    assert "Simulator synthetic curl" in out and "Simulator synthetic event log" in out
+    assert "Simulator synthetic curl" in out and "mcpd[0]:" in out
     assert "mitigate-member" not in out and "any_of" not in out
     assert cli(repo, "run util bash -c id", "show sys log /etc/passwd")[0] == 1
 

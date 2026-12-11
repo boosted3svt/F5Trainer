@@ -214,3 +214,5 @@ At the owner's request, unimplemented LTM reference resources also appear with a
 ## Try the two-device HA exercise
 
 Prepare a fresh database with `python -m simulator.training --database ha.sqlite prepare --scenario scenarios/ha-web.json`, then run `python -m simulator --database ha.sqlite`. You can edit a node on one peer, inspect the other peer, synchronize them and transfer traffic-group ownership in one shell. [Commands and expected results](PHASE4B.md)
+
+The Scenario builder tab creates server-backed exercises through guided forms. Try the bundled wrong-member-port scenario for Host/URI-aware HTTP responses and an intentionally incorrect configured member port. [Builder and backend walkthrough](deployment/DOCKER.md#scenario-builder-and-backend-services)

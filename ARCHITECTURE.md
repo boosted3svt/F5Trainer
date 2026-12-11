@@ -201,3 +201,13 @@ Session context carries a local shell mode. The registered util bash entry chang
 Virtual /var/log/ltm and /var/log/audit read selected-appliance event buckets from the repository. A derived-status cache records status transitions during health/admin/fault mutations and time advancement. The cache uses one immutable status projection per scan and stores no traffic counters. Reads remain observational. Checkpoints include events and their transition baseline so replay and reconnect remain consistent.
 
 The owner approved node faults as host unreachability and member faults as service failure. Diagnostics apply topology, effective health and service-port observations, keeping administrative maintenance separate from backend host/service responsiveness. Configured-node reachability is a documented training assumption. Synthetic structured output preserves evidence limits without asserting point-build syslog or native ping/curl wording.
+
+## Scenario builder and modeled backend services
+
+The Scenario builder tab stages and validates the same version-2 JSON used by the instructor importer. Underlying server facts are independent of trainee configuration and persist in full-world checkpoints. Configuration-only archives retain their existing scope.
+
+The shared HTTP evaluator matches server IP, listening port/protocol, Host and URI, then returns the configured body or 404. Monitor samples apply send/receive criteria and interval/timeout behavior. Direct curl evaluates the server independently of a mistaken monitor receive string. VIP curl resolves an eligible member and the modeled client/server SSL profiles. Legacy scenarios remain compatible without environment facts.
+
+The approved typed-reference extension resolves HTTP/HTTPS monitor alternatives by name. The appliance-network-v3 profile automatically upgrades v1/v2 worlds and retains old archive/checkpoint support. Generic variadic argument binding supports curl options without route-specific parser changes.
+
+LTM syslog rendering is separate from structured event storage. Pinned parser/sample evidence covers member and pool notifications. Exact standalone VIP wording remains unverified and uses SIM-VIP identifiers.

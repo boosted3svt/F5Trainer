@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "id": "wrong-member-port",
+  "description": "The backend listens on 192.0.2.10:80 and serves /health for Host app.example.com. Investigate the configured member and restore availability.",
+  "seed": 42,
+  "commands": [
+    "create ltm node web01 address 192.0.2.10",
+    "create ltm monitor http MON-training_vip defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: app.example.com\\r\\nConnection: close\\r\\n\\r\\n\" recv \"healthy\"",
+    "create ltm pool training_pool load-balancing-mode round-robin monitor MON-training_vip members add { web01:81 }",
+    "create ltm virtual training_vip destination 198.51.100.10:80 profiles add { tcp http } pool training_pool source-address-translation { type automap }"
+  ],
+  "environment": {
+    "servers": [
+      {
+        "name": "web01",
+        "address": "192.0.2.10",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "app.example.com"
+        ],
+        "routes": {
+          "/health": "healthy"
+        },
+        "tls_trusted": true,
+        "reachable": true
+      }
+    ]
+  },
+  "live": [],
+  "objectives": [
+    {
+      "id": "restore-availability",
+      "type": "state_assertion",
+      "target": {
+        "kind": "ltm.pool",
+        "name": "training_pool"
+      },
+      "any_of": [
+        {
+          "availability": "available"
+        }
+      ]
+    }
+  ]
+}

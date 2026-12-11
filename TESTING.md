@@ -187,3 +187,9 @@ Negative tests forbid host process/network calls and reject arbitrary file paths
 Real SSH acceptance passed simulated-bash Tab completion, log reads, one-shot tmsh and return to TMSH. An instructor node fault made both ping and curl report unavailable. Stopping it made both available again. The same container checks also verified continuous background operation, pause/persistence, host identity and password-only Compose login. Exact TMOS 17.x utility output and syslog wording remain validation-limited in fixtures/diagnostics/evidence-001.json.
 
 The simulated-bash release passed the GitHub Actions container checks and an anonymous pull verified the published image. [Publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48656018627)
+
+## Scenario builder and backend environment release
+
+Full Python 3.10.12 and 3.12.14 regression runs passed 317 tests. The final environment-focused run passed nine tests, including HTTP/HTTPS, protocol/port mismatch, Host/URI 404, receive mismatch, all 120 supported flag-order permutations, short clusters, TLS trust, administrative/live faults, atomic invalid scenario staging, HTTP dependency protection and populated legacy database/checkpoint/UCS upgrades.
+
+Headless Chromium passed wizard navigation, automatic defaults, a deliberate wrong member port, staged Save and start, catalog publication, mobile overflow and JavaScript checks. Log regressions verify syslog-style member/pool transitions, recovery, marked VIP fallback and tail behavior. Exact VIP text and point-build code variants remain validation-limited.

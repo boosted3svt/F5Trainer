@@ -18,6 +18,10 @@
       "object_kind": "ltm.data-group.internal"
     },
     {
+      "command": "create ltm monitor http",
+      "object_kind": null
+    },
+    {
       "command": "create ltm monitor https",
       "object_kind": null
     },
@@ -88,6 +92,10 @@
     {
       "command": "delete ltm data-group internal",
       "object_kind": "ltm.data-group.internal"
+    },
+    {
+      "command": "delete ltm monitor http",
+      "object_kind": "ltm.monitor.http"
     },
     {
       "command": "delete ltm monitor https",
@@ -194,6 +202,10 @@
       "object_kind": null
     },
     {
+      "command": "list ltm monitor http",
+      "object_kind": "ltm.monitor.http"
+    },
+    {
       "command": "list ltm monitor https",
       "object_kind": "ltm.monitor.https"
     },
@@ -292,6 +304,10 @@
     {
       "command": "modify ltm data-group internal",
       "object_kind": "ltm.data-group.internal"
+    },
+    {
+      "command": "modify ltm monitor http",
+      "object_kind": "ltm.monitor.http"
     },
     {
       "command": "modify ltm monitor https",
@@ -426,6 +442,10 @@
       "object_kind": null
     },
     {
+      "command": "show ltm monitor http",
+      "object_kind": "ltm.monitor.http"
+    },
+    {
       "command": "show ltm monitor https",
       "object_kind": "ltm.monitor.https"
     },
@@ -540,6 +560,70 @@
       "references": [],
       "choices": [],
       "hint": "record name"
+    },
+    {
+      "position": "create ltm monitor http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "create ltm monitor http defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor http defaults-from [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "http"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "create ltm monitor http interval",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor http interval [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "create ltm monitor http timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor http timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "create ltm monitor http send",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor http send [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "create ltm monitor http recv",
+      "category": "keyword"
+    },
+    {
+      "position": "create ltm monitor http recv [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
     },
     {
       "position": "create ltm monitor https [argument 1]",
@@ -702,7 +786,8 @@
       "position": "create ltm pool monitor [value 1]",
       "category": "reference",
       "references": [
-        "ltm.monitor.https"
+        "ltm.monitor.https",
+        "ltm.monitor.http"
       ],
       "choices": [
         "http",
@@ -1153,7 +1238,8 @@
         "tcp",
         "udp",
         "http",
-        "clientssl"
+        "clientssl",
+        "serverssl"
       ],
       "hint": "object name"
     },
@@ -1432,6 +1518,13 @@
       "hint": "object name"
     },
     {
+      "position": "delete ltm monitor http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
       "position": "delete ltm monitor https [argument 1]",
       "category": "free input",
       "references": [],
@@ -1621,6 +1714,13 @@
     {
       "position": "list ltm data-group internal non-default-properties",
       "category": "keyword"
+    },
+    {
+      "position": "list ltm monitor http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
     },
     {
       "position": "list ltm monitor https [argument 1]",
@@ -1944,6 +2044,70 @@
       "hint": "record name"
     },
     {
+      "position": "modify ltm monitor http [argument 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "object name"
+    },
+    {
+      "position": "modify ltm monitor http defaults-from",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor http defaults-from [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "http"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm monitor http interval",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor http interval [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "modify ltm monitor http timeout",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor http timeout [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "positive integer"
+    },
+    {
+      "position": "modify ltm monitor http send",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor http send [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "modify ltm monitor http recv",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm monitor http recv [value 1]",
+      "category": "free input",
+      "references": [],
+      "choices": [],
+      "hint": "text"
+    },
+    {
       "position": "modify ltm monitor https [argument 1]",
       "category": "free input",
       "references": [],
@@ -2118,7 +2282,8 @@
       "position": "modify ltm pool monitor [value 1]",
       "category": "reference",
       "references": [
-        "ltm.monitor.https"
+        "ltm.monitor.https",
+        "ltm.monitor.http"
       ],
       "choices": [
         "http",
@@ -2796,14 +2961,25 @@
       "category": "keyword"
     },
     {
-      "position": "run util curl [argument 1]",
+      "position": "run util curl [repeatable arguments]",
       "category": "reference",
       "references": [
         "ltm.node",
         "ltm.virtual"
       ],
-      "choices": [],
-      "hint": "node, VIP, IP address or HTTP(S) URL"
+      "choices": [
+        "-I",
+        "-v",
+        "-k",
+        "-H",
+        "-X",
+        "--head",
+        "--verbose",
+        "--insecure",
+        "--header",
+        "--request"
+      ],
+      "hint": "curl flag or HTTP(S) URL"
     },
     {
       "position": "run util ping [argument 1]",
@@ -2837,6 +3013,13 @@
       "references": [
         "cm.traffic-group"
       ],
+      "choices": [],
+      "hint": "text"
+    },
+    {
+      "position": "show ltm monitor http [argument 1]",
+      "category": "free input",
+      "references": [],
       "choices": [],
       "hint": "text"
     },

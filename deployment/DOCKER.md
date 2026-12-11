@@ -133,3 +133,21 @@ The LTM virtual log includes timestamped synthetic health inputs and derived nod
 The owner-approved diagnostic model treats a configured node as reachable unless node health or topology contradicts it. A Node health / reachability failure blocks ping and direct curl. A pool-member failure affects the matching service port and can leave ping working. Direct curl uses service health independently of administrative disable, while a VIP diagnostic derives default-pool eligibility. Unconfigured endpoints, unsupported service ports and conflicting service observations return unknown. Reads do not advance the clock or send traffic.
 
 Responses are synthetic structured snapshots, with a bounded echo count for ping. Log lines and prompt formatting remain simulator output. The source/evidence limits are in fixtures/diagnostics/evidence-001.json.
+
+## Scenario builder and backend services
+
+Open Scenario builder to define the exercise, underlying listeners, VIP/pool, configured members, starting problems and monitor. Listener IP/port/protocol, allowed Host names, hosted URIs and response bodies are separate from the member/monitor configuration. This supports intentional wrong ports, wrong Host/URI/receive strings, administrative node states and preloaded persistent/cycling faults. Review, then Save scenario or Save and start. Starting still requires the trainee to disconnect.
+
+For an immediate example, start wrong-member-port from Scenarios. Its backend listens on 192.0.2.10:80, serves /health for Host app.example.com, and returns healthy. The member is deliberately configured on port 81. Correct its configuration to restore availability.
+
+At the simulated bash prompt, all these forms are supported:
+
+```sh
+curl -IvkH "Host: app.example.com" http://192.0.2.10/health
+curl -I -v -k -H "Host: app.example.com" http://192.0.2.10/health
+curl -H "Host: app.example.com" http://192.0.2.10/health -Ivk
+```
+
+The quoted header and URL are separate shell arguments. A wrong Host or URI yields 404. A correct backend response can coexist with a down pool if its receive string is wrong. Model-based behavior requires a scenario with environment facts; older scenarios preserve their previous summaries.
+
+LTM virtual logs now render syslog-style member/pool transitions and recovery. Exact standalone VIP text could not be verified, so those transitions use explicit SIM-VIP lines. The synthetic epoch and process ID zero preserve deterministic replay. Source hashes and validation limits are in fixtures/logs/evidence-001.json.

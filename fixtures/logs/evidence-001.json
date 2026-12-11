@@ -1,0 +1,34 @@
+{
+  "profile": "ltm-syslog-derived-v1",
+  "sources": [
+    {
+      "url": "https://github.com/splunk/splunk-connect-for-syslog/blob/64eea1b18c897e496c687e4bef45cbd8c1d2842d/tests/test_f5_bigip.py",
+      "revision": "64eea1b18c897e496c687e4bef45cbd8c1d2842d",
+      "sha256": "20229e947d3d634caa630c2633bbc32a7dd7222e1ca8b7603d54c7a189efae26",
+      "evidence": "Published member-down sample shows syslog timestamp/hostname, notice mcpd[PID], 01070638:5, pool/member/monitor state and prior-state duration."
+    },
+    {
+      "url": "https://github.com/saulpw/visidata/blob/b59251b717744276359a5dc5a3d5a97c6864cea6/visidata/loaders/f5log.py",
+      "revision": "b59251b717744276359a5dc5a3d5a97c6864cea6",
+      "sha256": "e609785650c7856d044994d7394fa37f46fbbdc7179a0cee5f4ca66291d0ec3f",
+      "evidence": "Maintained F5 parser maps monitor member/node message families, No members available (01010028), pool recovery (01010221), and VIP message families. It does not establish exact TMOS 17.x text or every code/direction variant."
+    },
+    {
+      "url": "https://curl.se/docs/manpage.html",
+      "sha256": "5856a059bd05671ffb4a97bbcf8d77776a3a3768fe1703ac3c9ae72b8c10c2c4",
+      "evidence": "curl -I/--head, -v/--verbose, -k/--insecure, -H/--header and -X/--request option semantics. Implemented bounded GET/HEAD subset supports separated/clustered short flags and flags before/after a URL."
+    },
+    {
+      "url": "https://my.f5.com/manage/s/article/K16060",
+      "sha256": "29749da30a41cb108841546216648f78172b95d2b944cb8627d577e169bd4d4d",
+      "evidence": "Returned client-rendered myF5 application without the article body. Not treated as verified message text."
+    }
+  ],
+  "validation_limits": [
+    "Exact standalone TMOS 17.x VIP notification text is unverified. VIP transitions use explicit SIM-VIP identifiers.",
+    "Synthetic timestamps use a deterministic epoch and process identifiers use zero.",
+    "Monitor reason strings derived from modeled failures carry a Simulator label.",
+    "Built-in HTTP sampling uses a bounded GET / training policy with a 5s interval and 16s timeout. Custom HTTP/HTTPS monitor fields are explicit and authoritative.",
+    "Member/node up/down code families are parser-supported. Exact point-build variant/direction remains subject to appliance validation."
+  ]
+}

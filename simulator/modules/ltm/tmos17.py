@@ -46,6 +46,6 @@ def render_block(view):
 
 def render_monitor(view):
     values = dict(view.fields)
-    lines = [f"Ltm::Monitor::HTTPS {view.name}"]
+    lines = [f"Ltm::{view.heading} {view.name}"]
     lines.extend(f"  {label} : {values[key]}" for key, label in MONITOR_FIELDS if key in values)
     return "\n".join(lines)

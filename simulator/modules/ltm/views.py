@@ -23,6 +23,7 @@ NODE = Resource("node", "Node", ("address", "description", "monitor", "session",
                 ("description",))
 MONITOR = Resource("monitor https", "Monitor::HTTPS",
                    ("defaults-from", "interval", "timeout", "send", "recv"), ("send", "recv"))
+HTTP_MONITOR = Resource("monitor http", "Monitor::HTTP", MONITOR.properties, MONITOR.quoted)
 VIRTUAL_ADDRESS = Resource("virtual-address", "Virtual Address", ("address", "auto-delete"))
 VIRTUAL = Resource("virtual", "Virtual Server", ("destination", "pool", "profiles", "persist", "rules", "source-address-translation"))
 POOL = Resource("pool", "Pool", ("load-balancing-mode", "members", "monitor"))
@@ -46,6 +47,7 @@ class ConfigView:
 class HTTPSMonitorView:
     name: str
     fields: tuple[tuple[str, str], ...]
+    heading: str = "Monitor::HTTPS"
 
 
 def display_name(key, *, qualified=False):
@@ -90,7 +92,7 @@ def config_view(resource, key, properties):
         elif name == "source-address-translation":
             rendered = "{ type " + _atom(value["type"]) + (" pool " + _atom(value["pool"]) if "pool" in value else "") + " }"
         elif name in resource.quoted:
-            rendered = _monitor_string(value) if resource == MONITOR else json.dumps(value)
+            rendered = _monitor_string(value) if resource in (MONITOR,HTTP_MONITOR) else json.dumps(value)
         else:
             rendered = _atom(value)
         fields.append((name, rendered))
@@ -136,16 +138,16 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
     def handler(resource, show):
         def run(_context, args):
             name = args.positional[0]
-            kind = "monitor.https" if resource == MONITOR else resource.kind
+            kind = resource.kind.replace(" ", ".")
             key = key_for("ltm." + kind, name, _context.scope)
             try:
                 with repository.read(appliance) as view:
                     props = view.get(key)
-                    if show and resource == MONITOR:
+                    if show and resource in (MONITOR,HTTP_MONITOR):
                         fields = {name: str(props[name].value) for name in resource.properties if name in props}
-                        if fields.get("defaults-from") == "https":
-                            fields["defaults-from"] = "/Common/https"
-                        result = HTTPSMonitorView(display_name(key, qualified=True), tuple(fields.items()))
+                        if fields.get("defaults-from") in ("http","https"):
+                            fields["defaults-from"] = "/Common/" + fields["defaults-from"]
+                        result = HTTPSMonitorView(display_name(key, qualified=True), tuple(fields.items()), resource.heading)
                     elif show:
                         data = observations(view, key)
                         result = operational_view(resource, key, props, data, "members" in args.options)
@@ -160,11 +162,11 @@ def register(registry, repository, *, appliance="appliance", scope=("Common",)):
                 raise CommandError(f"LTM reference view unavailable: {error}") from error
         return run
 
-    for resource in (NODE, POOL, VIRTUAL, MONITOR, VIRTUAL_ADDRESS):
+    for resource in (NODE, POOL, VIRTUAL, MONITOR, HTTP_MONITOR, VIRTUAL_ADDRESS):
         for verb in (("list",) if resource == VIRTUAL_ADDRESS else ("list", "show")):
             options = {"members": ()} if resource == POOL else {}
             registry.register(Operation(verb, ("ltm", *resource.kind.split()), Arguments((word,), options),
-                                        handler(resource, verb == "show"), object_kind="ltm." + ("monitor.https" if resource == MONITOR else resource.kind)))
+                                        handler(resource, verb == "show"), object_kind="ltm." + resource.kind.replace(" ", ".")))
 
 
 def register_monitor_inventory(registry):

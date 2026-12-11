@@ -20,6 +20,8 @@ def inventory(registry):
         for action, schema in getattr(codec, "action_arguments", {}).items():
             schema_rows(path + " [" + action + "]", schema)
     def schema_rows(path, schema):
+        if schema.variadic is not None:
+            codec_row(path + " [repeatable arguments]", schema.variadic)
         for index, codec in enumerate(schema.positional):
             codec_row(path + " [argument " + str(index + 1) + "]", codec)
         for field, codecs in schema.options.items():

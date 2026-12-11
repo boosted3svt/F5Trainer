@@ -4,7 +4,7 @@ from simulator.engine.repository import Repository
 from simulator.modules.ltm.commands import RELATIONS as LTM_RELATIONS, partition_targets, folder_targets
 from simulator.modules.net.objects import RELATIONS as NET_RELATIONS, SPECS as NET_SPECS
 
-SCHEMA = DependencySchema("appliance-network-v2", (
+SCHEMA = DependencySchema("appliance-network-v3", (
     *LTM_RELATIONS, *NET_RELATIONS,
     *(Relation(spec.kind, "partition", "auth.partition", partition_targets)
       for spec in NET_SPECS if spec.kind != "net.interface"),
@@ -16,7 +16,7 @@ SCHEMA = DependencySchema("appliance-network-v2", (
 def open_repository(path, *, seed=0):
     return Repository(path, seed=seed, dependencies=SCHEMA, upgrade_from=(
         "ltm-create-v1", "ltm-create-v2", "ltm-create-v3", "ltm-fidelity-v1",
-        "ltm-fidelity-v2", "ltm-fidelity-v3", "ltm-fidelity-v4", "appliance-network-v1"))
+        "ltm-fidelity-v2", "ltm-fidelity-v3", "ltm-fidelity-v4", "appliance-network-v1", "appliance-network-v2"))
 
 
 def register_commands(registry, repo, *, appliance="appliance", scope=("Common",)):

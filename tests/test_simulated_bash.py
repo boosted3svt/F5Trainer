@@ -69,10 +69,10 @@ def test_virtual_logs_include_cascade_and_recovery_and_survive_reopen(repo):
     session = TraineeSession(open_repository(repo.path))
     context = Context(shell="bash")
     all_logs = bash.execute("cat /var/log/ltm",session.registry,context).text
-    assert '"Availability": "available"' in all_logs
+    assert "now has available members" in all_logs
     tail = bash.execute("tail -n 2 /var/log/ltm",session.registry,context).text
-    assert len(tail.splitlines()) == 3
-    assert tail.splitlines()[1:] == all_logs.splitlines()[-2:]
+    assert len(tail.splitlines()) == 2
+    assert tail.splitlines() == all_logs.splitlines()[-2:]
 
 
 def test_mode_switching_replay_and_canonical_tmsh(repo):

@@ -187,7 +187,7 @@ def test_administrative_logs_atomic_persistent_and_separate_from_health(repo):
     out, err = StringIO(), StringIO()
     assert replay(["show sys log audit", "show sys log ltm"], registry, out, err) == 0
     assert '"event": "administrative-change"' in out.getvalue()
-    assert '"event": "health"' in out.getvalue()
+    assert "monitor status down" in out.getvalue()
     # Failed collection edits commit neither configuration nor audit/state events.
     registry = build_registry()
     register(registry, repo)

@@ -186,3 +186,7 @@ Live instructor scheduling updates existing show counters/health through the sha
 | help / exit | Supported diagnostic usage / return to TMSH |
 
 Logs use selected-device repository state. Node reachability faults and matching service faults affect diagnostics according to the owner-approved contract. Structured log entries include dependent node/member/pool/VIP transitions. Shell expansions, pipelines, redirection, arbitrary paths and other Linux utilities remain unsupported. Ping/curl return synthetic state snapshots. Exact appliance log wording, native utility output and point-build shell presentation require validation. The completion audit now contains 116 registered TMSH routes and 375 schema positions. Bash-specific command/path/target and nested TMSH completion have separate regressions.
+
+Custom HTTP monitors now support the same explicit create/modify/list/show/delete subset as HTTPS monitors, with typed dependency protection and shared name resolution. Curl supports GET/HEAD, -I/-v/-k/-H/-X and corresponding long flags, including valid short clusters and options before/after the URL, in simulated bash and run util curl. The regenerated audit covers 121 registered routes and 400 schema positions. Server-backed scenarios return modeled HTTP headers/bodies; legacy scenarios retain their existing diagnostic summaries.
+
+LTM logs use syslog-style rendering backed by fixtures/logs/evidence-001.json. Standalone VIP lines remain explicitly marked SIM-VIP pending verified point-build wording.

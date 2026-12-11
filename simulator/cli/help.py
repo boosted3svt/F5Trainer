@@ -20,6 +20,8 @@ def usage(path, operation):
     for index, codec in enumerate(args.positional):
         value = "<name>" if index == 0 and operation.object_kind else _value(codec)
         tokens.append(value if index < required else f"[{value}]")
+    if args.variadic is not None:
+        tokens.append("[" + _value(args.variadic) + " ...]")
     if args.options:
         options = (" ".join((name, *(_value(codec) for codec in codecs)))
                    for name, codecs in args.options.items())

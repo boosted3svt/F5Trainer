@@ -16,10 +16,10 @@ from simulator.cli.parser import CommandError
 from simulator.engine.state import ObjectKey, StateError
 from simulator.modules.cm import pair
 from simulator.training import control, live
-from simulator.instructor import dashboard
+from simulator.instructor import dashboard, builder
 from simulator.training.scenario import load_scenario, unique_keys
 
-PAGES = ("Exercise", "Scenarios", "Checkpoints", "Review")
+PAGES = ("Exercise", "Builder", "Scenarios", "Checkpoints", "Review")
 LIMIT = 1024 * 1024
 STYLE = Path(__file__).with_name("style.css").read_text()
 
@@ -87,6 +87,32 @@ class Instructor:
                             edit.set_runtime(state, changed=[])
             live.initialize(repo)
             return "Exercise restored" if action == "restore" else "Scenario started at 0s with its initial health and scheduled events restored"
+        if action in ("wizard-save","wizard-start"):
+            document = builder.build(json.loads(data["draft"],object_pairs_hook=unique_keys))
+            name = document["id"]
+            target = named_file(self.custom,name,".json")
+            if name in self.scenarios():
+                raise ValueError("Choose a new scenario name.")
+            with TemporaryDirectory(dir=self.custom) as tmp:
+                draft = Path(tmp)/"draft.json"
+                draft.write_text(json.dumps(document,indent=2))
+                load_scenario(Path(tmp)/"verify.sqlite",draft)
+                if action == "wizard-start":
+                    # Reserve the replacement before publishing the authored scenario.
+                    published = False
+                    try:
+                        with replace_world(self.db.parent), repo.command():
+                            repo.restore_checkpoint(Path(tmp)/"verify.sqlite")
+                            live.initialize(repo)
+                            os.link(draft,target)
+                            published = True
+                    except BaseException:
+                        if published:
+                            target.unlink()
+                        raise
+                else:
+                    os.link(draft,target)
+            return "Scenario saved and started" if action=="wizard-start" else "Scenario saved"
         if action == "author":
             name = data["name"]
             target = named_file(self.custom, name, ".json")
@@ -143,7 +169,7 @@ class Instructor:
             actions = "".join(f'<button name="action" value="{k}">{v}</button>' for k, v in buttons)
             return (f'<form method="post" action="{url(page)}">' + (f"<h2>{title}</h2>" if title else "")
                     + f'<input type="hidden" name="csrf" value="{self.csrf}">{content}<footer>{actions}</footer></form>')
-        nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{tab}</a>' for tab in PAGES)
+        nav = "".join(f'<a href="{url(tab)}" aria-current="{str(tab == page).lower()}">{"Scenario builder" if tab=="Builder" else tab}</a>' for tab in PAGES)
         summary = f'<div class="summary"><b>{esc(training.get("id", state.facts.get("instructor-scenario", "Training exercise")))}</b><span>Elapsed exercise <strong>{state.clock}s</strong></span></div>'
         body = []
         if cfg:
@@ -169,6 +195,9 @@ class Instructor:
             pending = [e for e in state.pending if e.get("appliance") == device]
             body.append('<section data-scheduled-events><h2>Scheduled events</h2>' + ("".join(
                 f'<p>At {esc(e["at"])}s · {esc(ObjectKey.unpack(e["pool"]).name)} / {esc(e["member"])} · {"healthy" if e["healthy"] else "unhealthy" if e["healthy"] is False else "unknown"}</p>' for e in pending) or '<p>No pending events</p>')+'</section>')
+        elif page == "Builder":
+            body.append(form("Scenario builder",builder.render(field,select),
+                             [("wizard-save","Save scenario"),("wizard-start","Save and start")]))
         elif page == "Scenarios":
             catalog = self.scenarios()
             choice = query.get("template","basic-web")
@@ -195,7 +224,7 @@ class Instructor:
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
                 f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}<p role="status">{esc(message)}</p>'
-                f'<div class="grid live-page">{"".join(body)}</div></main><script src="/controls.js" defer></script></html>')
+                f'<div class="grid live-page">{"".join(body)}</div></main><script src="/controls.js" defer></script><script src="/builder.js" defer></script></html>')
 
     def __call__(self, env, start):
         headers = [("Cache-Control","no-store"), ("X-Content-Type-Options","nosniff"),
@@ -205,9 +234,9 @@ class Instructor:
             return [body.encode()]
         if not secrets.compare_digest(env.get("HTTP_AUTHORIZATION","").encode(), self.auth):
             return reply("401 Unauthorized","Instructor sign-in required",[("WWW-Authenticate",'Basic realm="F5Trainer instructor"')])
-        if env.get("PATH_INFO") == "/controls.js" and env["REQUEST_METHOD"] == "GET":
+        if env.get("PATH_INFO") in ("/controls.js","/builder.js") and env["REQUEST_METHOD"] == "GET":
             start("200 OK", headers + [("Content-Type", "text/javascript; charset=utf-8")])
-            return [Path(__file__).with_name("controls.js").read_bytes()]
+            return [Path(__file__).with_name(env["PATH_INFO"].lstrip("/")).read_bytes()]
         page = env.get("PATH_INFO","/").strip("/").capitalize() or "Exercise"
         if page not in PAGES:
             return reply("404 Not Found","Page unavailable")
@@ -232,9 +261,9 @@ class Instructor:
                     content = self.page(repo,page,peer,device,query,str(error))
                     content = content.replace("</main>", '<div id="submitted" hidden data-values="' + esc(json.dumps(data)) + '"></div></main>')
                     return reply("400 Bad Request", content)
-                destination = "exercise" if data["action"] in ("launch", "restore") else page.lower()
+                destination = "exercise" if data["action"] in ("launch", "restore", "wizard-start") else page.lower()
                 location = "/" + destination + "?" + urlencode({"message":message,
-                    "peer":"" if data["action"] in ("launch","restore") else peer})
+                    "peer":"" if data["action"] in ("launch","restore","wizard-start") else peer})
                 return reply("303 See Other",extra=[("Location",location)])
             if env["REQUEST_METHOD"] != "GET":
                 return reply("405 Method Not Allowed")
