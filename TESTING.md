@@ -228,3 +228,5 @@ The container acceptance script now visits the packaged /network-map page, verif
 All 370 final tests passed on Python 3.10.12 (57.30s) and Python 3.12.14 (47.80s), including the clarified enabled-unknown-member policy.
 
 The final local image passed all four Docker acceptance groups after the clarification, including map assertions over real SSH-created configuration and active node faults. One local attempt hit an ephemeral rootless-Docker port collision during container replacement; a fresh disposable run passed without changing services or application behavior.
+
+The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48834984689) passed all four container acceptance groups and published image revision 6c8c988, including the final enabled-unknown-member clarification.
