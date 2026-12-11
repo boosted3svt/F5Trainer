@@ -193,3 +193,5 @@ LTM logs use syslog-style rendering backed by fixtures/logs/evidence-001.json. S
 
 
 The practice pack adds modify ltm virtual NAME destination IPv4:PORT, including schema-driven completion and atomic virtual-address lifecycle handling. The command audit remains 121 registered routes and now covers 402 schema positions. Scenario grading adds explicit allow_missing targets and member_count/member_names conditions.
+
+The scenario-authoring presentation cleanup changes only instructor HTML/CSS. It adds no trainee commands, completion schemas, grading conditions or scenario-format changes.

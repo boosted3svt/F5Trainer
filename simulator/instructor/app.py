@@ -201,12 +201,23 @@ class Instructor:
         elif page == "Scenarios":
             catalog = self.scenarios()
             choice = query.get("template","basic-web")
-            body.append(form("Start an exercise", select("Scenario","scenario",[(n,n) for n in catalog],choice) +
-                             '<p>Select a scenario, then click Start scenario to begin at 0s. Disconnect the trainee first. Save a checkpoint to return to the current exercise.</p>', [("launch","Start scenario")]))
-            templates = " ".join(f'<a href="{url(page,template=n)}">{esc(n)}</a>' for n in catalog)
-            body.append(form("Author a scenario", f'<p>Load an editing template {templates}</p>' + field("New scenario name","name",required=True) +
-                             f'<label>Scenario JSON<textarea name="document" rows="18">{esc(catalog[choice].read_text())}</textarea></label>',
-                             [("author","Validate and save")]))
+            choices = [(n,n) for n in catalog]
+            body.append(form("Start an exercise", '<p class="scenario-help">Run a saved scenario from the library. Disconnect the trainee first; starting resets the exercise to 0s.</p>' +
+                             select("Scenario to run","scenario",choices,choice) +
+                             '<p class="scenario-help">Save a checkpoint first if you want to return to the current exercise.</p>', [("launch","Start scenario")]))
+            template_picker = (f'<form class="template-picker" method="get" action="/scenarios">'
+                               f'<input type="hidden" name="peer" value="{esc(peer)}">' +
+                               select("Editing template","template",choices,choice) +
+                               '<button type="submit">Load template</button></form>')
+            body.append('<section class="scenario-authoring"><h2>Author a scenario</h2>'
+                        '<p class="scenario-help">Create a new scenario from an existing template or paste your own JSON. For guided setup, use the <a href="' + url("Builder") + '">Scenario builder</a>.</p>'
+                        '<div class="scenario-template"><h3>1. Choose a template</h3>' + template_picker +
+                        '<p class="scenario-help">Loading replaces the editor contents. Save your edits before loading another template.</p></div>' +
+                        form("", '<h3>2. Edit your copy</h3>' + field("New scenario name","name",required=True) +
+                             '<p class="scenario-help">Use a unique library name: up to 64 letters, digits, hyphens or underscores.</p>' +
+                             f'<label class="scenario-json">Scenario JSON<textarea name="document" rows="18" spellcheck="false">{esc(catalog[choice].read_text())}</textarea></label>' +
+                             '<div class="scenario-save"><h3>3. Save to the library</h3><p class="scenario-help">Validation checks the scenario before saving. Saving does not start an exercise.</p></div>',
+                             [("author","Validate and save")]) + '</section>')
         elif page == "Checkpoints":
             body.append(form("Save exercise",field("Checkpoint name","name",required=True),[("checkpoint","Save checkpoint")]))
             files = sorted(p.stem for p in self.checkpoints.glob("*.sqlite"))
@@ -224,7 +235,7 @@ class Instructor:
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{page} · F5Trainer</title><style>{STYLE}</style><header>F5Trainer <small>Instructor console</small></header>'
                 f'<main><nav>{nav}</nav><h1>{page}</h1>{summary}<p role="status">{esc(message)}</p>'
-                f'<div class="grid live-page">{"".join(body)}</div></main><script src="/controls.js" defer></script><script src="/builder.js" defer></script></html>')
+                f'<div class="grid live-page{" scenario-page" if page == "Scenarios" else ""}">{"".join(body)}</div></main><script src="/controls.js" defer></script><script src="/builder.js" defer></script></html>')
 
     def __call__(self, env, start):
         headers = [("Cache-Control","no-store"), ("X-Content-Type-Options","nosniff"),

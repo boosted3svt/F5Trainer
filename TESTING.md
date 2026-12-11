@@ -200,3 +200,7 @@ The release image passed GitHub Actions SSH/web, background scheduler and passwo
 ## Six-scenario practice pack
 
 All 326 tests passed on Python 3.10.12 and 3.12.14. Each of six JSON files imported and its guide solution passed every objective, totaling 50 objectives. New-deployment tests also used reversed profile order. Additional regressions verify strict missing-target validation without opt-in, shared virtual-address preservation, old-address cleanup and rollback of an invalid pool/destination edit. Local Docker SSH/web/background/Compose acceptance passed. The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48817912381) passed the same container acceptance groups and published revision 6637fb7.
+
+## Scenario authoring presentation cleanup
+
+All nine existing instructor-web tests passed on Python 3.10.12. Headless Chromium loaded all 11 bundled templates through the new dropdown and compared editor values with each source file. It saved a copied scenario through the existing validation action, compared the saved JSON and verified the running exercise database remained byte-identical across loading and saving. Layouts at 390, 600, 768, 1024 and 1440px had no horizontal overflow or JavaScript errors. Desktop and mobile screenshots were captured. Scenario files and the training engine were unchanged.
