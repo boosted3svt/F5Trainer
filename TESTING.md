@@ -240,3 +240,5 @@ All 379 tests passed on Python 3.10.12 (69.38s) and 3.12.14 (58.61s). tests/test
 The Docker gate now includes startup recovery from a 20,000-event legacy record at simulation time 36,000s, 1,000 requests/second while real SSH modifies configuration and HTTP polls the map/Review, 200-entry bounds, WAL sharing across instructor/trainee UIDs, pause and restart persistence. SSH test cleanup now terminates its disposable client on assertion/timeout instead of hanging before reporting a failure.
 
 The final image passed all five local container acceptance groups. The new aged-runtime group repaired a legacy 20,000-event record before service startup, retained simulation time 36,000s, served real SSH modifications plus Network map/Review HTTP polls during 1,000 requests/second, enforced 200-entry bounds, and preserved paused counters/configuration after container replacement.
+
+The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/49704851286) passed all five container acceptance groups and published image revision c8ed59a. Latest registry digest: sha256:732f1062e1846ce84c1894032473619b48cddf887a1206387ad5386d1b216393.
