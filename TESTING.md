@@ -230,3 +230,13 @@ All 370 final tests passed on Python 3.10.12 (57.30s) and Python 3.12.14 (47.80s
 The final local image passed all four Docker acceptance groups after the clarification, including map assertions over real SSH-created configuration and active node faults. One local attempt hit an ephemeral rootless-Docker port collision during container replacement; a fresh disposable run passed without changing services or application behavior.
 
 The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/48834984689) passed all four container acceptance groups and published image revision 6c8c988, including the final enabled-unknown-member clarification.
+
+## Sustained traffic and database contention
+
+Reproduced the owner's error by seeding 20,000 prior workload events and running live traffic: a tick held its writer transaction for 7.820s and concurrent repository opening failed with database-is-locked after 5.018s. After compaction/read-snapshot/WAL changes, the same reproduction measured a 0.082s tick and a successful concurrent open in 0.007s. These are local samples, not latency guarantees.
+
+All 379 tests passed on Python 3.10.12 (69.38s) and 3.12.14 (58.61s). tests/test_storage_contention.py adds nine cases covering WAL reader consistency with concurrent writer commit; opening current metadata during a writer; actual locked interactive, parse-audit and replay paths returning to usable command flow; independent 200-event windows/monotonic IDs; legacy compaction preserving configuration, counters, history, evidence, clock, RNG and old/new checkpoints; scheduler busy retry/slow-tick rebasing; and 100,000 requests concurrent with map reads/trainee edits after a 20,000-event aged restore. The stress case exposed SQLite's long admission sleeps starving a writer; short-interval retries were added only before command execution, then both complete suites passed.
+
+The Docker gate now includes startup recovery from a 20,000-event legacy record at simulation time 36,000s, 1,000 requests/second while real SSH modifies configuration and HTTP polls the map/Review, 200-entry bounds, WAL sharing across instructor/trainee UIDs, pause and restart persistence. SSH test cleanup now terminates its disposable client on assertion/timeout instead of hanging before reporting a failure.
+
+The final image passed all five local container acceptance groups. The new aged-runtime group repaired a legacy 20,000-event record before service startup, retained simulation time 36,000s, served real SSH modifications plus Network map/Review HTTP polls during 1,000 requests/second, enforced 200-entry bounds, and preserved paused counters/configuration after container replacement.

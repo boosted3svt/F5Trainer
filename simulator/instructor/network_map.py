@@ -3,6 +3,7 @@ from copy import deepcopy
 import html
 import json
 from urllib.parse import urlencode
+from simulator.engine.snapshot import Snapshot
 
 from simulator.modules.ltm.objects import key_for
 from simulator.modules.ltm.runtime import observations
@@ -67,25 +68,6 @@ def classify(properties, status, *, inherited=False, inherited_shape=None):
     else:
         color, code, label = "red", "unavailable", "Unavailable"
     return dict(color=color, shape=shape, code=code, label=label)
-
-
-class Snapshot:
-    """Detached read interface: reuse state/records during recursive health evaluation."""
-    def __init__(self, view):
-        self.appliance, self.dependencies = view.appliance, view.dependencies
-        self._records, self._runtime = view.records(), view.runtime()
-
-    def records(self):
-        return self._records
-
-    def keys(self):
-        return iter(self._records)
-
-    def get(self, key):
-        return deepcopy(self._records[key])
-
-    def runtime(self):
-        return self._runtime
 
 
 def project(view):

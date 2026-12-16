@@ -1,32 +1,14 @@
 """Persist derived LTM status transitions during mutations, never during reads."""
 from simulator.engine.events import record
 from simulator.modules.ltm.runtime import observations
+from simulator.engine.snapshot import Snapshot
 
 FIELDS = ("Availability","State","Monitor Status","Session Status")
 
 
 
-class StatusSnapshot:
-    """Reuse one immutable runtime/configuration read across recursive projections."""
-    def __init__(self, view):
-        self.appliance = view.appliance
-        self.state = view.runtime()
-        self.objects = view.records()
-
-    def runtime(self):
-        return self.state
-
-    def records(self):
-        return self.objects
-
-    def keys(self):
-        return self.objects.keys()
-
-    def get(self, key):
-        return self.objects[key]
-
 def log_transitions(edit):
-    snapshot = StatusSnapshot(edit)
+    snapshot = Snapshot(edit)
     current = {}
     reasons = {}
     for key in sorted(snapshot.keys(), key=lambda key:key.pack()):

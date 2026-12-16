@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 import fcntl
 
-from simulator.engine.events import record
+from simulator.engine.events import record, rotate
 from simulator.diagnostics.transitions import log_transitions
 from simulator.engine.state import ObjectKey, StateError
 from simulator.modules.cm import pair
@@ -27,6 +27,7 @@ def control_lock(root):
 def initialize(repo):
     with repo.command(), repo.edit("appliance") as edit:
         state = edit.runtime()
+        rotate(state)
         cfg = settings(state)
         cfg["generation"] += 1
         edit.set_runtime(state, changed=[])

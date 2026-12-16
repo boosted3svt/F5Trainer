@@ -3,6 +3,7 @@ from copy import deepcopy
 
 from simulator.engine.events import record
 from simulator.engine.state import ObjectKey, Property, StateError
+from simulator.engine.snapshot import snapshot
 from .availability import member_status
 from .objects import key_for
 from simulator.modules.net.runtime import sampled, sample
@@ -106,6 +107,7 @@ def _traffic(view, key, member, recorded):
 
 
 def _observations(view, key):
+    view = snapshot(view)
     props = view.get(key)
     recorded = view.runtime().facts.get("ltm-observations", {}).get(view.appliance, {}).get(key.pack(), {})
     if key.kind == "ltm.node":
@@ -193,6 +195,7 @@ def _observations(view, key):
 
 
 def observations(view, key):
+    view = snapshot(view)
     result = _observations(view, key)
     baseline = view.runtime().facts.get("ltm-stat-resets", {}).get(view.appliance, {}).get(key.pack())
     if baseline:

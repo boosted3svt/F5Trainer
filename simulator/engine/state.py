@@ -9,6 +9,10 @@ class StateError(ValueError):
     """A simulator storage or validation error."""
 
 
+class StorageBusy(StateError):
+    """Another database operation held its lock past the bounded wait."""
+
+
 def encode(value: object) -> str:
     """Accept lossless JSON data only (e.g. never coerce numeric map keys)."""
     try:

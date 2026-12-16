@@ -1,5 +1,6 @@
 """Declarative objectives. No evaluation of code supplied by a scenario."""
 from simulator.engine.state import StateError, encode
+from simulator.engine.snapshot import snapshot
 from simulator.modules.ltm.objects import key_for, SPECS, effective
 from simulator.modules.ltm.runtime import observations
 from simulator.modules.net.objects import SPECS as NET_SPECS
@@ -97,6 +98,7 @@ def matches(actual, field, expected):
 
 
 def grade(view):
+    view = snapshot(view)
     training = view.runtime().facts.get("training", {}).get(view.appliance)
     if training is None:
         raise StateError("this exercise has no training rubric")

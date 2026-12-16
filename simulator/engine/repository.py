@@ -2,6 +2,7 @@
 import os
 import random
 import sqlite3
+import time
 from contextvars import ContextVar
 from itertools import count
 from collections.abc import Iterable, Iterator
@@ -10,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .dependencies import Dependencies, DependencySchema, finalize
-from .state import (ObjectKey, Property, RuntimeState, StateError, pack_properties,
+from .state import (ObjectKey, Property, RuntimeState, StateError, StorageBusy, pack_properties,
                     unpack_properties)
 
 SCHEMA_VERSION = 2
@@ -118,6 +119,32 @@ class Repository:
         self._upgrade_from = upgrade_from
         self.path = Path(path).resolve()
         self.schema = dependencies or DependencySchema("core-v1", ())
+        self.lock_timeout = 5.0
+        if not self._ready():
+            self._initialize(seed, upgrade_from)
+        self._enable_wal()
+
+    def _ready(self):
+        # Ordinary web polls must not acquire a writer reservation just to open
+        # an already initialized database. Migrations recheck under a write lock.
+        with self._transaction(write=False) as db:
+            if (db.execute("PRAGMA application_id").fetchone()[0],
+                db.execute("PRAGMA user_version").fetchone()[0]) != (APPLICATION_ID, SCHEMA_VERSION):
+                return False
+            return db.execute("SELECT name, signature FROM dependency_profile WHERE id=1").fetchone() == (
+                self.schema.profile, self.schema.signature())
+
+    def _enable_wal(self):
+        try:
+            with closing(sqlite3.connect(self.path, timeout=self.lock_timeout, isolation_level=None)) as db:
+                if db.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
+                    mode = db.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+                    if mode.lower() != "wal":
+                        raise StateError("storage requires SQLite WAL mode")
+        except sqlite3.DatabaseError as error:
+            self._storage_error(error)
+
+    def _initialize(self, seed, upgrade_from):
         with self._transaction(write=True) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             app = db.execute("PRAGMA application_id").fetchone()[0]
@@ -176,12 +203,44 @@ class Repository:
                 else:
                     active.execute(f"RELEASE {name}")
                 return
-            with closing(sqlite3.connect(self.path, isolation_level=None)) as db, db:
+            with closing(sqlite3.connect(self.path, timeout=self.lock_timeout, isolation_level=None)) as db, db:
                 db.execute("PRAGMA foreign_keys=ON")
-                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                self._begin(db, write)
                 yield db
         except sqlite3.DatabaseError as exc:
-            raise StateError(f"storage error: {exc}") from exc
+            self._storage_error(exc)
+
+    @staticmethod
+    def _busy(error):
+        code = getattr(error, "sqlite_errorcode", 0)
+        return (code & 255) in (5, 6) or any(message in str(error).lower() for message in (
+            "database is locked", "database table is locked", "database schema is locked", "database is busy"))
+
+    def _begin(self, db, write):
+        if not write:
+            db.execute("BEGIN")
+            return
+        # SQLite's progressively longer busy sleeps can repeatedly miss the
+        # short gaps between ticks. Retry only the admission step at short,
+        # bounded intervals; never replay a command that has begun executing.
+        deadline = time.monotonic() + self.lock_timeout
+        db.execute("PRAGMA busy_timeout=0")
+        while True:
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                break
+            except sqlite3.OperationalError as error:
+                remaining = deadline - time.monotonic()
+                if not self._busy(error) or remaining <= 0:
+                    raise
+                time.sleep(min(.002, remaining))
+        db.execute(f"PRAGMA busy_timeout={max(0, int(self.lock_timeout * 1000))}")
+
+    @staticmethod
+    def _storage_error(error):
+        if Repository._busy(error):
+            raise StorageBusy("storage is busy with another simulator operation; retry shortly") from error
+        raise StateError(f"storage error: {error}") from error
 
     @contextmanager
     def command(self):

@@ -266,7 +266,7 @@ class Instructor:
             objectives = review["grade"]["objectives"]
             body.append("<section data-objectives><h2>Objectives</h2>" + ("".join(f'<p>{esc(o.get("description",o["id"]))} · {"Passed" if o["passed"] else "Pending"}</p>' for o in objectives) or "<p>Ungraded exercise</p>")+"</section>")
             body.append("<section data-review-history><h2>Command history</h2>" + ("".join(f'<p><small>{e["clock"]}s · {"OK" if e["success"] else "Rejected"}</small><br><code>{esc(e["command"])}</code></p>' for e in reversed(review["history"])) or "<p>No commands recorded</p>")+"</section>")
-            body.append("<section data-review-events><h2>Exercise events</h2>"+ "".join(f'<p>{esc(e["clock"])}s · {esc(e["event"])}</p>' for e in reversed(review["events"]))+"</section>")
+            body.append("<section data-review-events><h2>Exercise events</h2><p class=\"hint\">Latest 200 operational events. Traffic counters and command history retain the full attempt.</p>"+ "".join(f'<p>{esc(e["clock"])}s · {esc(e["event"])}</p>' for e in reversed(review["events"]))+"</section>")
         else:
             body.append("<section>This scenario has no grading rubric.</section>")
         return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'

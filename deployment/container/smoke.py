@@ -18,6 +18,18 @@ def run(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
+class TraineeSSH(subprocess.Popen):
+    def __exit__(self, kind, value, traceback):
+        # Surface failed assertions/timeouts instead of waiting indefinitely
+        # for a still-interactive SSH client during context-manager cleanup.
+        if kind is not None and self.poll() is None:
+            try:
+                self.kill()
+            except ProcessLookupError:
+                pass
+        return super().__exit__(kind, value, traceback)
+
+
 class Deployment:
     def __init__(self, image, tmp):
         self.image = image
@@ -74,7 +86,7 @@ class Deployment:
         if askpass:
             env.update(SSH_ASKPASS=str(askpass), SSH_ASKPASS_REQUIRE="force", DISPLAY=":0")
             auth = ["-oPreferredAuthentications=password", "-oNumberOfPasswordPrompts=1"]
-        return subprocess.Popen(
+        return TraineeSSH(
             ["ssh", "-F", "/dev/null", "-tt", *auth, "-oIdentitiesOnly=yes",
              "-oHostKeyAlias=f5trainer-test", "-oUserKnownHostsFile=" + str(self.tmp / "known"),
              "-oStrictHostKeyChecking=" + ("yes" if known else "accept-new"),
@@ -242,6 +254,53 @@ def completion_and_library_smoke(lab):
     print("Passed SSH objective completion, frozen background runtime, saved-scenario deletion, completed restart persistence and fresh attempt.")
 
 
+def aged_traffic_smoke(lab):
+    assert lab.act("/exercise", action="pause")[0] == 303
+    seed = """from simulator.appliance import open_repository
+repo = open_repository('/data/world/exercise.sqlite')
+with repo.edit('appliance') as edit:
+    state = edit.runtime()
+    state.clock = 36000
+    state.facts['ltm-log']['appliance'] = [dict(sequence=i+1, clock=i, event='workload', completed=1000) for i in range(20000)]
+    edit.set_runtime(state, changed=[])
+"""
+    run("docker", "exec", "--user", "instructor", lab.name, "python", "-I", "-c", seed)
+    run("docker", "rm", "-f", lab.name)
+    lab.start()  # Startup must repair legacy growth before opening either service.
+    assert live_summary(lab)["clock"] == 36000
+    assert lab.act("/exercise", action="traffic", virtual="training_vip", rate="1000")[0] == 303
+    assert lab.act("/exercise", action="resume")[0] == 303
+    before = live_summary(lab)
+    with lab.connect(known=True) as trainee:
+        until(trainee, b"(tmos)#")
+        for i in range(12):
+            assert lab.http("/network-map", True)[0] == 200
+            assert lab.http("/review", True)[0] == 200
+            command(trainee, "modify ltm node web01 description sustained_" + str(i), b"(tmos)#")
+        command(trainee, "list ltm node web01", b"sustained_11")
+        command(trainee, "exit", b"closed")
+    deadline = time.monotonic() + 15
+    while live_summary(lab)["clock"] < before["clock"] + 3:
+        if time.monotonic() > deadline:
+            raise RuntimeError("Aged exercise stopped progressing under concurrent SSH/HTTP")
+        time.sleep(.2)
+    assert lab.act("/exercise", action="pause")[0] == 303
+    frozen = live_summary(lab)
+    assert int(frozen["packets"]) >= int(before["packets"]) + 3000
+    inspect = """import json
+from simulator.appliance import open_repository
+repo = open_repository('/data/world/exercise.sqlite')
+with repo.read('appliance') as view:
+    state = view.runtime()
+    print(json.dumps([len(state.facts.get(bucket,{}).get('appliance',[])) for bucket in ('ltm-log','workload-log')]))
+"""
+    assert all(size <= 200 for size in json.loads(run("docker", "exec", "--user", "instructor", lab.name, "python", "-I", "-c", inspect)))
+    run("docker", "rm", "-f", lab.name)
+    lab.start()
+    assert live_summary(lab) == frozen
+    print("Passed aged-runtime repair, bounded logs, WAL permissions and sustained concurrent SSH/web traffic with restart persistence.")
+
+
 def password_compose(lab):
     secret = lab.tmp / "trainee_password.txt"
     secret.touch(mode=0o600)
@@ -288,6 +347,7 @@ if __name__ == "__main__":
             smoke(lab)
             live_smoke(lab)
             completion_and_library_smoke(lab)
+            aged_traffic_smoke(lab)
         finally:
             subprocess.run(["docker", "rm", "-f", lab.name], stdout=subprocess.DEVNULL)
             subprocess.run(["docker", "volume", "rm", lab.volume], stdout=subprocess.DEVNULL)

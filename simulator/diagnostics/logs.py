@@ -1,6 +1,7 @@
 """Syslog rendering backed by pinned parser/sample evidence, never host log files."""
 from datetime import datetime, timedelta
 from simulator.engine.state import ObjectKey
+from simulator.engine.snapshot import snapshot
 
 # Synthetic epoch/PIDs keep checkpoints deterministic. Message provenance is
 # tracked separately from the generated trainee log.
@@ -50,6 +51,7 @@ def monitor_line(view,event):
 
 
 def render_ltm(view):
+    view = snapshot(view)
     events = view.runtime().facts.get("ltm-log",{}).get(view.appliance,[])
     result = []
     for event in events:

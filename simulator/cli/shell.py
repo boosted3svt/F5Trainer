@@ -11,6 +11,7 @@ from prompt_toolkit.key_binding import KeyBindings
 
 from simulator.rendering.results import Diagnostic, Text
 from simulator.rendering.renderer import Rendered, RenderError
+from simulator.engine.state import StateError, StorageBusy
 
 from .completion import ShellCompleter
 from . import bash
@@ -90,10 +91,21 @@ def diagnostic(error: CommandError, registry: Registry) -> str:
 
 class SessionCompleter(ShellCompleter):
     def get_completions(self, document, complete_event):
-        if self.context.shell == "bash":
-            yield from bash.completions(document,self.registry,self.context,complete_event)
-        else:
-            yield from super().get_completions(document,complete_event)
+        try:
+            if self.context.shell == "bash":
+                yield from bash.completions(document,self.registry,self.context,complete_event)
+            else:
+                yield from super().get_completions(document,complete_event)
+        except StorageBusy:
+            return
+
+
+def record_input_error(registry, source, context, error, stream):
+    if registry.input_error:
+        try:
+            registry.input_error(source, context, error)
+        except StateError as failure:
+            print(diagnostic(CommandError(str(failure)), registry), file=stream)
 
 
 def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO, *, peers=None) -> int:
@@ -118,9 +130,12 @@ def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO, *
             pending += "\n"
             continue
         except CommandError as error:
-            if nodes is None and registry.input_error:
-                registry.input_error(pending, context, error)
+            if nodes is None:
+                record_input_error(registry, pending, context, error, err)
             print(diagnostic(error, registry), file=err)
+            failed = True
+        except StateError as error:
+            print(diagnostic(CommandError(str(error)), registry), file=err)
             failed = True
         else:
             rendered = output(result, registry)
@@ -132,8 +147,7 @@ def replay(lines: Iterable[str], registry: Registry, out: TextIO, err: TextIO, *
         pending = ""
         incomplete = None
     if incomplete:
-        if registry.input_error:
-            registry.input_error(pending, context, incomplete)
+        record_input_error(registry, pending, context, incomplete, err)
         print(diagnostic(incomplete, registry), file=err)
         failed = True
     return int(failed)
@@ -197,9 +211,11 @@ def interactive(registry: Registry, *, peers=None) -> int:
             if result.exit_requested:
                 return 0
         except CommandError as error:
-            if nodes is None and registry.input_error:
-                registry.input_error(source, context, error)
+            if nodes is None:
+                record_input_error(registry, source, context, error, sys.stderr)
             print(diagnostic(error, registry), file=sys.stderr)
+        except StateError as error:
+            print(diagnostic(CommandError(str(error)), registry), file=sys.stderr)
         except KeyboardInterrupt:
             continue
         except EOFError:

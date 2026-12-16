@@ -26,6 +26,13 @@ if [ ! -e /data/world/exercise.sqlite ]; then
     runuser -u instructor -- python -I -m simulator.training --database /data/world/exercise.sqlite prepare --scenario scenarios/failed-web-member.json
 fi
 chmod 0660 /data/world/exercise.sqlite
+# Compact legacy operational logs and prepare WAL before accepting SSH/web
+# sessions, so an old exercise is repaired before its scheduler resumes.
+runuser -u instructor -- python -I - <<'PY'
+from simulator.appliance import open_repository
+from simulator.training import live
+live.initialize(open_repository('/data/world/exercise.sqlite'))
+PY
 /usr/sbin/sshd "${ssh_options[@]}" -t -f container/sshd_config
 /usr/sbin/sshd "${ssh_options[@]}" -D -e -f /opt/f5trainer/container/sshd_config &
 ssh_pid=$!
