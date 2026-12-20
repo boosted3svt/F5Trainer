@@ -105,12 +105,13 @@ def until(process, expected):
         if not chunk:
             raise RuntimeError("SSH disconnected: " + repr(collected))
         collected += chunk
+    return collected
 
 
 def command(process, line, expected):
     process.stdin.write(line.encode() + b"\n")
     process.stdin.flush()
-    until(process, expected)
+    return until(process, expected)
 
 
 def smoke(lab):
@@ -140,6 +141,10 @@ def smoke(lab):
         assert status == 200 and 'data-map-kind="ltm.virtual"' in network_map and 'data-map-name="/Common/web01:80"' in network_map
         assert lab.act("/exercise", action="advance", seconds="7", requests="6", virtual="/Common/training_vip")[0] == 303
         command(trainee, "show ltm virtual training_vip", b"Packets In : 6")
+        shown = command(trainee, "show ltm pool training_pool members",
+                        b"Reason : Pool member has been marked down by a monitor")
+        assert b"Reason : Pool member has been marked down by a monitor" in shown, shown
+        assert b"Simulator:" not in shown, shown
         command(trainee, "run util bash", b"Simulator bash environment")
         command(trainee, "pi\t -c 1 web01", b'"result": "available"')
         command(trainee, "curl http://192.0.2.10", b'"result": "available"')

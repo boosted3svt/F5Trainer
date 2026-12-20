@@ -1,0 +1,4 @@
+Independent actual TMSH node transcript, 2016
+https://portal2portal.blogspot.com/2016/06/f5-big-ip-more-learning-more-tinkering.html
+
+Node address does not have service checking enabled

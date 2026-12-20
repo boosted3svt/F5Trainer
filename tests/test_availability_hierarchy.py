@@ -152,7 +152,7 @@ def test_parent_force_offline_keeps_config_and_probe_independent(repo):
         assert status["State"] == "forced-offline"
         assert status["Monitor Status"] == "up"
         assert status["Session Status"] == "disabled(parent)"
-        assert "parent node forced offline" in status["Reason"]
+        assert "Reason" not in status  # Parent-only native wording still requires validation.
     with repo.edit("appliance") as edit:
         observe(edit, POOL, member="web01:80", healthy=False)
     with repo.read("appliance") as view:

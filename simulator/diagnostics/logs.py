@@ -41,7 +41,11 @@ def monitor_line(view,event):
         subject = f"Pool {event['object']} member {qualify_member(event['object'],event['member'])}"
     details = f"{monitor}: {status}"
     if status == "down":
-        details += "; last error: " + event.get("reason","Simulator health failure").replace("\n"," ").replace("\r"," ")
+        reason = event.get("reason", "Simulator health failure")
+        if not reason.startswith("Simulator:"):
+            # Older checkpoints can contain omniscient backend/topology prose.
+            # Keep their raw evidence in storage, but not in trainee log output.
+            details += "; last error: " + reason.replace("\n"," ").replace("\r"," ")
     message = f"{subject} monitor status {status}. [ {details} ]"
     previous = before.get("Monitor Status")
     if previous in ("up","down"):

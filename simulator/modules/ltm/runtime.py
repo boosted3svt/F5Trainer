@@ -5,6 +5,7 @@ from simulator.engine.events import record
 from simulator.engine.state import ObjectKey, Property, StateError
 from simulator.engine.snapshot import snapshot
 from .availability import member_status
+from .reasons import apply_reason
 from .objects import key_for
 from simulator.modules.net.runtime import sampled, sample
 
@@ -114,8 +115,6 @@ def _observations(view, key):
         result = deepcopy(recorded)
         health = _health(view, key, "", recorded)
         result["Status"] = {**recorded.get("Status", {}), **_status(health)}
-        if "ltm-health" in view.runtime().facts:
-            result["Status"].pop("Reason", None)
         result["Traffic"] = _traffic(view, key, "", recorded)
         counters = view.runtime().facts.get("ltm-counters", {}).get(view.appliance, {})
         node_totals = {field: 0 for field in COUNTERS}
@@ -131,7 +130,8 @@ def _observations(view, key):
                         node_totals[field] += values.get(field, 0)
         if found:
             result["Traffic"] = {field: str(value) for field, value in node_totals.items()}
-        return member_status({k: p.value for k, p in props.items()}, result)
+        values = {k: p.value for k, p in props.items()}
+        return apply_reason("node", values, member_status(values, result), monitor=values.get("monitor"))
     if key.kind == "ltm.pool":
         members = {}
         for name, config in props["members"].value.items():
@@ -141,12 +141,6 @@ def _observations(view, key):
             status = {**baseline.get("Status", {}), **_status(healthy)}
             # Parent health affects availability, not this member's own probe result.
             status["Monitor Status"] = _status(_health(view, key, name, baseline))["Monitor Status"]
-            outcome = view.runtime().facts.get("environment-monitors",{}).get(view.appliance,{}).get(key.pack(),{}).get(name)
-            if outcome and status["Monitor Status"] == "down":
-                status["Reason"] = "Simulator: " + outcome["reason"]
-            topology = sampled(view, key, name)
-            if topology is not None and topology["reachable"] is not True:
-                status["Reason"] = "Simulator: " + topology["reason"]
             status.update({"Pool Name": key.name, "IP Address": config["address"],
                            "Port": name.rsplit(":", 1)[1]})
             node_props = {}
@@ -157,11 +151,8 @@ def _observations(view, key):
                 effective["state"] = "user-down"
             if node_disables_member(view, key, name):
                 effective["session"] = "user-disabled(parent)"
-                effective["parent-reason"] = ("Simulator: parent node forced offline"
-                                              if node_props.get("state") == "user-down"
-                                              else "Simulator: parent node unavailable or disabled")
-            members[name] = member_status(effective, {"Status": status,
-                          "Traffic": _traffic(view, key, name, baseline)})
+            members[name] = apply_reason("member", config, member_status(effective, {"Status": status,
+                          "Traffic": _traffic(view, key, name, baseline)}), monitor=props.get("monitor", Property(None)).value)
         active = sum(m["Status"]["Availability"] == "available" and
                      m["Status"]["State"] == "enabled" and
                      m["Status"]["Session Status"] == "enabled" for m in members.values())
@@ -172,9 +163,6 @@ def _observations(view, key):
         status.update({"Availability": "available" if active or unknown else "unavailable",
                        "State": "enabled", "Available Members": str(active),
                        "Current Active Members": str(active), "Total Members": str(len(members))})
-        if not active or any(m["Status"]["Availability"] != "available" or m["Status"]["State"] != "enabled"
-                             for m in members.values()):
-            status.pop("Reason", None)
         traffic = _traffic(view, key, "", recorded)
         if view.runtime().facts.get("ltm-counters", {}).get(view.appliance, {}).get(key.pack()):
             traffic = {field: str(sum(int(m["Traffic"][field]) for m in members.values()))
@@ -182,15 +170,17 @@ def _observations(view, key):
         if view.runtime().facts.get("ltm-counters", {}).get(view.appliance, {}).get(key.pack()):
             for field in ("Total Requests", "Current Sessions"):
                 status[field] = traffic.pop(field)
-        return {"Status": status, "Traffic": traffic, "members": members}
+        return apply_reason("pool", {}, {"Status": status, "Traffic": traffic, "members": members})
     if key.kind == "ltm.virtual":
         if "pool" not in props:
+            # No children exist here; their unknown-health reason would be
+            # misleading. Native no-pool wording still requires validation.
             return {"Status": {"Availability": "unknown", "State": "enabled"},
                     "Traffic": _traffic(view, key, "", {})}
         pool = key_for("ltm.pool", props["pool"].value, key.scope)
         dependent = observations(view, pool)
-        return {"Status": {"Availability": dependent["Status"]["Availability"], "State": "enabled"},
-                "Traffic": _traffic(view, key, "", {})}
+        return apply_reason("virtual", {}, {"Status": {"Availability": dependent["Status"]["Availability"], "State": "enabled"},
+                "Traffic": _traffic(view, key, "", {})})
     raise StateError("no operational evaluator for this kind")
 
 

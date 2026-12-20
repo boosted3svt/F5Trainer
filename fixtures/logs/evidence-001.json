@@ -27,7 +27,7 @@
   "validation_limits": [
     "Exact standalone TMOS 17.x VIP notification text is unverified. VIP transitions use explicit SIM-VIP identifiers.",
     "Synthetic timestamps use a deterministic epoch and process identifiers use zero.",
-    "Monitor reason strings derived from modeled failures carry a Simulator label.",
+    "Trainee reasons now use the state-based policy in fixtures/ltm/reason-evidence-001.json. Legacy Simulator-prefixed monitor diagnoses are omitted from rendered last-error text; stored evidence remains intact.",
     "Built-in HTTP sampling uses a bounded GET / training policy with a 5s interval and 16s timeout. Custom HTTP/HTTPS monitor fields are explicit and authoritative.",
     "Member/node up/down code families are parser-supported. Exact point-build variant/direction remains subject to appliance validation."
   ]

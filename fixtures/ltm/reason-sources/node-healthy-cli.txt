@@ -1,0 +1,4 @@
+Independent actual TMSH node transcript; build unspecified
+https://cmdref.net/hardware/bigip/node.html
+
+Reason       : Node address is available

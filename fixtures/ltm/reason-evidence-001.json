@@ -1,0 +1,110 @@
+{
+  "scope": "Trainee LTM show Reason policy",
+  "sources": [
+    {
+      "id": "f5-cert-monitor-states",
+      "url": "https://clouddocs.f5.com/training/community/f5cert/html/_sources/class4/module5/lab2.rst.txt",
+      "retrieved_on": "2026-12-19",
+      "sha256": "8861b3a6ae3d430985a91203fed66d5584ecf12975018136ec8cfe44324138c5",
+      "scope": "F5-hosted/F5 DevCentral certification training; no 17.x point build supplied",
+      "quotes": [
+        "The children pool member(s) are down",
+        "Pool member has been marked down by a monitor"
+      ]
+    },
+    {
+      "id": "f5-adc-cli-status",
+      "url": "https://f5-agility-labs-adc.readthedocs.io/en/latest/class5/module1/lab1.html",
+      "retrieved_on": "2026-12-19",
+      "sha256": "f40547e434cd80ad4a8fdce2ceb54381d0b85fdb3ff94f890d709d15bd74b4bf",
+      "scope": "F5 ADC lab actual TMSH transcript, BIG-IP 13.x",
+      "quotes": [
+        "Reason           : The children pool member(s) are down",
+        "Reason       : The children pool member(s) are down",
+        "Reason           : The virtual server is available"
+      ]
+    },
+    {
+      "id": "f5-member-administration",
+      "url": "https://community.f5.com/t5/technical-forum/down-due-to-failure-vs-administratively-down/td-p/97516",
+      "retrieved_on": "2026-12-19",
+      "sha256": "7f496e45378bfe2f4b749fab694fd391d455921041e42b4d2d12111bdc113c43",
+      "scope": "DevCentral TMSH Reason command/example, 2013",
+      "quotes": [
+        "Pool member is available",
+        "Pool member is available, user disabled",
+        "Pool member has been marked down by a monitor",
+        "Forced down"
+      ]
+    },
+    {
+      "id": "node-healthy-cli",
+      "url": "https://cmdref.net/hardware/bigip/node.html",
+      "retrieved_on": "2026-12-19",
+      "sha256": "d32222b82472a9c2ef397bf80220767d40c3e75b69095a847685b0d7dcbe6755",
+      "scope": "Independent actual TMSH node transcript; build unspecified",
+      "quotes": [
+        "Reason       : Node address is available"
+      ]
+    },
+    {
+      "id": "node-unknown-cli",
+      "url": "https://portal2portal.blogspot.com/2016/06/f5-big-ip-more-learning-more-tinkering.html",
+      "retrieved_on": "2026-12-19",
+      "sha256": "a65a44bf071feb61803b9b2d592ce9bbe1d6c4b6c2087ec2f0c0460560494ee8",
+      "scope": "Independent actual TMSH node transcript, 2016",
+      "quotes": [
+        "Node address does not have service checking enabled"
+      ]
+    },
+    {
+      "id": "member-checking-support-title",
+      "url": "https://my.f5.com/manage/s/article/K000132403",
+      "retrieved_on": "2026-12-19",
+      "sha256": "4b178d384ccd06e6a6e717a587eda376283bf921997563d05ee9416998daa222",
+      "scope": "F5 support article title indexed publicly; article body client-rendered/not retrieved",
+      "quotes": [
+        "Pool member service checking is enabled, but result is not available yet"
+      ]
+    },
+    {
+      "id": "monitor-timeout-cli",
+      "url": "https://community.f5.com/t/how-to-view-pool-member-up-down-time-via-cli-interface/59152",
+      "retrieved_on": "2026-12-19",
+      "sha256": "4ff21c3621b2c5f0a4882e8fc2d17a4c4a3fcdce7502dd9097fe283b4c609a00",
+      "scope": "DevCentral actual TMSH TCP monitor transcript, 2018",
+      "quotes": [
+        "tcp: No successful responses received before deadline. @2017/08/29 17:44:39."
+      ]
+    },
+    {
+      "id": "f5-telemetry-status",
+      "url": "https://github.com/F5Networks/f5-telemetry-streaming/blob/7f94c559149ba28c83db35fc8aa35b01894d10f3/examples/output/system_poller/output.json",
+      "revision": "7f94c559149ba28c83db35fc8aa35b01894d10f3",
+      "sha256": "8584ea8507fc853ac8f1e05a981db2a6bf318c863498586ee5805d3dbba1c22a",
+      "scope": "F5-maintained device status examples; shared statusReason cross-check, not a point-build TMSH transcript",
+      "quotes": [
+        "Pool member is available",
+        "Pool member does not have service checking enabled",
+        "The virtual server is available",
+        "The pool is available",
+        "The children pool member(s) either don't have service checking enabled, or service check results are not available yet"
+      ]
+    }
+  ],
+  "policy": [
+    "Use state-based sourced text, not environment/topology outcome diagnoses or persisted illustrative Reason overrides.",
+    "Keep monitor-health and own/parent administration independent; preserve all existing availability/state semantics.",
+    "Keep detailed environment-monitors/network-probes reasons in instructor-only runtime facts.",
+    "Unknown enabled members remain eligible under the owner-approved rule; native child-unknown text applies only when the projected aggregate is unknown.",
+    "Legacy simulator-prefixed monitor diagnoses are not rendered into trainee logs."
+  ],
+  "requires_validation": [
+    "Exact TMOS 17.x point-build Reason variations, monitor-specific errors, timestamp suffixes and punctuation.",
+    "Node health-failure and parent-only member Reason text: omitted until verified; existing State, Monitor Status and Session Status still report the condition.",
+    "Node administrative forced-down uses the shared Forced down label verified for member administration; exact node-specific variants need a reference.",
+    "Node available while user-disabled retains sourced Node address is available text; a node-specific user-disabled suffix is not fabricated.",
+    "Pending monitor text is backed by the F5 support article title; full article/17.x CLI transcript remains unavailable.",
+    "Virtual server without a default pool: Reason omitted until native wording is verified, rather than implying child objects exist."
+  ]
+}

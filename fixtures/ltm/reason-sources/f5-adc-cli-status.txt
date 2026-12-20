@@ -1,0 +1,6 @@
+F5 ADC lab actual TMSH transcript, BIG-IP 13.x
+https://f5-agility-labs-adc.readthedocs.io/en/latest/class5/module1/lab1.html
+
+Reason           : The children pool member(s) are down
+Reason       : The children pool member(s) are down
+Reason           : The virtual server is available

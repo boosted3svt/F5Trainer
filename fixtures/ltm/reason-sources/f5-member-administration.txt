@@ -1,0 +1,7 @@
+DevCentral TMSH Reason command/example, 2013
+https://community.f5.com/t5/technical-forum/down-due-to-failure-vs-administratively-down/td-p/97516
+
+Pool member is available
+Pool member is available, user disabled
+Pool member has been marked down by a monitor
+Forced down

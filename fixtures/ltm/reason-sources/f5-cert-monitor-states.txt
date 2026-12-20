@@ -1,0 +1,5 @@
+F5-hosted/F5 DevCentral certification training; no 17.x point build supplied
+https://clouddocs.f5.com/training/community/f5cert/html/_sources/class4/module5/lab2.rst.txt
+
+The children pool member(s) are down
+Pool member has been marked down by a monitor

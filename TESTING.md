@@ -43,7 +43,7 @@ The native deployment fragment resolved correctly with sshd -T. Its syntax/confi
 
 Record release/build, initial state, module context, exact command and resulting output for captured references. Retain wording, token boundaries and field associations while allowing cosmetic spacing differences. Owner node/pool examples are illustrative and carry no exact point-build claim. F5-maintained source commits are linked in COMMAND_COVERAGE.md.
 
-Simulated aggregation, probe timing and workload rules remain approximations pending appliance validation. Unverified administrative reasons are explicitly labeled Simulator:. Source-independent invariants such as atomicity, determinism and isolation are tested separately from release fidelity.
+Simulated aggregation, probe timing and workload rules remain approximations pending appliance validation. Trainee Reason fields use sourced state-based phrases; unverified variants remain absent (fixtures/ltm/REASON_VALIDATION.md). Source-independent invariants such as atomicity, determinism and isolation are tested separately from release fidelity.
 
 ## Resume and rerun
 
@@ -242,3 +242,7 @@ The Docker gate now includes startup recovery from a 20,000-event legacy record 
 The final image passed all five local container acceptance groups. The new aged-runtime group repaired a legacy 20,000-event record before service startup, retained simulation time 36,000s, served real SSH modifications plus Network map/Review HTTP polls during 1,000 requests/second, enforced 200-entry bounds, and preserved paused counters/configuration after container replacement.
 
 The [publication workflow](https://github.com/boosted3svt/F5Trainer/actions/runs/49704851286) passed all five container acceptance groups and published image revision c8ed59a. Latest registry digest: sha256:732f1062e1846ce84c1894032473619b48cddf887a1206387ad5386d1b216393.
+
+## Trainee show Reason fidelity
+
+tests/test_show_reasons.py covers modeled wrong port/protocol/Host/URI/receive string, missing route, healthy/disabled/forced/parent conditions, unknown and pending monitoring, no-pool VIPs, persisted legacy Reason/log diagnoses and read-only invariants. It asserts internal environment/topology evidence survives while trainee output excludes the diagnosis. Existing hierarchy, HTTP diagnostics, log and scenario regressions remain required. The container gate additionally checks the packaged monitor-failure reason and absence of Simulator: over actual SSH. All 389 tests passed on Python 3.10.12 (92.19s) and Python 3.12.14 (91.67s). All five local Docker acceptance groups passed, including the real SSH reason check and aged-runtime concurrency. A final real SSH gate rerun passed after strengthening its reason matcher. Publication verification is pending.
