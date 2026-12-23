@@ -203,3 +203,12 @@ The instructor Network map is a read-only HTML projection with no new trainee co
 The sustained-traffic fix changes storage contention handling and log retention only. Simulated operational logs retain 200 events per device; traffic bookkeeping uses a separate bounded window while accumulated counters, full audit, trainee history and grading evidence persist. Busy storage produces a simulator diagnostic and leaves the interactive shell usable. Command schemas and their completion inventory are unchanged.
 
 The trainee Reason follow-up covers show ltm node, show ltm pool (with/without members) and show ltm virtual through shared operational projections. Failed monitors report a monitor-down symptom; unavailable pools/VIPs report child-member health. Detailed modeled Host/URI/protocol/port/receive-string/topology diagnoses remain internal. No grammar/completion changes. Native node health-failure, parent-only member and no-pool VIP wording remains unverified and absent; see fixtures/ltm/REASON_VALIDATION.md.
+
+## Simulator-only trainee controls
+
+| Command | Supported behavior | Limits |
+| --- | --- | --- |
+| simpause | Pause the shared exercise from TMSH (any module) or simulated bash | F5Trainer command, not native F5 syntax; requires a bound exercise |
+| simrun | Resume the same run state used by the instructor GUI | Existing scheduler required for wall-time progression; completed attempts cannot resume |
+
+Both commands are argument-free, recorded in trainee Review and available through Tab/help. TMSH and simulated bash prompts display RUNNING/PAUSED and redraw once per second to reflect GUI changes while preserving unfinished input. Status reads never initialize runtime or sample probes. Pause still freezes health checks/time/traffic/events/fault cycles per the owner clarification. The executable audit now contains 123 routes and 402 schema positions.

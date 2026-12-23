@@ -15,6 +15,7 @@ from simulator.engine.state import StateError, StorageBusy
 
 from .completion import ShellCompleter
 from . import bash
+from .simulation import prompt as simulation_prompt
 from .help import usage
 from .parser import Atom, CommandError, Incomplete, parse
 from .registry import Arguments, Bound, Context, Operation, Registry, Result, word
@@ -186,6 +187,7 @@ def interactive(registry: Registry, *, peers=None) -> int:
 
     session = PromptSession(multiline=True, key_bindings=keys,
                             completer=completer,
+                            refresh_interval=1.0,
                             complete_while_typing=False, prompt_continuation="... ")
     print("F5Trainer simulation · TMOS 17.x training")
     while True:
@@ -196,9 +198,9 @@ def interactive(registry: Registry, *, peers=None) -> int:
             if peers:
                 registry = completer.registry = peers.registry
                 hostname = peers.hostname
-            prompt = (f"[trainee@{hostname}] ~ $ " if context.shell == "bash" else
-                      f"trainee@({hostname})({location(context.module)})(tmos)# ")
-            source = session.prompt(prompt)
+            # Callable messages refresh while the trainee is idle, so a GUI
+            # pause/resume is visible without submitting or losing typed input.
+            source = session.prompt(lambda: simulation_prompt(registry, context, hostname))
             if context.shell == "bash":
                 nodes = ()
                 result = bash.execute(source,registry,context)

@@ -482,6 +482,14 @@
       "object_kind": null
     },
     {
+      "command": "simpause",
+      "object_kind": null
+    },
+    {
+      "command": "simrun",
+      "object_kind": null
+    },
+    {
       "command": "simulator peer",
       "object_kind": null
     }

@@ -80,8 +80,8 @@ class Deployment:
         token = re.search(r'name="csrf" value="([^"]+)"', body)[1]
         return self.http(path, True, dict(data, csrf=token))
 
-    def connect(self, known=False, askpass=None):
-        env = dict(os.environ, TERM="dumb")
+    def connect(self, known=False, askpass=None, term="dumb"):
+        env = dict(os.environ, TERM=term)
         auth = ["-oBatchMode=yes", "-i", str(self.key)]
         if askpass:
             env.update(SSH_ASKPASS=str(askpass), SSH_ASKPASS_REQUIRE="force", DISPLAY=":0")
@@ -227,6 +227,30 @@ def live_smoke(lab):
     print("Passed background traffic/fault progression without browser or SSH, pause and persisted live controls.")
 
 
+def simulation_controls_smoke(lab):
+    assert lab.act("/exercise", action="pause")[0] == 303
+    with lab.connect(known=True, term="xterm-256color") as trainee:
+        until(trainee, b"(PAUSED)(/)(tmos)#")
+        # GUI changes must redraw an idle prompt without losing unfinished input.
+        trainee.stdin.write(b"list ltm node web")
+        trainee.stdin.flush()
+        assert lab.act("/exercise", action="resume")[0] == 303
+        until(trainee, b"RUNNING")
+        assert lab.act("/exercise", action="pause")[0] == 303
+        until(trainee, b"PAUSED")
+        command(trainee, "01", b"address 192.0.2.10")
+        command(trainee, "simr\t", b"(RUNNING)(/)(tmos)#")
+        assert "Exercise running" in lab.http("/exercise", True)[1]
+        command(trainee, "run util bash", b"[RUNNING] ~ $")
+        command(trainee, "simp\t", b"Simulator paused.")
+        assert "Exercise paused" in lab.http("/exercise", True)[1]
+        command(trainee, "simrun", b"Simulator running.")
+        command(trainee, "exit", b"(RUNNING)(/)(tmos)#")
+        command(trainee, "simpause", b"(PAUSED)(/)(tmos)#")
+        command(trainee, "exit", b"closed")
+    print("Passed CLI/GUI pause controls, live idle prompt refresh, preserved input and both-shell completion.")
+
+
 def completion_and_library_smoke(lab):
     source = Path(__file__).resolve().parents[2] / "scenarios/failed-web-member.json"
     assert lab.act("/scenarios", action="author", name="completion-check", document=source.read_text())[0] == 303
@@ -351,6 +375,7 @@ if __name__ == "__main__":
         try:
             smoke(lab)
             live_smoke(lab)
+            simulation_controls_smoke(lab)
             completion_and_library_smoke(lab)
             aged_traffic_smoke(lab)
         finally:

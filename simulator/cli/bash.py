@@ -18,6 +18,7 @@ tail [-n COUNT] /var/log/ltm
 ping [-c COUNT] NODE_OR_IP
 curl [-Ivk] [-H HEADER] URL
 tmsh [COMMAND]
+simpause / simrun (simulator-only exercise pause / resume)
 exit
 Tab completes commands, virtual log paths and configured diagnostic targets.
 Diagnostics are state snapshots. Responses and log entries are synthetic."""
@@ -41,6 +42,8 @@ def execute(source, registry, context):
     if not tokens:
         return Result()
     command, *args = tokens
+    if command in ("simpause", "simrun"):
+        return registry.execute(parse(raw), Context(scope=context.scope))
     if command in ("exit","tmsh") and not args:
         context.shell = "tmsh"
         return Result()
@@ -117,6 +120,7 @@ def completions(document, registry, context, event):
     choices = []
     if not tokens:
         choices = ["cat","curl","exit","help","ping","tail","tmsh"]
+        choices += [name for name in ("simpause", "simrun") if (name,) in registry.operations]
     elif tokens[0] in ("cat","tail"):
         if tokens[-1] == "-n":
             yield Completion("",display="<line count>",display_meta="enter an integer")

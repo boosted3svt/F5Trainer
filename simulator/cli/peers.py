@@ -8,6 +8,7 @@ from simulator.engine.state import StateError
 from simulator.modules.cm import pair
 from simulator.modules.ltm.views import register as views
 from simulator.training.tracking import install
+from .simulation import register as simulation
 
 
 class TraineeSession:
@@ -23,6 +24,7 @@ class TraineeSession:
         register_commands(registry, self.repo, appliance=appliance)
         install(registry, self.repo, appliance)
         diagnostics(registry, self.repo, appliance)
+        simulation(registry, self.repo, appliance)
         with self.repo.read(appliance) as view:
             config = view.runtime().facts.get("ha")
         self.hostname = "bigip-sim"

@@ -216,3 +216,14 @@ At the owner's request, unimplemented LTM reference resources also appear with a
 Prepare a fresh database with `python -m simulator.training --database ha.sqlite prepare --scenario scenarios/ha-web.json`, then run `python -m simulator --database ha.sqlite`. You can edit a node on one peer, inspect the other peer, synchronize them and transfer traffic-group ownership in one shell. [Commands and expected results](PHASE4B.md)
 
 The Scenario builder tab creates server-backed exercises through guided forms. Try the bundled wrong-member-port scenario for Host/URI-aware HTTP responses and an intentionally incorrect configured member port. [Builder and backend walkthrough](deployment/DOCKER.md#scenario-builder-and-backend-services)
+
+## Trainee pause and resume
+
+The trainee prompt displays RUNNING or PAUSED in both TMSH and simulated bash. It refreshes while idle when the instructor changes the setting. These commands are F5Trainer controls, not native F5 commands:
+
+```text
+simpause
+simrun
+```
+
+They use the same exercise-wide pause/resume setting as the instructor GUI. Pause still freezes health-check sampling, exercise time, traffic, timed events and fault cycling; simrun lets the trainee resume without an instructor. Existing configuration can still be edited while paused, and read-only output does not sample health. Resume uses the existing container scheduler. Completed graded attempts stay paused and reject simrun; start/reset or restore an earlier checkpoint to rearm them.
