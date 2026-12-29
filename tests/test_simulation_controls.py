@@ -11,7 +11,7 @@ from simulator.cli.parser import CommandError, parse
 from simulator.cli.peers import TraineeSession
 from simulator.cli.registry import Context
 from simulator.cli.simulation import prompt
-from simulator.engine.state import StorageBusy
+from simulator.engine.state import StateError, StorageBusy
 from simulator.instructor.app import Instructor
 from simulator.modules.ltm.objects import key_for
 from simulator.modules.ltm.runtime import observations
@@ -134,7 +134,8 @@ def test_run_state_is_global_across_peers_and_persists_on_reopen(tmp_path):
     assert runtime(repo).facts['instructor-live']['generation'] == 2
 
 
-def test_legacy_world_prompt_does_not_initialize_runtime_and_busy_keeps_label(tmp_path, monkeypatch):
+@pytest.mark.parametrize('failure', [StorageBusy, StateError])
+def test_legacy_world_prompt_does_not_initialize_runtime_and_busy_keeps_label(tmp_path, monkeypatch, failure):
     repo = prepare_scenario(tmp_path / 'world', {'version': 1, 'commands': []})
     session = TraineeSession(repo)
     before = runtime(repo).pack()
@@ -142,7 +143,7 @@ def test_legacy_world_prompt_does_not_initialize_runtime_and_busy_keeps_label(tm
     assert runtime(repo).pack() == before
     with monkeypatch.context() as patch:
         def busy(*args, **kwargs):
-            raise StorageBusy('test busy')
+            raise failure('test storage read failure')
         patch.setattr(repo, 'read', busy)
         assert '(RUNNING)' in prompt(session.registry, Context(), session.hostname)
     command(session, 'simpause')

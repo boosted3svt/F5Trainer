@@ -1,5 +1,5 @@
 """Explicit simulator-only controls shared with the instructor dashboard."""
-from simulator.engine.state import StateError, StorageBusy
+from simulator.engine.state import StateError
 from simulator.training import live
 
 from .parser import CommandError
@@ -16,8 +16,10 @@ def register(registry, repo, appliance):
                 facts = view.runtime().facts
                 paused = facts.get("instructor-live", {}).get("paused", False)
                 last_status = "PAUSED" if paused or facts.get("exercise-completion") else "RUNNING"
-        except StorageBusy:
-            # A transient storage admission failure must not hide the prompt.
+        except StateError:
+            # Rendering must not enter prompt-toolkit's exception dialog during
+            # a transient read/open failure. Commands still report storage
+            # errors normally; the next redraw retries this read-only label.
             pass
         return last_status
 

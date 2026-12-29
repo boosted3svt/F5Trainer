@@ -97,6 +97,7 @@ class Deployment:
 
 def until(process, expected):
     collected = b""
+    answered_cpr = 0
     end = time.monotonic() + 20
     while expected not in collected:
         if not select.select([process.stdout], [], [], max(0, end - time.monotonic()))[0]:
@@ -105,6 +106,14 @@ def until(process, expected):
         if not chunk:
             raise RuntimeError("SSH disconnected: " + repr(collected))
         collected += chunk
+        # This pipe-driven SSH client emulates the terminal's cursor report.
+        # Leaving CPR unanswered makes prompt-toolkit display a confirmation
+        # prompt that can consume the unfinished-input test on slower runners.
+        queries = collected.count(b"\x1b[6n")
+        if queries > answered_cpr:
+            process.stdin.write(b"\x1b[1;1R" * (queries - answered_cpr))
+            process.stdin.flush()
+            answered_cpr = queries
     return collected
 
 
