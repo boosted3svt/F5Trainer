@@ -134,6 +134,9 @@ def smoke(lab):
         until(trainee, b"(tmos)#")
         command(trainee, "create ltm node ssh_check address 192.0.2.75", b"(tmos)#")
         command(trainee, "list ltm node ssh_check", b"address 192.0.2.75")
+        command(trainee, "modify ltm virtual training_vip profiles add { serverssl }", b"(tmos)#")
+        command(trainee, "list ltm virtual training_vip", b"serverssl")
+        command(trainee, "modify ltm virtual training_vip profiles delete { /Common/serverssl }", b"(tmos)#")
         status, network_map = lab.http("/network-map?search=ssh_check", True)
         assert status == 200 and 'data-map-name="/Common/ssh_check"' in network_map
         assert 'data-map-kind="ltm.virtual"' not in network_map  # Unassigned node remains visible.

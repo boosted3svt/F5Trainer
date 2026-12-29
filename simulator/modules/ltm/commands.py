@@ -203,6 +203,35 @@ member_payload.entry_suffix = ":"
 member_payload.collection_field = "members"
 
 
+PROFILE_COLLECTION = sequence(atom_group, reference(
+    name, *(spec.kind for spec in objects.SPECS if spec.kind.startswith("ltm.profile.")),
+    builtins=tuple(objects.BUILTIN_PROFILES)))
+PROFILE_COLLECTION.collection_field = "profiles"
+
+
+def profile_key(view, profile, scope):
+    builtin = profile.removeprefix("/Common/")
+    if builtin in objects.BUILTIN_PROFILES and profile in (builtin, "/Common/" + builtin):
+        return ObjectKey(("Common",), objects.BUILTIN_PROFILES[builtin], builtin)
+    candidates = [key for key in view.keys() if key.kind.startswith("ltm.profile.")
+                  and key == objects.key_for(key.kind, profile, scope)]
+    if len(candidates) != 1:
+        raise StateError(f"missing or ambiguous profile {profile}")
+    return candidates[0]
+
+
+def profile_kinds(view, profiles, scope):
+    kinds, seen = {}, set()
+    for profile in profiles:
+        key = profile_key(view, profile, scope)
+        if key in seen:
+            raise StateError("profile collection contains duplicate identities")
+        seen.add(key)
+        if not (key.scope == ("Common",) and objects.BUILTIN_PROFILES.get(key.name) == key.kind):
+            kinds[profile] = key.kind
+    return kinds
+
+
 SPECS = (
     CreateSpec("node", Arguments((name,), {"address": (address,)}), ("address",)),
     CreateSpec("pool", Arguments((name,), {
@@ -212,7 +241,7 @@ SPECS = (
     }), ("members",)),
     CreateSpec("virtual", Arguments((name,), {
         "destination": (destination,),
-        "profiles": (choice("add"), sequence(atom_group, reference(name, *(spec.kind for spec in objects.SPECS if spec.kind.startswith("ltm.profile.")), builtins=tuple(objects.BUILTIN_PROFILES)))),
+        "profiles": (choice("add"), PROFILE_COLLECTION),
         "pool": (reference(name, "ltm.pool"),),
         "source-address-translation": (fields(Arguments(options={"type": (choice("automap", "snat"),), "pool": (reference(objects.identity, "ltm.snatpool"),)})),),
         "persist": (choice("add"), sequence(atom_group, reference(name, "ltm.persistence.cookie", builtins=("cookie", "/Common/cookie")))),
@@ -310,16 +339,7 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
                         props["members"] = Property(members)
                         props.setdefault("load-balancing-mode", Property("round-robin", Origin.DEFAULT))
                     if spec.kind == "virtual":
-                        kinds = {}
-                        for profile in props["profiles"].value:
-                            if profile in objects.BUILTIN_PROFILES:
-                                continue
-                            candidates = [key for key in edit.keys() if key.kind.startswith("ltm.profile.")
-                                          and key == objects.key_for(key.kind, profile, scope)]
-                            if len(candidates) != 1:
-                                raise StateError(f"missing or ambiguous profile {profile}")
-                            kinds[profile] = candidates[0].kind
-                        props["profile-kinds"] = Property(kinds)
+                        props["profile-kinds"] = Property(profile_kinds(edit, profiles, scope))
                         ip = props["destination"].value.rsplit(":", 1)[0]
                         address_key = ObjectKey(scope, "ltm.virtual-address", ip)
                         if address_key not in set(edit.keys()):
@@ -451,7 +471,27 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
                         if args.options["defaults-from"][0] != kind.split(".")[-1]:
                             raise CommandError("monitor parent must match its protocol")
                     before = deepcopy(props)
-                    props.update({field: Property(value[0]) for field, value in args.options.items()})
+                    props.update({field: Property(value[0]) for field, value in args.options.items() if field != "profiles"})
+                    if kind == "virtual" and "profiles" in args.options:
+                        action, requested = args.options["profiles"]
+                        profile_kinds(edit, requested, key.scope)
+                        current = before.get("profiles", Property([])).value
+                        attached = {profile_key(edit, p, key.scope): p for p in current}
+                        incoming = {profile_key(edit, p, key.scope): p for p in requested}
+                        if action == "add":
+                            if attached.keys() & incoming.keys():
+                                raise StateError("profile already attached")
+                            updated = [*current, *requested]
+                        elif action == "delete":
+                            if incoming.keys() - attached.keys():
+                                raise StateError("profile is not attached")
+                            updated = [p for identity, p in attached.items() if identity not in incoming]
+                        else:
+                            updated = requested
+                        if not updated:
+                            raise StateError("this slice requires at least one virtual profile")
+                        props["profiles"] = Property(updated)
+                        props["profile-kinds"] = Property(profile_kinds(edit, updated, key.scope))
                     if kind == "virtual" and "destination" in args.options:
                         ip = props["destination"].value.rsplit(":",1)[0]
                         address_key = ObjectKey(key.scope,"ltm.virtual-address",ip)
@@ -479,7 +519,8 @@ def register_ltm(registry, repository, *, appliance="appliance", scope=("Common"
 
     for kind, schema in (
         ("node", Arguments((name,), {"description": (word,), **MEMBER_PROPERTIES.options})),
-        ("virtual", Arguments((name,), {"pool": (reference(name, "ltm.pool"),), "destination": (destination,)})),
+        ("virtual", Arguments((name,), {"pool": (reference(name, "ltm.pool"),), "destination": (destination,),
+                                        "profiles": (choice("add", "delete", "replace-all-with"), PROFILE_COLLECTION)})),
         ("monitor.https", MONITOR_SCHEMAS["https"]),
         ("monitor.http", MONITOR_SCHEMAS["http"]),
     ):

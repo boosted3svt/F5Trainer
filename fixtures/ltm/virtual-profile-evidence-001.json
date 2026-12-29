@@ -1,0 +1,24 @@
+{
+  "scope": "Bounded in-place virtual profile collections",
+  "retrieved_on": "2026-12-23",
+  "sources": [
+    {
+      "url": "https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/ltm/ltm_virtual.html",
+      "sha256": "add403c856d2d510b05a706332fb0f246de220172c604f612ac962bee571006c",
+      "quotes": [
+        "profiles [add | delete | replace-all-with]",
+        "modify virtual vs_fl4_http4 profiles replace-all-with { profile-udp }"
+      ]
+    }
+  ],
+  "supported": [
+    "flat named profile collections with add, delete, replace-all-with",
+    "existing built-in and uniquely resolved custom profile references",
+    "typed dependency updates and atomic rollback"
+  ],
+  "validation_limits": [
+    "Latest official reference establishes collection syntax; it is not a captured TMOS 17.x point-build transcript.",
+    "Per-profile context/property blocks, profiles default/none, protocol-family compatibility checks, TLS negotiation and certificate processing remain unsupported.",
+    "This bounded standard-virtual slice requires at least one remaining profile. Simulator validation diagnostics do not claim native error wording."
+  ]
+}

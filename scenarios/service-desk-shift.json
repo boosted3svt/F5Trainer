@@ -1,0 +1,592 @@
+{
+  "version": 2,
+  "id": "service_desk_shift",
+  "seed": 42,
+  "description": "A shared application-delivery device with a mixed customer ticket queue. Use the separate customer ticket bundle and service register to investigate and carry out approved work.",
+  "commands": [
+    "create ltm node dispatch01 address 10.130.10.11",
+    "create ltm node dispatch02 address 10.130.10.12",
+    "create ltm monitor http MON-dispatch-http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: dispatch.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"dispatch-ready\"",
+    "create ltm pool POOL-dispatch load-balancing-mode round-robin monitor MON-dispatch-http members add { dispatch01:80 dispatch02:80 }",
+    "create ltm virtual VIP-dispatch destination 10.140.10.50:80 profiles add { tcp http } pool POOL-dispatch source-address-translation { type automap }",
+    "create ltm node payroll01 address 10.130.30.11",
+    "create ltm node payroll02 address 10.130.30.12",
+    "create ltm node payroll-old01 address 10.130.30.9",
+    "create ltm monitor http MON-payroll-http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: payroll.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"payroll-ready\"",
+    "create ltm pool POOL-payroll load-balancing-mode round-robin monitor MON-payroll-http members add { payroll01:80 payroll02:80 payroll-old01:80 }",
+    "create ltm virtual VIP-payroll destination 10.140.30.50:80 profiles add { tcp http } pool POOL-payroll source-address-translation { type automap }",
+    "create ltm monitor http MON-shared-http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: health.shared.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"ok\"",
+    "create ltm node campaign01 address 10.130.40.11",
+    "create ltm node campaign02 address 10.130.40.12",
+    "create ltm node audit01 address 10.130.41.11",
+    "create ltm pool POOL-campaign load-balancing-mode round-robin monitor MON-shared-http members add { campaign01:80 campaign02:80 }",
+    "create ltm virtual VIP-campaign destination 10.140.40.50:80 profiles add { tcp http } pool POOL-campaign source-address-translation { type automap }",
+    "create ltm pool POOL-audit load-balancing-mode round-robin monitor MON-shared-http members add { campaign02:80 audit01:80 }",
+    "create ltm virtual VIP-audit destination 10.140.41.50:80 profiles add { tcp http } pool POOL-audit source-address-translation { type automap }",
+    "create ltm node returns01 address 10.130.50.11",
+    "create ltm node returns02 address 10.130.50.12",
+    "create ltm monitor http MON-returns-http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: returns.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"returns-ready\"",
+    "create ltm pool POOL-returns load-balancing-mode round-robin monitor MON-returns-http members add { returns01:8081 returns02:8081 }",
+    "create ltm virtual VIP-returns destination 10.140.50.50:80 profiles add { tcp http } pool POOL-returns source-address-translation { type automap }",
+    "create ltm node accounts01 address 10.130.60.11",
+    "create ltm node accounts02 address 10.130.60.12",
+    "create ltm monitor http MON-accounts-http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: accounts.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"accounts-ready\"",
+    "create ltm pool POOL-accounts load-balancing-mode round-robin monitor MON-accounts-http members add { accounts01:80 accounts02:80 }",
+    "create ltm virtual VIP-accounts destination 10.140.60.50:80 profiles add { tcp http } pool POOL-accounts source-address-translation { type automap }",
+    "create ltm node orders03 address 10.130.71.11",
+    "create ltm node orders04 address 10.130.71.12",
+    "create ltm monitor http MON-orders-http defaults-from http interval 5 timeout 16 send \"GET /ready HTTP/1.1\\r\\nHost: orders.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"ready\"",
+    "create ltm pool POOL-orders load-balancing-mode round-robin monitor MON-orders-http members add { orders03:8080 orders04:8080 }",
+    "create ltm virtual VIP-orders destination 10.140.70.50:80 profiles add { tcp http } pool POOL-orders source-address-translation { type automap }",
+    "create ltm node helpdesk01 address 10.130.80.11",
+    "create ltm node helpdesk02 address 10.130.80.12",
+    "create ltm monitor http MON-helpdesk-http defaults-from http interval 5 timeout 16 send \"GET /system/health HTTP/1.1\\r\\nHost: helpdesk.business.example.net\\r\\nConnection: close\\r\\n\\r\\n\" recv \"desk-ready\"",
+    "create ltm pool POOL-helpdesk load-balancing-mode round-robin monitor MON-helpdesk-http members add { helpdesk01:9000 helpdesk02:9000 }",
+    "create ltm virtual VIP-helpdesk destination 10.140.80.50:80 profiles add { tcp http } pool POOL-helpdesk source-address-translation { type automap }",
+    "create ltm node warehouse01 address 10.130.90.11",
+    "create ltm node warehouse02 address 10.130.90.12",
+    "create ltm monitor http MON-warehouse-http defaults-from http interval 5 timeout 16 send \"GET /healthz HTTP/1.1\\r\\nHost: warehouse.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"warehouse-ok\"",
+    "create ltm pool POOL-warehouse load-balancing-mode round-robin monitor MON-warehouse-http members add { warehouse01:8000 warehouse02:8000 }",
+    "create ltm virtual VIP-warehouse destination 10.140.90.51:80 profiles add { tcp http } pool POOL-warehouse source-address-translation { type automap }",
+    "create ltm node inventory01 address 10.130.100.11",
+    "create ltm node inventory02 address 10.130.100.12",
+    "create ltm pool POOL-inventory load-balancing-mode round-robin monitor MON-shared-http members add { inventory01:80 inventory02:80 }",
+    "create ltm virtual VIP-inventory destination 10.140.100.50:80 profiles add { tcp http } pool POOL-inventory source-address-translation { type automap }",
+    "create ltm node reports01 address 10.130.110.11",
+    "create ltm node reports02 address 10.130.110.12",
+    "create ltm monitor https MON-reports-https defaults-from https interval 5 timeout 16 send \"GET /status HTTP/1.1\\r\\nHost: reports.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"reports-operational\"",
+    "create ltm pool POOL-reports load-balancing-mode round-robin monitor MON-reports-https members add { reports01:443 reports02:443 }",
+    "create ltm virtual VIP-reports destination 10.140.110.50:80 profiles add { tcp http serverssl } pool POOL-reports source-address-translation { type automap }",
+    "create ltm node status01 address 10.130.120.11",
+    "create ltm monitor http MON-status-http defaults-from http interval 5 timeout 16 send \"GET /health HTTP/1.1\\r\\nHost: status.business.example\\r\\nConnection: close\\r\\n\\r\\n\" recv \"status-ready\"",
+    "create ltm pool POOL-status load-balancing-mode round-robin monitor MON-status-http members add { status01:8080 }",
+    "create ltm virtual VIP-status destination 10.140.120.50:80 profiles add { tcp http } pool POOL-status source-address-translation { type automap }",
+    "create ltm node files-util01 address 10.130.250.11",
+    "create ltm node ops-tools01 address 10.130.250.12"
+  ],
+  "environment": {
+    "servers": [
+      {
+        "name": "dispatch01",
+        "address": "10.130.10.11",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "dispatch.business.example"
+        ],
+        "routes": {
+          "/health": "dispatch-ready",
+          "/": "Dispatch | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "dispatch02",
+        "address": "10.130.10.12",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "dispatch.business.example"
+        ],
+        "routes": {
+          "/health": "dispatch-ready",
+          "/": "Dispatch | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "learning01",
+        "address": "10.130.20.11",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "learning.business.example"
+        ],
+        "routes": {
+          "/ready": "learning-ready",
+          "/": "Learning | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "learning02",
+        "address": "10.130.20.12",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "learning.business.example"
+        ],
+        "routes": {
+          "/ready": "learning-ready",
+          "/": "Learning | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "payroll01",
+        "address": "10.130.30.11",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "payroll.business.example"
+        ],
+        "routes": {
+          "/health": "payroll-ready",
+          "/": "Payroll | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "payroll02",
+        "address": "10.130.30.12",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "payroll.business.example"
+        ],
+        "routes": {
+          "/health": "payroll-ready",
+          "/": "Payroll | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "payroll-old01",
+        "address": "10.130.30.9",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "payroll.business.example"
+        ],
+        "routes": {
+          "/health": "payroll-ready",
+          "/": "Payroll | production"
+        },
+        "reachable": false,
+        "tls_trusted": true
+      },
+      {
+        "name": "campaign01",
+        "address": "10.130.40.11",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Campaign | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "campaign02",
+        "address": "10.130.40.12",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Campaign / Audit | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "audit01",
+        "address": "10.130.41.11",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Audit | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "returns01",
+        "address": "10.130.50.11",
+        "port": 8081,
+        "protocol": "http",
+        "hostnames": [
+          "returns.business.example"
+        ],
+        "routes": {
+          "/health": "returns-ready",
+          "/": "Returns | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "returns02",
+        "address": "10.130.50.12",
+        "port": 8081,
+        "protocol": "http",
+        "hostnames": [
+          "returns.business.example"
+        ],
+        "routes": {
+          "/health": "returns-ready",
+          "/": "Returns | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "returns03",
+        "address": "10.130.50.13",
+        "port": 8081,
+        "protocol": "http",
+        "hostnames": [
+          "returns.business.example"
+        ],
+        "routes": {
+          "/health": "returns-ready",
+          "/": "Returns | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "accounts01",
+        "address": "10.130.60.11",
+        "port": 8443,
+        "protocol": "https",
+        "hostnames": [
+          "accounts.business.example"
+        ],
+        "routes": {
+          "/health": "accounts-ready",
+          "/": "Accounts | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "accounts02",
+        "address": "10.130.60.12",
+        "port": 8443,
+        "protocol": "https",
+        "hostnames": [
+          "accounts.business.example"
+        ],
+        "routes": {
+          "/health": "accounts-ready",
+          "/": "Accounts | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "orders01",
+        "address": "10.130.70.11",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "orders.business.example"
+        ],
+        "routes": {
+          "/ready": "ready",
+          "/": "Orders | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "orders02",
+        "address": "10.130.70.12",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "orders.business.example"
+        ],
+        "routes": {
+          "/ready": "ready",
+          "/": "Orders | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "orders03",
+        "address": "10.130.71.11",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "orders.business.example"
+        ],
+        "routes": {
+          "/ready": "ready",
+          "/": "Orders | preview"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "orders04",
+        "address": "10.130.71.12",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "orders.business.example"
+        ],
+        "routes": {
+          "/ready": "ready",
+          "/": "Orders | preview"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "helpdesk01",
+        "address": "10.130.80.11",
+        "port": 9000,
+        "protocol": "http",
+        "hostnames": [
+          "helpdesk.business.example"
+        ],
+        "routes": {
+          "/system/health": "desk-ready",
+          "/": "Helpdesk | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "helpdesk02",
+        "address": "10.130.80.12",
+        "port": 9000,
+        "protocol": "http",
+        "hostnames": [
+          "helpdesk.business.example"
+        ],
+        "routes": {
+          "/system/health": "desk-ready",
+          "/": "Helpdesk | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "warehouse01",
+        "address": "10.130.90.11",
+        "port": 8000,
+        "protocol": "http",
+        "hostnames": [
+          "warehouse.business.example"
+        ],
+        "routes": {
+          "/healthz": "warehouse-ok",
+          "/": "Warehouse | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "warehouse02",
+        "address": "10.130.90.12",
+        "port": 8000,
+        "protocol": "http",
+        "hostnames": [
+          "warehouse.business.example"
+        ],
+        "routes": {
+          "/healthz": "warehouse-ok",
+          "/": "Warehouse | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "inventory01",
+        "address": "10.130.100.11",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Inventory | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "inventory02",
+        "address": "10.130.100.12",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Inventory | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "inventory03",
+        "address": "10.130.100.13",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Inventory | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "inventory04",
+        "address": "10.130.100.14",
+        "port": 80,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Inventory | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "reports01",
+        "address": "10.130.110.11",
+        "port": 443,
+        "protocol": "https",
+        "hostnames": [
+          "reports.business.example"
+        ],
+        "routes": {
+          "/status": "reports-operational",
+          "/": "Reports | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "reports02",
+        "address": "10.130.110.12",
+        "port": 443,
+        "protocol": "https",
+        "hostnames": [
+          "reports.business.example"
+        ],
+        "routes": {
+          "/status": "reports-operational",
+          "/": "Reports | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "status01",
+        "address": "10.130.120.11",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "status.business.example"
+        ],
+        "routes": {
+          "/health": "status-ready",
+          "/": "Status | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "files-util01",
+        "address": "10.130.250.11",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Operations tools | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      },
+      {
+        "name": "ops-tools01",
+        "address": "10.130.250.12",
+        "port": 8080,
+        "protocol": "http",
+        "hostnames": [
+          "*"
+        ],
+        "routes": {
+          "/health": "ok",
+          "/": "Operations tools | production"
+        },
+        "reachable": true,
+        "tls_trusted": true
+      }
+    ]
+  },
+  "live": [
+    {
+      "action": "traffic",
+      "virtual": "VIP-dispatch",
+      "rate": 2
+    },
+    {
+      "action": "traffic",
+      "virtual": "VIP-payroll",
+      "rate": 2
+    },
+    {
+      "action": "traffic",
+      "virtual": "VIP-returns",
+      "rate": 2
+    },
+    {
+      "action": "traffic",
+      "virtual": "VIP-orders",
+      "rate": 2
+    },
+    {
+      "action": "traffic",
+      "virtual": "VIP-reports",
+      "rate": 2
+    },
+    {
+      "action": "traffic",
+      "virtual": "VIP-warehouse",
+      "rate": 2
+    },
+    {
+      "action": "failure",
+      "kind": "member",
+      "pool": "POOL-dispatch",
+      "member": "dispatch02:80",
+      "behavior": "flap",
+      "down": 8,
+      "up": 17
+    }
+  ]
+}

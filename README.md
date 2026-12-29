@@ -227,3 +227,7 @@ simrun
 ```
 
 They use the same exercise-wide pause/resume setting as the instructor GUI. Pause still freezes health-check sampling, exercise time, traffic, timed events and fault cycling; simrun lets the trainee resume without an instructor. Existing configuration can still be edited while paused, and read-only output does not sample health. Resume uses the existing container scheduler. Completed graded attempts stay paused and reject simrun; start/reset or restore an earlier checkpoint to rearm them.
+
+## Service-desk shift training pack
+
+The service-desk-shift template contains ten ungraded customer tasks spanning logs, new deployment, member cleanup/replacement, shared-dependency retirement, backend HTTPS, incorrect healthy backends, monitor Host headers, VIP addressing and expansion. Use the [customer ticket PDF/register](training_materials/service_desk/README.md) as trainee material; [SERVICE_DESK_GUIDE.md](scenarios/SERVICE_DESK_GUIDE.md) is the instructor answer key. In-place profile editing is available with modify ltm virtual NAME profiles add/delete/replace-all-with { PROFILE ... }; adding serverssl supports the modeled HTTP-front-end/HTTPS-backend transition without recreating the VIP.

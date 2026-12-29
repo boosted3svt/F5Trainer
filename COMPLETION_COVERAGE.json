@@ -2754,6 +2754,46 @@
       "hint": "IPv4:port"
     },
     {
+      "position": "modify ltm virtual profiles",
+      "category": "keyword"
+    },
+    {
+      "position": "modify ltm virtual profiles [value 1]",
+      "category": "enum",
+      "references": [],
+      "choices": [
+        "add",
+        "delete",
+        "replace-all-with"
+      ],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm virtual profiles [value 2]",
+      "category": "sequence",
+      "references": [],
+      "choices": [],
+      "hint": "value"
+    },
+    {
+      "position": "modify ltm virtual profiles [value 2] [entry]",
+      "category": "reference",
+      "references": [
+        "ltm.profile.tcp",
+        "ltm.profile.udp",
+        "ltm.profile.http",
+        "ltm.profile.client-ssl"
+      ],
+      "choices": [
+        "tcp",
+        "udp",
+        "http",
+        "clientssl",
+        "serverssl"
+      ],
+      "hint": "object name"
+    },
+    {
       "position": "modify net interface [argument 1]",
       "category": "free input",
       "references": [],

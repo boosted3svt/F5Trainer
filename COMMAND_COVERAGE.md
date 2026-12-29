@@ -14,7 +14,7 @@ Phase 2 extends the validated initial forms below. The Phase 2 table supersedes 
 | modify ltm monitor https NAME | Any implemented creation field | Other monitor properties unsupported |
 | list/show ltm monitor https NAME | Explicit configured fields and their labels | Full default-expanded show requires validation |
 | create ltm virtual NAME | IPv4 destination, tcp/http with optional clientssl, pool, SNAT automap | These are supported standard virtual examples. Poolless and other virtual types remain unsupported. |
-| modify ltm virtual NAME | pool | Destination/profile edits unsupported |
+| modify ltm virtual NAME | pool, destination, flat profiles add/delete/replace-all-with | Per-profile context/property blocks and profiles default/none unsupported |
 | list/show ltm virtual NAME | Configuration and availability derived from default pool | Detailed appliance counters/reasons and profile execution unsupported |
 | virtual address | Implicit creation by destination IP, shared ownership, auto-delete after last associated virtual deletion, list by IP | Direct create/modify and non-default auto-delete unsupported |
 | delete ltm TYPE NAME | node, pool, virtual, virtual-address, monitor https | References are enforced with simulator diagnostics |
@@ -212,3 +212,9 @@ The trainee Reason follow-up covers show ltm node, show ltm pool (with/without m
 | simrun | Resume the same run state used by the instructor GUI | Existing scheduler required for wall-time progression; completed attempts cannot resume |
 
 Both commands are argument-free, recorded in trainee Review and available through Tab/help. TMSH and simulated bash prompts display RUNNING/PAUSED and redraw once per second to reflect GUI changes while preserving unfinished input. Status reads never initialize runtime or sample probes. Pause still freezes health checks/time/traffic/events/fault cycles per the owner clarification. The executable audit now contains 123 routes and 402 schema positions.
+
+## In-place VIP profile collections and service-desk pack
+
+modify ltm virtual NAME profiles add/delete/replace-all-with { PROFILE ... } supports flat builtin and custom profile names, scoped identities, atomic reference/dependency updates, and Tab completion (including attached-only deletion choices). Other fields, counters and time are preserved. create and modify share validation. Per-profile context/property blocks, profiles default/none, empty final collections and full transport-profile compatibility remain outside this slice. The syntax is sourced from the official latest virtual reference; evidence/build limits are in fixtures/ltm/virtual-profile-evidence-001.json.
+
+The regenerated audit has 123 command routes and 406 positions. scenarios/service-desk-shift.json is a version-2 ungraded training scenario: ten tickets cover log review/mitigation, creation, member cleanup, shared-dependency retirement, replacement, backend HTTPS, wrong healthy backends, Host-sensitive monitoring, VIP destination and capacity. The standalone customer tickets and register contain expected records rather than answers; scenarios/SERVICE_DESK_GUIDE.md is instructor-only.

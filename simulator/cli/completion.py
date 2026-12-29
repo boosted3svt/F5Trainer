@@ -77,6 +77,13 @@ class ShellCompleter(Completer):
             if shape == "sequence":
                 complete, partial = split(group.items)
                 choices, partial, hint = suggest(codec.entry_codec, partial)
+                collection = getattr(codec, "collection_field", None)
+                if collection and target and self.registry.collection_names and operation.verb != "create":
+                    attached = set(self.registry.collection_names(operation.object_kind, target, collection, self.context))
+                    if action == "delete":
+                        choices, hint = attached, None
+                    elif action == "add":
+                        choices -= attached
                 choices -= {item.value for item in complete if isinstance(item, Atom)}
                 return choices, partial, hint
             collection = getattr(codec, "collection_field", None)
